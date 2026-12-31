@@ -1,0 +1,247 @@
+/* combate */
+function kill(m) {
+  m.dead = m.t.boss ? 90 : 9 + R() * 5;
+  m.dt = 0;
+  S.kills++;
+  if (P.tgt == m) P.tgt = null;
+  const l = m.t.l,
+    b = m.t.boss || m.t.gd == 2;
+  gain(Math.floor(mxp(l) * (b ? 25 : m.el ? 5 : 1)));
+  if (D.vamp) S.hp = Math.min(D.hp, S.hp + D.hp * D.vamp);
+  spark(m.x, 1, m.z, m.t.c, 10);
+  snd(160, 0.22, 'sawtooth', 0.05, 40);
+  if (R() < 0.55 || b)
+    drop(m.x, m.z, { gold: Math.floor((5 + l * 5) * (0.7 + R() * 0.6) * (b ? 20 : m.el ? 6 : 1) * D.gold) });
+  if (R() < (m.el ? 0.7 : 0.12) || S.kills == 3)
+    drop(m.x, m.z, { it: rndItem(l, R() < (m.el ? 0.2 : 0.025)) });
+  if (R() < 0.07)
+    drop(m.x, m.z, { it: mk(R() < 0.65 ? 'poh' : 'pom', l < 7 ? 0 : l < 14 ? 1 : 2, 0, { q: ri(1, 3) }) });
+  if (l > 6 && R() < (m.el ? 0.2 : 0.012)) drop(m.x, m.z, { gem: 's' });
+  if (R() < (m.el ? 0.4 : 0.035)) drop(m.x, m.z, { gem: 't' });
+  if (l > 4 && R() < (m.el ? 0.3 : 0.022)) drop(m.x, m.z, { gem: 'r' });
+  if (l > 9 && R() < (m.el ? 0.2 : 0.013)) drop(m.x, m.z, { gem: 'n' });
+  if (b) {
+    drop(m.x, m.z, { it: rndItem(20, true) });
+    drop(m.x, m.z, { it: rndItem(l) });
+    for (const g of 'trns') drop(m.x, m.z, { gem: g });
+    big('Derrotou: ' + m.t.n + '!');
+    chord([400, 500, 600, 800]);
+  }
+}
+function gain(x) {
+  S.xp += x;
+  float(S.x, 3.4, S.z, '+' + fmt(x) + ' exp', '#8ff0de');
+  while (S.lvl < RESET && S.xp >= need(S.lvl)) {
+    S.xp -= need(S.lvl);
+    S.lvl++;
+    S.pts += S.lvl > 30 ? 6 : 5;
+    calc();
+    S.hp = D.hp;
+    S.mp = D.mp;
+    eff(ringG, S.x, S.z, 4, 0x8ff0de, 0, 0.8, 0.2);
+    big('Nível ' + S.lvl);
+    chord([520, 660, 780]);
+    const k = SK.find((k) => k.lv == S.lvl);
+    if (k) log('Nova habilidade: ' + k.n, '#5fd3c0');
+    if (S.lvl == RESET) log('Você já pode resetar na Ficha (C)!', '#ffd76b');
+  }
+  if (S.lvl >= RESET) S.xp = Math.min(S.xp, need(RESET));
+  upd();
+}
+function hurt(m, k) {
+  if (m.dead) return;
+  m.ag = true;
+  const miss = 1 - cl(0.45 + (0.5 * D.acc) / (m.t.l * 7 + 12), 0.4, 0.98);
+  if (R() < miss) return float(m.x, 2.4, m.z, 'errou', '#cdb4bd');
+  const x = R() < D.ex,
+    c = !x && R() < D.crit,
+    d = Math.max(
+      1,
+      Math.floor(
+        (x ? D.max * 1.6 : c ? D.max * 1.35 : D.min + R() * (D.max - D.min)) *
+          k *
+          (100 / (100 + m.t.l * 1.1)),
+      ),
+    );
+  m.hp -= d;
+  m.hit = 0.12;
+  float(m.x, 2.2 * m.t.s + 0.4, m.z, fmt(d), x ? '#7dffb0' : c ? '#ffd76b' : '#fff');
+  spark(m.x, 1, m.z, 0xffe0b0, 3);
+  if (m.hp <= 0) kill(m);
+}
+const near = (x, z, r) => mobs.filter((m) => !m.dead && hy(m.x - x, m.z - z) < r + m.t.s * 0.5);
+function cast(i, ax, az) {
+  const k = SK[i];
+  if (!i || P.dead || S.lvl < k.lv || P.cd[i] > 0 || (P.act && P.act.t < P.act.d * 0.6)) return false;
+  if (inTown(S.x, S.z) && i < 4) {
+    return false;
+  }
+  if (S.mp < k.mp) {
+    log('Mana insuficiente.', '#8fb8ff');
+    P.cd[i] = 0.5;
+    return false;
+  }
+  if (S.ag < k.ag) {
+    log('Sem vigor.', '#ffd76b');
+    P.cd[i] = 0.5;
+    return false;
+  }
+  S.mp -= k.mp;
+  S.ag -= k.ag;
+  P.cd[i] = k.cd / (i < 3 ? D.as / 1.25 : 1);
+  if (ax == null) {
+    const t =
+      P.tgt || near(S.x, S.z, 7).sort((a, b) => hy(a.x - S.x, a.z - S.z) - hy(b.x - S.x, b.z - S.z))[0];
+    if (t) {
+      ax = t.x;
+      az = t.z;
+    }
+  }
+  if (ax != null && i != 2) P.rot = Math.atan2(ax - S.x, az - S.z);
+  const mu = (k.m || 0) * D.skm;
+  if (i == 1) {
+    P.act = { k: 1, t: 0, d: 0.32 };
+    eff(arcG, S.x, S.z, 3.9, 0x8ff0de, P.rot - 1.571);
+    snd(320, 0.16, 'sawtooth', 0.05, 900);
+    near(S.x, S.z, 3.9).forEach((m) => {
+      let a = Math.atan2(m.x - S.x, m.z - S.z) - P.rot;
+      a = Math.atan2(Math.sin(a), Math.cos(a));
+      if (Math.abs(a) < 1.15) hurt(m, mu);
+    });
+  }
+  if (i == 2) {
+    P.act = { k: 2, t: 0, d: 0.45 };
+    eff(ringG, S.x, S.z, 4, 0xffb0a0, 0, 0.45);
+    snd(240, 0.3, 'sawtooth', 0.05, 700);
+    near(S.x, S.z, 4).forEach((m) => hurt(m, mu));
+  }
+  if (i == 3) {
+    P.act = { k: 3, t: 0, d: 0.26, vx: Math.sin(P.rot), vz: Math.cos(P.rot), mu, hs: new Set() };
+    P.path = [];
+    snd(180, 0.3, 'sawtooth', 0.06, 1200);
+  }
+  if (i == 4) {
+    P.act = { k: 4, t: 0, d: 0.5 };
+    P.buff = 25;
+    eff(ringG, S.x, S.z, 6, 0xffd76b, 0, 0.8, 0.3);
+    chord([200, 300, 400], 'sawtooth');
+    calc();
+    log('Brado: +30% de dano e defesa por 25 s', '#ffd76b');
+  }
+  ui();
+  return true;
+}
+function pot(k) {
+  if (P.dead || P.pc > 0) return;
+  const L = S.inv.filter((i) => i.s == k).sort((a, b) => b.t - a.t),
+    i = L[0];
+  if (!i) {
+    P.pc = 1;
+    return log(
+      'Acabou a poção de ' + (k == 'poh' ? 'vida' : 'mana') + '. Compre com o Tonho, na vila.',
+      '#ff9a8d',
+    );
+  }
+  const h = k == 'poh';
+  if (h ? S.hp >= D.hp : S.mp >= D.mp) return;
+  if (!--i.q) S.inv.splice(S.inv.indexOf(i), 1);
+  P.pc = 0.5;
+  const t = POT[i.t];
+  P.hl[k] += h ? t.f + D.hp * t.p : t.f * 0.5 + D.mp * (t.p + 0.1);
+  snd(h ? 300 : 380, 0.18, 'sine', 0.09, 620);
+  ui();
+  if (pan == 'mochila') show();
+}
+function hitP(m) {
+  if (P.dead) return;
+  if (R() < D.dodge) return float(S.x, 3, S.z, 'esquivou', '#8ff0de');
+  const d = Math.max(
+    1,
+    Math.floor(
+      ((6 + m.t.l * 3.3) * (m.t.boss || m.t.gd == 2 ? 2.2 : m.el ? 1.3 : 1) * (0.8 + R() * 0.4) * 100) /
+        (100 + D.def * 1.5),
+    ),
+  );
+  S.hp -= d;
+  float(S.x, 2.8, S.z, '-' + d, '#ff8a7a');
+  snd(110, 0.08, 'square', 0.03, 60);
+  if (S.hp <= 0) {
+    S.hp = 0;
+    P.dead = 3;
+    P.hl = { poh: 0, pom: 0 };
+    P.trip = null;
+    P.man = false;
+    clr();
+    const l = Math.floor(S.xp * 0.05);
+    S.xp -= l;
+    big('Você caiu');
+    snd(300, 0.8, 'sawtooth', 0.07, 40);
+    log('Perdeu ' + fmt(l) + ' de experiência.', '#ff9a8d');
+  }
+  ui();
+}
+const cx = (v) => Math.round(v + 64),
+  KD = {},
+  wk = () => KD.w || KD.a || KD.s || KD.d;
+function shAtk() {
+  if (!KD.shift || P.act || P.dead) return false;
+  const w = wk(),
+    d = (m) => hy(m.x - S.x, m.z - S.z);
+  if (w && P.at > 0) return false;
+  if (!w && P.sh && P.tgt && !P.tgt.dead) return true;
+  const m = mobs.filter((m) => !m.dead && d(m) < (w ? 1.7 + m.t.s * 0.6 : 9)).sort((a, b) => d(a) - d(b))[0];
+  if (!m) return false;
+  man();
+  clr();
+  P.tgt = m;
+  P.sh = true;
+  return true;
+}
+function wasd(dt) {
+  const u = (KD.w ? 1 : 0) - (KD.s ? 1 : 0),
+    h = (KD.d ? 1 : 0) - (KD.a ? 1 : 0);
+  if (!u && !h) return false;
+  man();
+  clr();
+  let x = h - u,
+    z = -u - h;
+  const d = hy(x, z);
+  P.rt += dt;
+  const k = (D.spd * (P.rt > 1 ? 1.18 : 0.95) * dt) / d;
+  x *= k;
+  z *= k;
+  P.rot = turn(P.rot, Math.atan2(x, z), 0.3);
+  if (!blk(S.x + x, S.z + z)) {
+    S.x += x;
+    S.z += z;
+  } else if (!blk(S.x + x, S.z)) S.x += x;
+  else if (!blk(S.x, S.z + z)) S.z += z;
+  P.mv = true;
+  return true;
+}
+const anchor = () => {
+  if (!S.au.fix || !S.fx) return false;
+  [P.ax, P.az] = S.fx;
+  P.an = true;
+  return true;
+};
+function savePos() {
+  if (inTown(S.x, S.z)) return log('Salve a posição fora da vila, perto dos monstros.', '#ff9a8d');
+  S.fx = [S.x, S.z];
+  S.au.fix = true;
+  anchor();
+  log('Posição salva: X ' + cx(S.x) + ', Y ' + cx(S.z) + '. O automático volta para cá.', '#5fd3c0');
+  ui();
+  show();
+}
+const man = () => {
+  if (P.auto) {
+    P.man = true;
+    P.trip = null;
+  }
+};
+const clr = () => {
+  P.useSk = 0;
+  P.path = [];
+  P.tgt = P.npc = P.pick = null;
+};

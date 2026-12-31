@@ -16,12 +16,28 @@ Abra o `index.html` no navegador. Precisa de internet, porque o Three.js e as fo
 | Z, P | Ligar o automático, salvar a posição dele |
 | C, V, X | Ficha, mochila, ajustes |
 | M, Tab | Mover para uma área, mapa com coordenadas |
-| N | Som |
+| N, F | Som, tela cheia |
 
 Na vila ficam a ferreira (refino), o mercador (compra e venda) e o baú, que guarda itens em 3 páginas.
 
 O progresso fica salvo no navegador (`localStorage`).
 
+## Documentação
+
+[docs/JOGO.md](docs/JOGO.md) explica tudo: monstros, fórmulas, itens, ranking, joias, drop e loja. Para atualizar depois de mudar os números: `node tools/gerar-doc.js`.
+
 ## Código
 
-Tudo está em `index.html`: dados, cena 3D (Three.js r128), regras e interface.
+```
+index.html        página e ordem dos arquivos
+css/estilo.css    visual dos menus
+js/dados/         números: itens, monstros, mapa, habilidades, refino, loja
+js/cena/          3D: cenário, cavaleiro, criaturas, luz
+js/jogo/          regras: fórmulas, combate, automático, controles
+js/telas/         barra, mapa, mochila, loja, forja, baú, cursores
+js/main.js        salvar e iniciar
+docs/JOGO.md      tudo sobre o jogo
+tools/            gerador da documentação
+```
+
+Usa Three.js r128, sem etapa de build: é só abrir o `index.html`.

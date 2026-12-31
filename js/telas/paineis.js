@@ -1,0 +1,524 @@
+/* painéis */
+let ssel = null;
+function buy(n) {
+  const h = SHOP()[ssel];
+  if (!h || S.gold < h.c * n) return;
+  if (h.g) S.gem[h.g] += n;
+  else if (isP(h.i)) {
+    const l = addPot(h.i.s, h.i.t, n);
+    if (l) log('Mochila cheia.', '#ff9a8d');
+    n -= l;
+  } else if (!store(mk(h.i.s, h.i.t))) return log('Mochila cheia.', '#ff9a8d');
+  S.gold -= h.c * n;
+  snd(800, 0.08, 'triangle', 0.06, 1000);
+  upd();
+}
+function sell(i) {
+  const g = price(i);
+  S.gold += g;
+  del(i);
+  sel = fsel = null;
+  log('Vendeu ' + nm(i) + ' por ' + fmt(g) + ' moedas', '#ffd76b');
+  snd(900, 0.1, 'triangle', 0.07, 1300);
+  upd();
+}
+let pan = null,
+  sel = null,
+  fsel = null,
+  msg = '';
+const GI = {
+  t: ['M20 3l13 13-5 18H12L7 16z', 'M20 3v31M7 16h26'],
+  r: ['M20 4l15 9-3 17-12 7-12-7L5 13z', 'M5 13l15 7 15-7M20 20v17'],
+  n: ['M20 2l5 12 13 6-13 6-5 12-5-12L2 20l13-6z', 'M20 2v36M2 20h36'],
+  s: ['M20 3q15 17 11 26-4 8-11 8T9 29Q5 20 20 3z', 'M14 27q3 6 9 5'],
+};
+const gsv = (k) =>
+  `<svg viewBox="0 0 40 40" fill="${GEM[k].c}"><path d="${GI[k][0]}"/><path d="${GI[k][1]}" stroke="#0005" stroke-width="2" fill="none"/></svg>`;
+const isv = (i) =>
+  `<svg viewBox="0 0 ${i.s == 'arma' ? '24 60' : '40 40'}" fill="${i.s == 'manto' ? '#d23a62' : acc(i) ? ACC[i.t] : TIER[i.t].c}">${isP(i) ? potI(i) : ICON[i.s]}</svg>`;
+const ic = (i, x = '') =>
+  `<button class="it ${i.rel ? 'rel' : ''} ${sel == i.id || fsel == i.id ? 'sel' : ''}" data-i="${i.id}" aria-label="${nm(i)}" ${x}><svg viewBox="0 0 ${i.s == 'arma' ? '24 60' : '40 40'}" fill="${i.s == 'manto' ? '#d23a62' : acc(i) ? ACC[i.t] : TIER[i.t].c}">${isP(i) ? potI(i) : ICON[i.s]}</svg><em>${isP(i) ? i.q : i.l ? '+' + i.l : ''}</em></button>`;
+const all = () => [...S.inv, ...Object.values(S.eq), ...S.bau.flat()],
+  find = (id) => all().find((i) => i.id == id);
+const has = (c) => Object.keys(c).every((k) => (k == 'g' ? S.gold >= c.g : S.gem[k] >= c[k]));
+const pay = (c) => {
+  for (const k in c) k == 'g' ? (S.gold -= c.g) : (S.gem[k] -= c[k]);
+};
+const ctx = (c) =>
+  Object.keys(c)
+    .map((k) => (k == 'g' ? fmt(c.g) + ' moedas' : c[k] + ' ' + GEM[k].n))
+    .join(', ');
+const del = (i) => {
+  const k = S.inv.indexOf(i);
+  if (k >= 0) S.inv.splice(k, 1);
+  else delete S.eq[where(i)];
+};
+function refine(i) {
+  const c = cost(i);
+  if (i.l >= 11 || !has(c)) return;
+  const p = chance(i);
+  pay(c);
+  if (R() < p) {
+    i.l++;
+    msg = `<p class="ok">Deu certo: ${nm(i)}</p>`;
+    chord([500, 700, 1000]);
+    if (i.l >= 9) big(nm(i) + '!');
+  } else if (i.l >= 9) {
+    msg = `<p class="no">Quebrou: ${nm(i)} foi perdido.</p>`;
+    del(i);
+    sel = fsel = null;
+    big('Quebrou…');
+    snd(200, 0.7, 'sawtooth', 0.1, 30);
+  } else {
+    i.l = i.l == 6 ? 5 : 0;
+    msg = `<p class="no">Falhou: caiu para +${i.l}.</p>`;
+    snd(220, 0.4, 'sawtooth', 0.08, 60);
+  }
+  upd();
+}
+function sap(i) {
+  if (!S.gem.s || (i.o || 0) >= 4 || acc(i) || isP(i)) return;
+  S.gem.s--;
+  if (R() < 0.5) {
+    i.o = (i.o || 0) + 1;
+    msg = '<p class="ok">Adicional subiu.</p>';
+    chord([500, 800]);
+  } else {
+    i.o = 0;
+    msg = '<p class="no">Falhou: o adicional zerou.</p>';
+    snd(220, 0.4, 'sawtooth', 0.08, 60);
+  }
+  upd();
+}
+const gemOk = (k, i) =>
+  i &&
+  !isP(i) &&
+  S.gem[k] > 0 &&
+  (k == 's' ? !acc(i) && (i.o || 0) < 4 : k == 't' ? i.l < 6 : k == 'r' ? i.l > 5 && i.l < 9 : 0);
+function useGem(k, i) {
+  if (!gemOk(k, i))
+    return log(
+      k == 'n' ? 'O Núcleo é usado na forja da Zefa.' : 'Essa joia não serve nesse item agora.',
+      '#ff9a8d',
+    );
+  sel = null;
+  k == 's' ? sap(i) : refine(i);
+  log(msg.replace(/<[^>]+>/g, ''), msg.includes('ok') ? '#5fd3c0' : '#ff9a8d');
+}
+const det = (i) => {
+  if (i.s == 'tel')
+    return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Leva você na hora para a vila. Tecla T.</p>`;
+  if (isP(i))
+    return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Recupera ${i.s == 'poh' ? POT[i.t].f + ' + ' + Math.round(POT[i.t].p * 100) + '% da vida' : Math.floor(POT[i.t].f * 0.5) + ' + ' + Math.round(POT[i.t].p * 100 + 10) + '% da mana'}</p><p class="mut">O ${i.s == 'poh' ? 'Q' : 'R'} usa sempre a maior que você tiver.</p>`;
+  const e = !!where(i),
+    o = S.eq[slotOf(i)];
+  return `<div class="det"><p><b ${i.rel ? 'style="color:#7dffb0"' : ''}>${i.rel ? 'Relíquia: ' : ''}${nm(i)}</b></p><p>${i.s == 'arma' ? 'Dano' : i.s == 'anel' ? 'Vida máxima %' : i.s == 'colar' ? 'Dano %' : 'Defesa'} ${val(i)}${!e && o ? ` <span class="${val(i) >= val(o) ? 'ok' : 'no'}">(${val(i) >= val(o) ? '+' : ''}${val(i) - val(o)} que o atual)</span>` : ''}</p>${i.s == 'manto' ? `<p>+${12 + i.l * 2}% de dano e anda mais rápido</p>` : ''}${i.o ? `<p style="color:#a6e36b">Adicional: +${i.o * 4} de ${i.s == 'arma' ? 'dano' : 'defesa'}</p>` : ''}${i.luck ? '<p class="ok">Sorte: +5% de crítico, refino mais seguro</p>' : ''}${i.rel ? `<p style="color:#7dffb0">${RELS[i.rel]}</p>` : ''}<p class="${canEq(i) ? 'mut' : 'no'}">${reqS(i) ? 'Pede força ' + reqS(i) + (reqA(i) ? ' e agilidade ' + reqA(i) : '') : 'Sem requisito'}</p>`;
+};
+const refB = (i) =>
+  i.l >= 11
+    ? '<p class="ok">Refino máximo.</p>'
+    : `<p class="mut">+${i.l + 1}: ${Math.round(chance(i) * 100)}% de chance. Gasta ${ctx(cost(i))}. ${i.l < 6 ? '' : i.l == 6 ? 'Se falhar, perde 1 nível.' : i.l < 9 ? 'Se falhar, volta para +0.' : 'Se falhar, o item quebra.'}</p>`;
+const GD = {
+  t: '+1 ao +6, nunca falha',
+  r: '+7 ao +9, pode cair',
+  n: 'forja: +10, +11 e manto',
+  s: 'adicional +4, até +16',
+};
+const gems = () =>
+  `<div class="gm">${Object.keys(GEM)
+    .map(
+      (k) =>
+        `<button class="gem" data-g="${k}" title="${GEM[k].n}: ${GD[k]}">${gsv(k)}<em>${S.gem[k]}</em></button>`,
+    )
+    .join('')}</div><p class="mut">Arraste a joia em cima do item: ${Object.keys(GEM)
+    .slice(0, 2)
+    .concat('s')
+    .map((k) => `<b style="color:${GEM[k].c}">${GEM[k].n}</b> ${GD[k]}`)
+    .join('; ')}.</p>`;
+const grid = (L = S.inv, id = 'gr') =>
+  `<div id="${id}" class="gr">${L.map((i) => ic(i, `style="left:${i.gx * 12.5}%;top:${i.gy * 12.5}%;width:${SLOT[i.s].w * 12.5}%;height:${SLOT[i.s].h * 12.5}%"`)).join('')}</div>`;
+let bpg = 0;
+const inB = (i) => S.bau[bpg].includes(i);
+function putIn(i, L, x, y) {
+  const F = S.inv.includes(i) ? S.inv : S.bau[bpg];
+  if (isP(i)) {
+    for (const o of L)
+      if (o !== i && o.s == i.s && o.t == i.t && o.q < 100 && (F !== L || (o.gx == x && o.gy == y))) {
+        const a = Math.min(i.q, 100 - o.q);
+        o.q += a;
+        i.q -= a;
+      }
+    if (!i.q) {
+      F.splice(F.indexOf(i), 1);
+      return true;
+    }
+  }
+  const p = x !== undefined && free(i, x, y, L) ? [x, y] : F === L ? null : fit(i, L);
+  if (!p) return false;
+  [i.gx, i.gy] = p;
+  if (F !== L) {
+    F.splice(F.indexOf(i), 1);
+    L.push(i);
+  }
+  return true;
+}
+function swapB(i) {
+  const g = inB(i);
+  if (!putIn(i, g ? S.inv : S.bau[bpg]))
+    log(g ? 'Mochila cheia.' : 'Esta página do baú está cheia.', '#ff9a8d');
+  else snd(400, 0.06, 'triangle', 0.06, 560);
+  sel = null;
+  upd();
+}
+const VP = {
+  bau: () => {
+    let i = find(sel);
+    if (i && where(i)) i = null;
+    return [
+      'Baú',
+      `<div class="row"><b style="flex:1">Baú</b>${[0, 1, 2].map((n) => `<button data-u="${n}" class="${bpg == n ? 'on' : ''}">Página ${n + 1}</button>`).join('')}</div>` +
+        grid(S.bau[bpg], 'gb') +
+        (i
+          ? det(i) +
+            `<div class="row"><button data-a="mvb">${inB(i) ? 'Retirar' : 'Guardar'}</button></div></div>`
+          : '<p class="mut">Arraste de um lado para o outro, ou clique com o botão direito para mover direto.</p>') +
+        '<!--|-->' +
+        `<div class="row"><b style="flex:1">Mochila</b><button data-a="gall">Guardar tudo</button></div>` +
+        grid() +
+        '<p class="mut">Guardar tudo deixa as poções e os pergaminhos com você.</p>',
+    ];
+  },
+  ficha: () => [
+    'Ficha',
+    `<p>Pontos livres: <b class="ok">${S.pts}</b></p>` +
+      [
+        [
+          'str',
+          'Força',
+          `dano: Força ÷ 5,5 até Força ÷ 3,7`,
+          '+10 dá cerca de +2 a +3 de dano e libera itens',
+        ],
+        [
+          'agi',
+          'Agilidade',
+          'defesa: Agilidade ÷ 3,5',
+          '+10 dá +3 de defesa, +12 de precisão e 4% de velocidade',
+        ],
+        ['vit', 'Vitalidade', 'vida: 5 por ponto', '+10 dá +50 de vida'],
+        ['ene', 'Energia', 'mana: 2,5 por ponto', '+10 dá +25 de mana e +3% nas habilidades'],
+      ]
+        .map(
+          ([k, n, d, x]) =>
+            `<div class="row"><span><b>${n} ${S[k]}</b><br><small class="mut">${d}<br>${x}</small></span>${[1, 10, 100].map((q) => `<button data-s="${k}" data-n="${q}" ${S.pts >= (q > 10 ? q : 1) ? '' : 'disabled'}>+${q}</button>`).join('')}</div>`,
+        )
+        .join('') +
+      `<p class="mut">Cada nível dá 5 pontos; do 31 em diante, 6.</p><!--|-->` +
+      `<div class="det"><p>Dano: ${D.min} a ${D.max}</p><p>Precisão: ${fmt(D.acc)}</p><p>Defesa: ${D.def}${D.full ? ' (conjunto completo, +12%)' : ''}</p><p>Vida: ${D.hp}, mana: ${D.mp}</p><p>Ataques por segundo: ${D.as.toFixed(2).replace('.', ',')}</p><p>Crítico: ${Math.round(D.crit * 100)}%, esquiva: ${Math.round(D.dodge * 100)}%</p><p>Abates: ${fmt(S.kills)}</p></div><h2 style="font-size:24px">Reset</h2><p>No nível ${RESET}, você volta ao nível 1 e os atributos zeram. Fica com os itens e ganha 100 pontos permanentes por reset.</p><button data-a="reset" ${S.lvl < RESET ? 'disabled' : ''}>${msg == 'rs' ? 'Confirmar reset' : 'Resetar'}</button>`,
+  ],
+  mochila: () => {
+    const i = find(sel),
+      sl = (k, n) => {
+        const e = S.eq[k];
+        return e ? ic(e, `data-e="${k}"`) : `<button data-e="${k}" class="mut">${n}</button>`;
+      };
+    return [
+      'Personagem',
+      `<div id="doll"><div>${sl('elmo', 'Elmo')}${sl('peito', 'Peito')}${sl('calca', 'Calça')}${sl('luvas', 'Luvas')}${sl('botas', 'Botas')}</div><div id="pvw"></div><div>${sl('arma', 'Arma')}${sl('escudo', 'Escudo')}${sl('manto', 'Manto')}${sl('colar', 'Colar')}${sl('anel1', 'Anel')}${sl('anel2', 'Anel')}</div></div>` +
+        (i
+          ? det(i).replace('class="det"', 'class="det"') +
+            (msg && msg != 'rs' ? msg : '') +
+            (isP(i)
+              ? '<div class="row"><button data-a="use">Usar</button><button data-a="drop">Largar</button>'
+              : refB(i) +
+                `<div class="row">${where(i) ? '<button data-a="uneq">Tirar</button>' : `<button data-a="eq" ${canEq(i) ? '' : 'disabled'}>Equipar</button><button data-a="drop">Largar</button>`}${i.l < 9 ? `<button data-a="ref" ${has(cost(i)) ? '' : 'disabled'}>Refinar</button>` : i.l < 11 ? '<span class="mut">+10 em diante, só na forja.</span>' : ''}${acc(i) ? '' : `<button data-a="opt" title="50% de chance de +4 no adicional, até +16. Se falhar, zera." ${S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Seiva (50%)</button>`}`) +
+            '</div></div>'
+          : (msg && msg != 'rs' ? msg : '') +
+            '<p class="mut">Arraste para equipar, mover ou jogar no chão. Botão direito equipa ou usa.</p><p class' +
+            gems().split('<p class')[1]) +
+        '<!--|-->' +
+        gems().split('<p class')[0] +
+        grid() +
+        `<p><b>${fmt(S.gold)}</b> moedas</p>`,
+    ];
+  },
+  auto: () => {
+    const A = S.au,
+      ch = (k, t) =>
+        `<div class="row"><span>${t}</span><button data-t="${k}" class="${A[k] ? 'on' : ''}">${A[k] ? 'Sim' : 'Não'}</button></div>`,
+      op = (k, t, v, f) =>
+        `<p>${t}</p><div class="row">${v.map((x) => `<button data-o="${k}" data-v="${x}" class="${A[k] == x ? 'on' : ''}">${f(x)}</button>`).join('')}</div>`,
+      pc = (x) => x + '%';
+    return [
+      'Ajustes',
+      `<p>Gráficos</p><div class="row">${['Leve', 'Médio', 'Bonito'].map((n, i) => `<button data-q="${i}" class="${Qv == i ? 'on' : ''}">${n}</button>`).join('')}</div><h2 style="font-size:24px">Automático</h2><p>Posição</p><div class="row"><button data-f="0" class="${A.fix ? '' : 'on'}">Livre</button><button data-f="1" class="${A.fix ? 'on' : ''}">Fixa</button><button data-f="2">Salvar aqui (P)</button></div><p class="mut">${A.fix ? (S.fx ? 'Fixa em X ' + cx(S.fx[0]) + ', Y ' + cx(S.fx[1]) + ': você pode andar, e depois ele volta para lá.' : 'Nenhuma posição salva ainda. Vá até o ponto e clique em Salvar aqui.') : 'Livre: ande quanto quiser, ele caça onde você parar e não volta.'}</p>` +
+        op('hp', 'Tomar poção de vida abaixo de', [30, 50, 70], pc) +
+        op('mp', 'Tomar poção de mana abaixo de', [15, 25, 50], pc) +
+        '<!--|-->' +
+        op('r', 'Distância da caça', [8, 15, 25], (x) => (x == 8 ? 'Perto' : x == 15 ? 'Média' : 'Longe')) +
+        ch('s1', 'Usar Meia-lua') +
+        ch('s2', 'Usar Rodopio') +
+        ch('s4', 'Usar Brado') +
+        ch('all', 'Pegar todos os itens') +
+        ch('stock', 'Comprar poção na vila e voltar') +
+        ch('sell', 'Vender comuns quando for à vila') +
+        ch('back', 'Voltar ao ponto depois de morrer'),
+    ];
+  },
+  viajar: () => [
+    'Mover',
+    `<p><b>${fmt(S.gold)}</b> moedas</p><div class="row"><span>Vila</span><button data-w="-1">Ir de graça</button></div>` +
+      MOB.filter((m) => !m.boss && !m.gd)
+        .map(
+          (m, t) =>
+            `<div class="row"><span>${m.n}<br><small class="mut">nível ${m.l}, ${m.ag ? 'ataca primeiro' : 'passivo'}, pede nível ${Math.max(1, m.l - 3)}<br>X ${cx(SPOT.find((s) => s[0] == t)[1])}, Y ${cx(SPOT.find((s) => s[0] == t)[2])}</small></span><button data-w="${t}" ${S.gold < m.l * 15 || S.lvl < m.l - 3 ? 'disabled' : ''}>${m.l * 15}</button></div>${t == 3 ? '<!--|-->' : ''}`,
+        )
+        .join(''),
+  ],
+  loja: () => {
+    const i = S.inv.find((i) => i.id == sel),
+      h = SHOP()[ssel];
+    return [
+      'Tonho, o mercador',
+      `<p><b>${fmt(S.gold)}</b> moedas</p><div class="sh">${SHOP()
+        .map(
+          (x, n) =>
+            `<button data-h="${n}" class="${ssel === n ? 'sel' : ''}" title="${x.g ? GEM[x.g].n : nm(x.i)}">${x.g ? gsv(x.g) : isv(x.i)}${fmt(x.c)}</button>`,
+        )
+        .join('')}</div>` +
+        (h
+          ? (h.g
+              ? `<div class="det"><p><b>${GEM[h.g].n}</b></p><p>${GD[h.g]}</p>`
+              : det(h.i).replace(' ×1', '')) +
+            `<div class="row">${(h.i && !isP(h.i) ? [1] : h.g ? [1, 10] : [1, 10, 50]).map((n) => `<button data-y="${n}" ${S.gold < h.c * n ? 'disabled' : ''}>Comprar ${n > 1 ? n : ''}</button>`).join('')}</div></div>`
+          : '') +
+        (i
+          ? det(i) + `<div class="row"><button data-a="sell">Vender por ${fmt(price(i))}</button></div></div>`
+          : h
+            ? ''
+            : '<p class="mut">Para vender, arraste o item até a banca ou clique com o botão direito nele. Para comprar, clique no produto.</p>') +
+        '<!--|-->' +
+        grid() +
+        `<div class="row"><button data-a="junk">Vender comuns</button><small class="mut">guarda relíquias, sorte, adicional e +4 ou mais</small></div>`,
+    ];
+  },
+  forja: () => {
+    let i = find(fsel);
+    if (i && isP(i)) i = null;
+    return [
+      'Zefa, a ferreira',
+      `<p>Refino até +11 e troca de item por manto. A partir do +10, o que falha quebra.</p>` +
+        gems() +
+        `<p><b>${fmt(S.gold)}</b> moedas</p>` +
+        (msg && msg != 'rs' ? msg : '') +
+        (i
+          ? det(i) +
+            refB(i) +
+            `<div class="row"><button data-a="fref" ${i.l < 11 && has(cost(i)) ? '' : 'disabled'}>Refinar</button>${S.inv.includes(i) ? `<button data-a="sell">Vender por ${fmt(price(i))}</button>` : ''}</div>` +
+            (i.s != 'manto' && !acc(i)
+              ? `<p class="mut">Manto de Urze: sacrifica este item e 1 Núcleo Instável. ${i.l < 4 ? 'O item precisa ser +4 ou mais.' : mch(i) + '% de chance; se falhar, perde os dois.'}</p><button data-a="man" ${i.l >= 4 && S.gem.n ? '' : 'disabled'}>Fazer manto</button>`
+              : '') +
+            '</div>'
+          : '<p class="mut">Escolha o item.</p>') +
+        `<!--|--><div id="eq">${Object.values(S.eq)
+          .map((i) => ic(i))
+          .join('')}</div>` +
+        grid(),
+    ];
+  },
+};
+function open(k) {
+  $('bm').hidden = true;
+  $('tip').style.display = 'none';
+  pan = pan == k ? null : k;
+  sel = fsel = ssel = null;
+  msg = '';
+  show();
+}
+let pdn = false,
+  dirty = false;
+function show() {
+  if (pdn) {
+    dirty = true;
+    return;
+  }
+  const e = $('pn');
+  e.style.display = pan ? 'block' : 'none';
+  if (!pan) return;
+  const [t, h] = VP[pan]();
+  e.innerHTML = `<div id="pi"><header><h2>${t}</h2><button data-a="x">Fechar</button></header><div class="c2">${h
+    .split('<!--|-->')
+    .map((x) => `<div>${x}</div>`)
+    .join('')}</div></div>`;
+  const v = $('pvw');
+  if (v) v.replaceWith(pcv);
+  fitP();
+}
+function fitP() {
+  const e = $('pn'),
+    q = $('pi');
+  if (!pan || !q) return;
+  q.style.transform = '';
+  const lim = e.parentElement.clientHeight - $('hud').offsetHeight - 44,
+    h = q.offsetHeight,
+    k = Math.min(1, lim / h);
+  q.style.transform = k < 1 ? `scale(${k})` : '';
+  e.style.height = Math.ceil(h * k) + 24 + 'px';
+}
+addEventListener('resize', fitP);
+const upd = () => {
+  calc();
+  dress();
+  ui();
+  show();
+};
+$('pn').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b || moved) return;
+  const d = b.dataset,
+    i = find(pan == 'forja' ? fsel : sel);
+  if (d.i) {
+    pan == 'forja' ? (fsel = +d.i) : (sel = +d.i);
+    ssel = null;
+    msg = '';
+    return show();
+  }
+  if (d.s) {
+    const n = Math.min(+d.n, S.pts);
+    S[d.s] += n;
+    S.pts -= n;
+    return upd();
+  }
+  if (d.q) {
+    S.q = +d.q;
+    setQ(S.q);
+    return show();
+  }
+  if (d.f) {
+    if (d.f == '2') return savePos();
+    S.au.fix = d.f == '1';
+    P.trip = null;
+    if (!anchor()) {
+      P.ax = S.x;
+      P.az = S.z;
+    } else if (P.auto && hy(S.x - P.ax, S.z - P.az) > 3) {
+      clr();
+      P.trip = 'back';
+    }
+    ui();
+    return show();
+  }
+  if (d.t) {
+    S.au[d.t] = !S.au[d.t];
+    return show();
+  }
+  if (d.o) {
+    S.au[d.o] = +d.v;
+    return show();
+  }
+  if (d.w) return travel(+d.w);
+  if (d.h) {
+    ssel = +d.h;
+    sel = null;
+    return show();
+  }
+  if (d.y) return buy(+d.y);
+  if (d.g) {
+    if (d.g == 't' || d.g == 'r' || d.g == 's') log('Arraste a joia em cima do item.');
+    return;
+  }
+  if (d.u) {
+    bpg = +d.u;
+    sel = null;
+    return show();
+  }
+  const a = d.a;
+  if (a == 'x') return open(pan);
+  if (a == 'gall') {
+    let n = 0,
+      f = 0;
+    for (const i of [...S.inv]) if (!isP(i)) putIn(i, S.bau[bpg]) ? n++ : f++;
+    sel = null;
+    log(
+      f
+        ? `Guardou ${n}. ${f} não couberam: use outra página.`
+        : n
+          ? `Guardou ${n} no baú.`
+          : 'Nada para guardar.',
+      f ? '#ff9a8d' : '#5fd3c0',
+    );
+    return upd();
+  }
+  if (a == 'mvb' && i) return swapB(i);
+  if (a == 'reset') {
+    if (msg != 'rs') {
+      msg = 'rs';
+      return show();
+    }
+    msg = '';
+    S.res++;
+    S.lvl = 1;
+    S.xp = 0;
+    S.str = 28;
+    S.agi = 20;
+    S.vit = 25;
+    S.ene = 10;
+    S.pts = 100 * S.res;
+    S.x = 0;
+    S.z = 6;
+    clr();
+    P.auto = false;
+    for (const k of Object.keys(S.eq)) if (!canEq(S.eq[k]) && 0) delete S.eq[k];
+    calc();
+    S.hp = D.hp;
+    S.mp = D.mp;
+    big(S.res + 'º reset!');
+    chord([400, 500, 650, 800, 1000]);
+    return upd();
+  }
+  if (a == 'bt') {
+    S.gold -= 1500;
+    S.gem.t++;
+    return upd();
+  }
+  if (a == 'junk') {
+    sellJunk();
+    sel = null;
+    return upd();
+  }
+  if (!i) return;
+  msg = '';
+  if (a == 'eq') equip(i);
+  if (a == 'use') i.s == 'tel' ? recall() : pot(i.s);
+  if (a == 'opt') sap(i);
+  if (a == 'uneq') {
+    const k = where(i);
+    if (store(i)) delete S.eq[k];
+    else log('Mochila cheia.', '#ff9a8d');
+    upd();
+  }
+  if (a == 'drop') {
+    del(i);
+    sel = null;
+    drop(S.x, S.z, { it: i });
+    upd();
+  }
+  if (a == 'sell') sell(i);
+  if (a == 'ref' || a == 'fref') refine(i);
+  if (a == 'man') {
+    S.gem.n--;
+    const p = mch(i);
+    del(i);
+    fsel = null;
+    if (R() * 100 < p) {
+      const m = mk('manto', 2, 0, { luck: R() < 0.2 });
+      if (!store(m)) drop(S.x, S.z, { it: m });
+      msg = '<p class="ok">Saiu um Manto de Urze!</p>';
+      big('Manto de Urze!');
+      chord([500, 700, 900, 1200]);
+    } else {
+      msg = '<p class="no">A fusão falhou e consumiu o item.</p>';
+      snd(200, 0.7, 'sawtooth', 0.1, 30);
+    }
+    upd();
+  }
+};

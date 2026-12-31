@@ -1,0 +1,304 @@
+// Gera docs/JOGO.md a partir dos dados do jogo. Uso: node tools/gerar-doc.js
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const raiz = path.join(__dirname, '..');
+const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
+const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n');
+const J = vm.runInNewContext(
+  `var window = { THREE: true }; var P = { buff: 0 };\n${codigo}\n` +
+    '({ RESET, TIER, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SOLTOS, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, S, setS: (o) => { S = { ...S, ...o }; } })',
+);
+
+const n = (x) => Math.floor(x).toLocaleString('pt-BR');
+const v = (x) => String(x).replace('.', ',');
+const pct = (x) => Math.round(x * 100) + '%';
+const linha = (l) => `| ${l.join(' | ')} |`;
+const tab = (cab, lin) => [linha(cab), linha(cab.map(() => '---')), ...lin.map(linha)].join('\n');
+const rank = (l) => l.map((x, i) => [i + 1, ...x]);
+const { TIER, SLOT, POT, GEM, MOB, SPOT, SK, RELS } = J;
+const item = (s, t, l = 0) => J.mk(s, t, l);
+const nome = (i) => J.nm(i);
+const pecas = ['elmo', 'peito', 'calca', 'luvas', 'botas'];
+const niveis = [0, 6, 9, 11];
+const joia = (s) => TIER.map((_, t) => item(s, t));
+
+/* monstros */
+const chefe = (m) => m.boss || m.gd == 2;
+const dano = (m) => {
+  const b = (6 + m.l * 3.3) * (chefe(m) ? 2.2 : m.gd == 1 ? 1.3 : 1);
+  return `${n(b * 0.8)} a ${n(b * 1.2)}`;
+};
+const mobs = MOB.map((m, i) => [
+  m.n, m.l, n(J.mhp(m) * (m.gd == 1 ? 4 : 1)), dano(m),
+  n(J.mxp(m.l) * (chefe(m) ? 25 : m.gd == 1 ? 5 : 1)),
+  n((5 + m.l * 5) * (chefe(m) ? 20 : m.gd == 1 ? 6 : 1)),
+  m.ag ? 'Ataca primeiro' : 'Passivo',
+  m.rg ? `À distância (${v(m.rg)})` : 'Perto',
+  m.gd ? 'Invasão' : m.boss ? 'X 64, Y 12' : SPOT.filter((s) => s[0] == i).map((s) => `X ${s[1] + 64}, Y ${s[2] + 64}`).join('<br>'),
+]);
+
+/* rankings: do mais fraco ao mais forte */
+const armas = TIER.flatMap((_, t) => niveis.map((l) => item('arma', t, l))).sort((a, b) => J.val(a) - J.val(b));
+const defesas = TIER.flatMap((_, t) => ['escudo', ...pecas].map((s) => item(s, t))).concat(item('manto', 2)).sort((a, b) => J.val(a) - J.val(b));
+const conjuntos = TIER.flatMap((T, t) =>
+  niveis.map((l) => [
+    `${T.n}${l ? ' +' + l : ''}`,
+    Math.floor([...pecas, 'escudo'].reduce((a, s) => a + J.val(item(s, t, l)), 0) * 1.12),
+    J.val(item('arma', t, l)),
+  ]),
+).sort((a, b) => a[1] - b[1]);
+
+const loja = (o) => { J.setS(o); return J.SHOP(); };
+const produto = (p) => (p.g ? GEM[p.g].n : nome(p.i));
+const loja1 = loja({ str: 28, agi: 20 }), loja2 = loja({ str: 45, agi: 25 });
+const preco2 = (s) => n(loja2.find((p) => p.i && p.i.s == s).c);
+
+const md = `# Ferro e Urze: tudo sobre o jogo
+
+> Gerado por \`node tools/gerar-doc.js\` com os números de \`js/dados\` e \`js/jogo/personagem.js\`. Mudou um número lá? Rode o comando de novo. As fórmulas e as chances de drop estão escritas no próprio gerador: se mudar no jogo, mude lá também.
+
+1. [Resumo](#1-resumo)
+2. [Controles](#2-controles)
+3. [Personagem e fórmulas](#3-personagem-e-fórmulas)
+4. [Habilidades](#4-habilidades)
+5. [Monstros](#5-monstros)
+6. [Drop](#6-drop)
+7. [Itens](#7-itens)
+8. [Ranking de itens](#8-ranking-de-itens)
+9. [Joias e refino](#9-joias-e-refino)
+10. [Loja](#10-loja)
+11. [Mapa](#11-mapa)
+12. [Automático](#12-automático)
+13. [Como expandir](#13-como-expandir)
+
+## 1. Resumo
+
+RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleiro sai de uma vila cercada por um rio, caça na floresta, sobe de nível, refina equipamento e reseta para ficar mais forte.
+
+- Nível máximo: **${J.RESET}**. Nele, o reset é liberado.
+- Mochila de 8 × 8 espaços e baú com 3 páginas de 8 × 8.
+- O progresso fica no navegador (\`localStorage\`, chave \`ferro-e-urze\`).
+
+## 2. Controles
+
+${tab(['Tecla', 'Ação'], [
+  ['WASD ou clique', 'Andar'],
+  ['Shift (segurar) ou clique no monstro', 'Atacar'],
+  ['1 a 4', 'Escolher e usar habilidade'],
+  ['Botão direito', 'Usar a habilidade escolhida'],
+  ['Q / R / T', 'Poção de vida / poção de mana / Pergaminho de Retorno'],
+  ['Espaço', 'Pegar o item mais próximo, até 16 de distância'],
+  ['Z / P', 'Ligar o automático / salvar a posição dele'],
+  ['C / V / X', 'Ficha / mochila / ajustes'],
+  ['M / Tab / N / F', 'Mover para uma área / mapa / som / tela cheia'],
+  ['Roda do mouse', 'Zoom'],
+])}
+
+O cursor vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro.
+
+## 3. Personagem e fórmulas
+
+Começa com força ${J.S.str}, agilidade ${J.S.agi}, vitalidade ${J.S.vit} e energia ${J.S.ene}. Cada nível dá **5 pontos**, e **6** do nível 31 em diante.
+
+${tab(['Valor', 'Fórmula'], [
+  ['Dano mínimo', '(força ÷ 5,5 + agilidade ÷ 40 + arma × 0,85) × bônus'],
+  ['Dano máximo', '(força ÷ 3,7 + agilidade ÷ 25 + arma × 1,15) × bônus'],
+  ['Defesa', 'agilidade ÷ 3,5 + soma das peças, +12% com as 5 peças do mesmo material e +30% com o Brado'],
+  ['Vida', '(100 + nível × 4,5 + (vitalidade − 25) × 5) × (1 + anéis + relíquias)'],
+  ['Mana', '30 + nível + (energia − 10) × 2,5'],
+  ['Vigor', '40 + nível + (soma dos 4 atributos) ÷ 12'],
+  ['Precisão', 'nível × 4 + agilidade × 1,2 + força ÷ 4'],
+  ['Ataques por segundo', '(1,2 + agilidade ÷ 220) × relíquias'],
+  ['Esquiva', 'agilidade ÷ 900, até 35%'],
+  ['Crítico', '4% + 5% por item com sorte equipado'],
+  ['Golpe perfeito', '5% por relíquia equipada'],
+  ['Força das habilidades', '1 + energia ÷ 350'],
+  ['Velocidade ao andar', '6,2 + 0,08 por nível de refino da bota + 1,3 com manto'],
+])}
+
+Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (30%), multiplicados entre si.
+
+**Combate**
+
+- Chance de acertar: 45% + 50% × precisão ÷ (nível do monstro × 7 + 12), entre 40% e 98%.
+- Dano no monstro: dano × multiplicador da habilidade × 100 ÷ (100 + nível do monstro × 1,1).
+- Crítico: dano máximo × 1,35 (número amarelo). Golpe perfeito: dano máximo × 1,6 (número verde).
+- Dano recebido: dano do monstro × 100 ÷ (100 + defesa × 1,5).
+- Ao cair, você perde 5% da experiência que tinha juntado no nível e volta à vila em 3 segundos.
+
+**Experiência**
+
+- Para subir: (6 + nível × 0,7) × (10 + nível² × 1,2).
+- Por monstro comum: 10 + nível² × 1,2.
+
+${tab(['Nível', 'Exp para o próximo'], [1, 5, 10, 15, 20, 30, 40, 49].map((l) => [l, n(J.need(l))]))}
+
+**Reset:** volta ao nível 1 com os atributos iniciais e recebe 100 pontos × número de resets. Fica com itens, joias, moedas e baú.
+
+## 4. Habilidades
+
+${tab(['Habilidade', 'Nível', 'Mana', 'Vigor', 'Recarga', 'Efeito'], SK.map((k, i) => [
+  k.n, k.lv, k.mp, k.ag || 0, k.cd ? v(k.cd) + ' s' : 'velocidade de ataque',
+  ['Ataque comum', `Corte em arco na frente, dano × ${v(k.m)}`, `Giro em volta, dano × ${v(k.m)}`, `Avanço que atravessa inimigos, dano × ${v(k.m)}`, '+30% de dano e defesa por 25 s'][i],
+]))}
+
+A recarga da Meia-lua e do Rodopio diminui com a velocidade de ataque.
+
+## 5. Monstros
+
+O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem.
+
+${tab(['Monstro', 'Nível', 'Vida', 'Dano', 'Exp', 'Moedas', 'Atitude', 'Alcance', 'Grupos'], mobs)}
+
+- **Grupos:** cada ponto tem 5 monstros, que renascem ali em 9 a 14 segundos. A Caveira Ancestral volta em 90.
+- **Solitários:** ${J.SOLTOS} monstros nascem sozinhos em lugares sorteados e mudam de lugar a cada morte. Os fracos ficam perto da vila, e os fortes, longe.
+- **Hostis:** magos e caveiras veem você a 6,5 de distância; dragões, a 11. Os outros só reagem quando apanham.
+- **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 filhotes e 1 dragão, que somem em cerca de 3 minutos se não estiverem lutando.
+
+## 6. Drop
+
+${tab(['Drop', 'Comum', 'Filhote Áureo', 'Chefe e Dragão Áureo'], [
+  ['Moedas', '55%', '55%', '100%'],
+  ['Equipamento', '12%', '70%', '12% + 2 garantidos, 1 deles relíquia'],
+  ['Chance de o equipamento ser relíquia', '2,5%', '20%', '1 garantida'],
+  ['Poção (1 a 3)', '7%', '7%', '7%'],
+  [GEM.t.n, '3,5%', '40%', '3,5% + 1 garantida'],
+  [`${GEM.r.n} (monstro nível 5+)`, '2,2%', '30%', '2,2% + 1 garantida'],
+  [`${GEM.s.n} (monstro nível 7+)`, '1,2%', '20%', '1,2% + 1 garantida'],
+  [`${GEM.n.n} (monstro nível 10+)`, '1,3%', 'não cai', '1,3% + 1 garantido'],
+])}
+
+- O equipamento vem do melhor material liberado para o nível do monstro, com 45% de chance de vir um abaixo.
+- 12% dos equipamentos são anel ou colar. A chance de sorte é 20%.
+- Nas armas e armaduras, metade vem sem refino e metade de +1 a +3, e 18% vêm com adicional.
+- O 3º abate do personagem sempre derruba um item.
+- **Vidro Negro ainda não cai.** Ele exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço Salgado hoje só vem da Caveira Ancestral e do Dragão Áureo.
+
+## 7. Itens
+
+**Materiais**
+
+${tab(['Material', 'Arma', 'Força', 'Agilidade (escudo e armadura)', 'Cai de monstro nível'], TIER.map((T, t) => [T.n, J.SW[t], T.st, J.reqA(item('elmo', t)) || 'sem requisito', Math.max(1, t ? T.lv - 4 : 1) + '+']))}
+
+**Valores sem refino**
+
+${tab(['Item', ...TIER.map((T) => T.n)], ['arma', 'escudo', ...pecas].map((s) => [SLOT[s].n + (s == 'arma' ? ' (dano)' : ' (defesa)'), ...TIER.map((_, t) => J.val(item(s, t)))]))}
+
+**Valor com refino:** base + pontos × (1 + base × 0,075). Os pontos são o nível do refino, mais 0,8 por nível acima do +6 e mais 1,5 por nível acima do +9.
+
+**Acessórios e manto**
+
+${tab(['Item', 'Efeito', 'Requisito'], [
+  ...joia('anel').map((i) => [nome(i), `+${J.val(i)}% de vida máxima`, 'nenhum']),
+  ...joia('colar').map((i) => [nome(i), `+${J.val(i)}% de dano`, 'nenhum']),
+  ['Manto de Urze', `defesa ${J.val(item('manto', 2))}, +12% de dano (+2% por refino) e velocidade`, 'força ' + J.reqS(item('manto', 2))],
+])}
+
+Dá para usar 2 anéis. Anel e colar sobem 0,8% por nível de refino, arredondado para baixo.
+
+**Bônus especiais**
+
+${tab(['Bônus', 'Efeito'], [
+  ['Sorte', '+5% de crítico e refino mais seguro'],
+  ['Adicional', '+4 por nível, até +16: dano na arma, defesa na armadura'],
+  ...Object.values(RELS).map((x) => ['Relíquia', x]),
+])}
+
+**Poções**
+
+${tab(['Poção', 'Vida', 'Mana', 'Preço da vida ou da mana'], POT.map((p) => [p.n, `${p.f} + ${pct(p.p)}`, `${v(p.f / 2)} + ${pct(p.p + 0.1)}`, p.c]))}
+
+Até 100 por espaço. O Q e o R usam sempre a maior que você tiver, com intervalo de meio segundo.
+
+## 8. Ranking de itens
+
+Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
+
+**Armas, com refino**
+
+${tab(['Posição', 'Arma', 'Dano', 'Pede força'], rank(armas.map((i) => [nome(i), J.val(i), J.reqS(i)])))}
+
+**Conjuntos completos (5 peças + escudo, já com o bônus de 12%)**
+
+${tab(['Posição', 'Conjunto', 'Defesa', 'Dano da arma do mesmo material e refino'], rank(conjuntos))}
+
+**Escudos, armaduras e manto, sem refino**
+
+${tab(['Posição', 'Item', 'Defesa', 'Pede força', 'Pede agilidade'], rank(defesas.map((i) => [nome(i), J.val(i), J.reqS(i), J.reqA(i) || '-'])))}
+
+**Anéis e colares**
+
+${tab(['Posição', 'Anel', 'Vida', 'Colar', 'Dano'], rank(TIER.map((_, t) => [nome(item('anel', t)), `+${J.val(item('anel', t))}%`, nome(item('colar', t)), `+${J.val(item('colar', t))}%`])))}
+
+## 9. Joias e refino
+
+${tab(['Joia', 'Uso'], [
+  [GEM.t.n, 'Refino do +1 ao +6'],
+  [GEM.r.n, 'Refino do +7 ao +9'],
+  [GEM.n.n, 'Refino +10 e +11 e Manto de Urze, na forja'],
+  [GEM.s.n, 'Adicional de +4 até +16'],
+])}
+
+${tab(['Refino', 'Chance', 'Com sorte', 'Custo', 'Se falhar'], Array.from({ length: 11 }, (_, l) => {
+  const c = J.cost({ l });
+  return [
+    '+' + (l + 1), pct(J.chance({ l })), pct(J.chance({ l, luck: true })),
+    Object.keys(c).map((k) => (k == 'g' ? n(c.g) + ' moedas' : `${c[k]} ${GEM[k].n}`)).join(', '),
+    l < 6 ? 'não falha' : l == 6 ? 'cai para +5' : l < 9 ? 'volta para +0' : 'o item quebra',
+  ];
+}))}
+
+- **Adicional:** 50% de chance de subir +4. Se falhar, zera.
+- **Manto de Urze:** sacrifica um item +4 ou mais e 1 ${GEM.n.n}. A chance é ${J.mch({ l: 4 })}% no +4, mais 9% por nível, mais 5% com sorte e 20% com relíquia, até 95%. Se falhar, perde os dois. Anel, colar e manto não servem.
+
+## 10. Loja
+
+**Tonho, o mercador**
+
+${tab(['Produto', 'Preço'], loja1.map((p) => [produto(p), n(p.c)]))}
+
+Com força 45 e agilidade 25, os equipamentos passam a ser de ${TIER[1].n}: a arma por ${preco2('arma')} e cada peça por ${preco2('elmo')}.
+
+**Venda:** 30 × (1, 4, 7 ou 10, conforme o material) × (1 + refino × 0,6), × 4 se for relíquia e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
+
+**Zefa, a ferreira:** refina até o +11, faz mantos e também compra itens.
+
+## 11. Mapa
+
+- As coordenadas X e Y vão de 0 a 128, e a vila fica no centro (64, 64).
+- A vila é área segura e recupera vida e mana. O rio só se atravessa pelas 4 pontes.
+- **Mover (M):** ir para a vila é grátis. Ir a uma área custa nível do monstro × 15 moedas e pede até 3 níveis abaixo dele.
+
+## 12. Automático
+
+- **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
+- Andar ou atacar não desliga: ele espera e retoma.
+- Usa Meia-lua, Rodopio e Brado, e nunca procura a Caveira Ancestral.
+- Pega moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados.
+- Sem poção de vida, vai à vila, compra e volta, se a opção estiver ligada e houver moedas.
+
+## 13. Como expandir
+
+${tab(['Quero mudar', 'Arquivo'], [
+  ['Itens, poções e joias', '`js/dados/itens.js`'],
+  ['Monstros', '`js/dados/monstros.js`'],
+  ['Pontos de grupos e número de solitários', '`js/dados/mapa1.js`'],
+  ['Habilidades e experiência', '`js/dados/habilidades.js`'],
+  ['Chances de refino', '`js/dados/refino.js`'],
+  ['Preços', '`js/dados/loja.js`'],
+  ['Fórmulas do personagem', '`js/jogo/personagem.js`'],
+  ['Combate e chances de drop', '`js/jogo/combate.js`'],
+  ['Automático', '`js/jogo/automatico.js`'],
+  ['Cenário', '`js/cena/mapa1.js`'],
+  ['Modelos dos monstros', '`js/cena/criaturas.js`'],
+  ['Cavaleiro e moradores', '`js/cena/personagens.js`'],
+  ['Menus e cursores', '`js/telas/`'],
+])}
+
+Os arquivos são carregados em ordem pelo \`index.html\` e compartilham as mesmas variáveis: um arquivo novo precisa entrar na lista de lá. Monstro novo vai no fim de \`MOB\`, porque o mapa e a invasão usam a posição na lista.
+`;
+fs.mkdirSync(path.join(raiz, 'docs'), { recursive: true });
+fs.writeFileSync(path.join(raiz, 'docs', 'JOGO.md'), md);
+console.log('docs/JOGO.md gerado');

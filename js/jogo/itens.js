@@ -1,0 +1,162 @@
+/* itens */
+function fit(it, L = S.inv) {
+  const w = SLOT[it.s].w,
+    h = SLOT[it.s].h;
+  for (let y = 0; y <= 8 - h; y++)
+    for (let x = 0; x <= 8 - w; x++)
+      if (
+        L.every(
+          (o) =>
+            o === it || x + w <= o.gx || o.gx + SLOT[o.s].w <= x || y + h <= o.gy || o.gy + SLOT[o.s].h <= y,
+        )
+      )
+        return [x, y];
+  return null;
+}
+const count = (k) => S.inv.reduce((n, i) => n + (i.s == k ? i.q : 0), 0);
+function addPot(k, t, n) {
+  while (n > 0) {
+    let o = S.inv.find((i) => i.s == k && i.t == t && i.q < 100);
+    if (!o) {
+      o = mk(k, t, 0, { q: 0 });
+      const p = fit(o);
+      if (!p) return n;
+      [o.gx, o.gy] = p;
+      S.inv.push(o);
+    }
+    const a = Math.min(n, 100 - o.q);
+    o.q += a;
+    n -= a;
+  }
+  return 0;
+}
+const where = (i) => Object.keys(S.eq).find((k) => S.eq[k] === i),
+  slotOf = (i) =>
+    i.s != 'anel'
+      ? i.s
+      : !S.eq.anel1
+        ? 'anel1'
+        : !S.eq.anel2
+          ? 'anel2'
+          : val(S.eq.anel1) <= val(S.eq.anel2)
+            ? 'anel1'
+            : 'anel2';
+const store = (i) => {
+  const p = fit(i);
+  if (!p) return false;
+  [i.gx, i.gy] = p;
+  S.inv.push(i);
+  return true;
+};
+const canEq = (i) => S.str >= reqS(i) && S.agi >= reqA(i);
+function equip(i, to) {
+  if (!canEq(i)) {
+    log('Falta força ou agilidade para ' + nm(i), '#ff9a8d');
+    return;
+  }
+  const sl = to || slotOf(i),
+    o = S.eq[sl],
+    k = S.inv.indexOf(i);
+  S.inv.splice(k, 1);
+  if (o && !store(o)) {
+    S.inv.push(i);
+    return log('Sem espaço para trocar.', '#ff9a8d');
+  }
+  S.eq[sl] = i;
+  snd(500, 0.12, 'triangle', 0.08, 900);
+  upd();
+}
+function drop(x, z, d) {
+  const a = R() * 6.28,
+    r = 0.4 + R() * 1.1;
+  d.x = x + Math.cos(a) * r;
+  d.z = z + Math.sin(a) * r;
+  if (blk(d.x, d.z)) {
+    d.x = x;
+    d.z = z;
+  }
+  d.t = 0;
+  const c = d.gold
+    ? '#ffd76b'
+    : d.gem
+      ? GEM[d.gem].c
+      : d.it.rel
+        ? '#7dffb0'
+        : d.it.luck || d.it.l
+          ? '#9fd6ff'
+          : '#f7ead9';
+  d.m = add(
+    sc,
+    d.gold ? 'c' : d.gem ? 'd' : 'b',
+    M(c, {
+      emissive: c,
+      emissiveIntensity: d.gold ? 0.35 : d.gem || d.it.rel ? 1.6 : 0.5,
+      metalness: d.gold ? 0.8 : 0.2,
+      roughness: 0.25,
+    }),
+    d.x,
+    0.25,
+    d.z,
+    d.gold ? 0.45 : 0.4,
+    d.gold ? 0.12 : 0.4,
+    d.gold ? 0.45 : 0.4,
+  );
+  d.e = document.createElement('button');
+  d.e.className = 'dr';
+  d.e.style.color = c;
+  d.e.textContent = d.gold
+    ? fmt(d.gold) + ' moedas'
+    : d.gem
+      ? GEM[d.gem].n
+      : nm(d.it) + (d.it.q > 1 ? ' ×' + d.it.q : '') + (d.it.luck ? ' + sorte' : '');
+  d.e.onpointerdown = (e) => {
+    e.stopPropagation();
+    man();
+    clr();
+    P.pick = d;
+    ui();
+  };
+  $('lb').append(d.e);
+  drops.push(d);
+  if (d.gem || (d.it && d.it.rel)) chord([900, 1300]);
+}
+const rmDrop = (d) => {
+  sc.remove(d.m);
+  d.m.material.dispose();
+  d.e.remove();
+  drops.splice(drops.indexOf(d), 1);
+  if (P.pick == d) P.pick = null;
+};
+function take(d) {
+  if (d.gold) S.gold += d.gold;
+  else if (d.gem) {
+    S.gem[d.gem]++;
+    log('Pegou ' + GEM[d.gem].n, GEM[d.gem].c);
+  } else if (isP(d.it) ? !(d.it.q = addPot(d.it.s, d.it.t, d.it.q)) : store(d.it))
+    log('Pegou ' + nm(d.it), d.it.rel ? '#7dffb0' : 0);
+  else {
+    log('Mochila cheia.', '#ff9a8d');
+    P.pick = null;
+    d.full = 6;
+    return;
+  }
+  snd(700, 0.08, 'triangle', 0.06, 1100);
+  rmDrop(d);
+  upd();
+}
+function rndItem(l, rel) {
+  let t = 0;
+  for (let i = 0; i < 4; i++) if (l >= TIER[i].lv - 4) t = i;
+  if (t && R() < 0.45) t--;
+  if (R() < 0.12)
+    return mk(R() < 0.6 ? 'anel' : 'colar', t, R() < 0.6 ? 0 : ri(1, 2), {
+      luck: R() < 0.2,
+      rel: rel ? 'dano' : null,
+    });
+  const ks = Object.keys(SLOT).slice(0, 7);
+  return mk(ks[ri(0, 6)], t, R() < 0.5 ? 0 : ri(1, 3), {
+    luck: R() < 0.2,
+    o: R() < 0.18 ? ri(1, 2) : 0,
+    rel: rel ? Object.keys(RELS)[ri(0, 4)] : null,
+  });
+}

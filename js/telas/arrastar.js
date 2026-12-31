@@ -1,0 +1,156 @@
+/* arrastar */
+let dg = null,
+  moved = false;
+const pn = $('pn');
+const free = (it, x, y, L = S.inv) => {
+  const w = SLOT[it.s].w,
+    h = SLOT[it.s].h;
+  return (
+    x >= 0 &&
+    y >= 0 &&
+    x + w <= 8 &&
+    y + h <= 8 &&
+    L.every(
+      (o) => o === it || x + w <= o.gx || o.gx + SLOT[o.s].w <= x || y + h <= o.gy || o.gy + SLOT[o.s].h <= y,
+    )
+  );
+};
+const fits = (k, i) => k == i.s || (i.s == 'anel' && k.startsWith('anel'));
+pn.addEventListener('pointerdown', (e) => {
+  pdn = true;
+  moved = false;
+  $('tip').style.display = 'none';
+  const b = e.target.closest('.it,.gem');
+  if (!b || e.button || (pan != 'mochila' && pan != 'loja' && pan != 'bau') || b.dataset.h) return;
+  const gk = b.dataset.g,
+    i = gk ? null : find(+b.dataset.i),
+    q = b.getBoundingClientRect();
+  dg = { i, gk, b, x: e.clientX, y: e.clientY, ox: e.clientX - q.left, oy: e.clientY - q.top };
+});
+addEventListener('pointermove', (e) => {
+  if (!dg) return;
+  if (!moved && hy(e.clientX - dg.x, e.clientY - dg.y) > 7) {
+    moved = true;
+    const g = document.createElement('div');
+    g.id = 'gh';
+    g.append(dg.b.querySelector('svg').cloneNode(true));
+    document.body.append(g);
+    dg.b.style.opacity = 0.3;
+    dg.gk
+      ? pn
+          .querySelectorAll('.it')
+          .forEach((b) => b.classList.toggle('can', !!gemOk(dg.gk, find(+b.dataset.i))))
+      : document
+          .querySelectorAll('[data-e]')
+          .forEach((b) => b.classList.toggle('can', fits(b.dataset.e, dg.i) && canEq(dg.i)));
+  }
+  if (moved && pan == 'loja') pn.querySelector('.sh')?.classList.add('can');
+  if (moved) {
+    $('gh').style.left = e.clientX + 'px';
+    $('gh').style.top = e.clientY + 'px';
+  }
+});
+const endDrag = (e) => {
+  if (!pdn) return;
+  const g = dg;
+  dg = null;
+  if (g && moved) {
+    $('gh').remove();
+    const i = g.i,
+      at = e.type == 'pointerup' ? document.elementFromPoint(e.clientX, e.clientY) : null,
+      k = at && at.closest('[data-e]'),
+      gr = $('gr'),
+      w = i && where(i);
+    if (g.gk) {
+      const b = at && at.closest('.it');
+      if (b) useGem(g.gk, find(+b.dataset.i));
+    } else if (at && !find(i.id)) 0;
+    else if (pan == 'loja' && at && at.closest('.sh')) sell(i);
+    else if (pan == 'bau') {
+      const b = at && at.closest('.gr');
+      if (b) {
+        const q = b.getBoundingClientRect(),
+          c = q.width / 8,
+          x = cl(Math.round((e.clientX - g.ox - q.left) / c), 0, 8 - SLOT[i.s].w),
+          y = cl(Math.round((e.clientY - g.oy - q.top) / c), 0, 8 - SLOT[i.s].h);
+        if (putIn(i, b.id == 'gb' ? S.bau[bpg] : S.inv, x, y)) snd(400, 0.05, 'triangle', 0.05, 500);
+      }
+    } else if (k && k.dataset.e && !w) {
+      if (!isP(i) && fits(k.dataset.e, i)) equip(i, k.dataset.e);
+    } else if (at && at.closest('#gr')) {
+      const q = gr.getBoundingClientRect(),
+        c = q.width / 8,
+        x = cl(Math.round((e.clientX - (w ? (SLOT[i.s].w * c) / 2 : g.ox) - q.left) / c), 0, 8 - SLOT[i.s].w),
+        y = cl(Math.round((e.clientY - (w ? (SLOT[i.s].h * c) / 2 : g.oy) - q.top) / c), 0, 8 - SLOT[i.s].h),
+        st = isP(i) && S.inv.find((o) => o !== i && o.s == i.s && o.t == i.t && o.gx == x && o.gy == y);
+      if (st) {
+        const a = Math.min(i.q, 100 - st.q);
+        st.q += a;
+        i.q -= a;
+        if (!i.q) S.inv.splice(S.inv.indexOf(i), 1);
+      } else if (free(i, x, y)) {
+        i.gx = x;
+        i.gy = y;
+        if (w) {
+          delete S.eq[w];
+          S.inv.push(i);
+        }
+        snd(400, 0.05, 'triangle', 0.05, 500);
+      }
+    } else if (pan == 'mochila' && at && !at.closest('#pn') && !at.closest('#hud') && !at.closest('#menu')) {
+      del(i);
+      drop(S.x, S.z, { it: i, full: 30 });
+      sel = null;
+    }
+    dirty = true;
+  }
+  setTimeout(() => {
+    pdn = false;
+    if (dirty) {
+      dirty = false;
+      upd();
+    }
+  }, 0);
+};
+addEventListener('pointerup', endDrag);
+addEventListener('pointercancel', endDrag);
+pn.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  const y = e.target.closest('[data-h]');
+  if (y) {
+    pdn = false;
+    ssel = +y.dataset.h;
+    return buy(1);
+  }
+  const b = e.target.closest('.it');
+  if (!b) return;
+  const i = find(+b.dataset.i);
+  if (!i) return;
+  pdn = false;
+  if (pan == 'bau') return swapB(i);
+  if (pan == 'loja' && S.inv.includes(i)) sell(i);
+  else if (pan == 'mochila') {
+    if (i.s == 'tel') recall();
+    else if (isP(i)) pot(i.s);
+    else if (where(i)) {
+      const k = where(i);
+      if (store(i)) delete S.eq[k];
+      upd();
+    } else equip(i);
+  }
+});
+pn.addEventListener('pointermove', (e) => {
+  const t = $('tip'),
+    b = e.target.closest('.it');
+  if (e.pointerType != 'mouse' || !b || dg || sel == b.dataset.i) {
+    t.style.display = 'none';
+    return;
+  }
+  const i = find(+b.dataset.i);
+  if (!i) return;
+  t.innerHTML = det(i) + '</div>';
+  t.style.display = 'block';
+  t.style.left = Math.max(6, Math.min(e.clientX - 244, innerWidth - 240)) + 'px';
+  t.style.top = Math.max(6, Math.min(e.clientY - 40, innerHeight - t.offsetHeight - 8)) + 'px';
+});
+pn.addEventListener('pointerleave', () => ($('tip').style.display = 'none'));

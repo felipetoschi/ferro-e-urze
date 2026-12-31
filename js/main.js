@@ -1,0 +1,179 @@
+/* salvar */
+const KEY = 'ferro-e-urze';
+const save = () => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(S));
+  } catch (_) {}
+};
+setInterval(save, 5000);
+addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', save);
+const rs = sizeR;
+addEventListener('resize', rs);
+function start(d) {
+  let o = d && d.v ? d : null;
+  if (!o)
+    try {
+      o = JSON.parse(localStorage.getItem(KEY));
+    } catch (_) {}
+  const nw = !(o && o.v);
+  if (!nw) {
+    const b = S;
+    S = { ...b, ...o, gem: { ...b.gem, ...o.gem }, au: { ...b.au, ...o.au } };
+    if (S.pot) {
+      const q = S.pot;
+      delete S.pot;
+      for (const i of S.inv) uid = Math.max(uid, i.id + 1);
+      addPot('poh', 0, q.h);
+      addPot('pom', 0, q.m);
+    }
+  } else {
+    addPot('poh', 0, 20);
+    addPot('pom', 0, 10);
+    S.eq.arma = mk('arma', 0);
+    store(mk('escudo', 0));
+  }
+  if (!Array.isArray(S.bau) || S.bau.length < 3) S.bau = [[], [], []];
+  for (const i of all()) uid = Math.max(uid, i.id + 1);
+  if (!S.tl) {
+    S.tl = 1;
+    addPot('tel', 0, 3);
+  }
+  if (blk(S.x, S.z)) {
+    S.x = 0;
+    S.z = 6;
+  }
+  setQ(S.q === undefined ? (matchMedia('(pointer:coarse)').matches ? 1 : 2) : S.q);
+  for (const [t, x, z] of SPOT) for (let i = 0; i < 5; i++) spawn(t, x, z);
+  spawn(8, 0, -52);
+  for (let i = 0; i < SOLTOS; i++) spawnSolto(i % 8);
+  calc();
+  S.hp = Math.max(1, S.hp);
+  upd();
+  $('load').remove();
+  if (nw) {
+    log('Ande com WASD ou clicando no chão. Segure Shift ou clique no monstro para atacar.');
+    log('As aranhas ficam na saída sul (embaixo, à esquerda). Magos, caveiras e dragões atacam primeiro.');
+    log('Abra a mochila (V) e arraste o escudo para o personagem.');
+  }
+  let l = performance.now(),
+    u = 0,
+    mi = 0;
+  const loop = (n) => {
+    const dt = cl((n - l) / 1000, 0, 0.05);
+    l = n;
+    if (rh && !P.tgt) cast(S.sk, ...ground(...mouse));
+    if (hold >= 0 && (hold += dt) > 0.22) {
+      hold = 0.08;
+      order(...mouse, false);
+    }
+    step(dt);
+    draw(dt);
+    if ((u += dt) > 0.1) {
+      u = 0;
+      atualizaCursor();
+      ui();
+    }
+    if ((mi += dt) > 0.25) {
+      mi = 0;
+      mini();
+      bmap();
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  let hl = 0;
+  const bg = () => {
+    if (!document.hidden) {
+      hl = 0;
+      fast = false;
+      return;
+    }
+    const n = performance.now();
+    if (!hl) {
+      hl = n;
+      return;
+    }
+    let t = Math.min(120, (n - hl) / 1000);
+    hl = n;
+    if (!P.auto) return;
+    fast = true;
+    for (; t > 0; t -= 0.05) {
+      tm += 0.05;
+      step(0.05);
+      for (let i = fx.length; i--;) {
+        const f = fx[i];
+        f.t += 0.05;
+        if (f.t >= f.life) {
+          if (f.sh) hitP(f.sh);
+          sc.remove(f.m);
+          f.sh || f.m.material.dispose();
+          fx.splice(i, 1);
+        }
+      }
+    }
+    fast = false;
+    ui();
+  };
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),500)'])));
+    w.onmessage = bg;
+    w.onerror = () => setInterval(bg, 1000);
+  } catch (_) {
+    setInterval(bg, 1000);
+  }
+}
+window.__g = {
+  invade,
+  savePos,
+  mapT,
+  KD,
+  cx,
+  setQ,
+  get comp() {
+    return comp;
+  },
+  ren,
+  drop,
+  grab,
+  recall,
+  P,
+  mobs,
+  step,
+  get S() {
+    return S;
+  },
+  get D() {
+    return D;
+  },
+  upd,
+  setAuto,
+  equip,
+  canEq,
+  val,
+  set fast(v) {
+    fast = v;
+  },
+  cast,
+  MOB,
+  open,
+  addPot,
+  count,
+  travel,
+  order,
+  scr,
+  drops,
+  get tm() {
+    return tm;
+  },
+  set tm(v) {
+    tm = v;
+  },
+  mk,
+  store,
+  path,
+  refine,
+};
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+hot?.ready ? hot.ready(start) : start(hot?.data);
