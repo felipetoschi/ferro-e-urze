@@ -20,7 +20,9 @@ Abra o `index.html` no navegador. Precisa de internet, porque o Three.js e as fo
 
 Na vila ficam a ferreira (refino), o mercador (compra e venda) e o baú, que guarda itens em 3 páginas.
 
-O progresso fica salvo no navegador (`localStorage`).
+Jogue em https://felipetoschi.github.io/ferro-e-urze/
+
+O progresso fica salvo no navegador (`localStorage`). Para levar a outro aparelho ou guardar uma cópia: Ajustes (X) > Exportar / importar save.
 
 ## Documentação
 
@@ -37,7 +39,8 @@ js/jogo/          regras: fórmulas, combate, automático, controles
 js/telas/         barra, mapa, mochila, loja, forja, baú, cursores
 js/main.js        salvar e iniciar
 docs/JOGO.md      tudo sobre o jogo
-tools/            gerador da documentação
+CLAUDE.md         lógica e contexto para continuar o projeto
+tools/            gerador da documentação e teste automático
 ```
 
 Usa Three.js r128, sem etapa de build: é só abrir o `index.html`.

@@ -1,0 +1,137 @@
+// Teste automático do jogo. Uma vez: npm i --no-save playwright three@0.128.0 && npx playwright install chromium
+// Uso: node tools/testar.js   (CHROME=/caminho/do/chrome usa um navegador já instalado)
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const raiz = path.join(__dirname, '..');
+const three = path.dirname(require.resolve('three/package.json'));
+let falhas = 0;
+const ok = (nome, passou, extra = '') => {
+  if (!passou) falhas++;
+  console.log(passou ? 'ok    ' : 'FALHOU', nome, extra);
+};
+(async () => {
+  const nav = await chromium.launch({
+    executablePath: process.env.CHROME,
+    args: [
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--ignore-gpu-blocklist',
+    ],
+  });
+  const p = await (await nav.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+  const erros = [];
+  p.on('pageerror', (e) => erros.push(e.message));
+  await p.route('**/*', (r) => {
+    const u = new URL(r.request().url());
+    if (u.protocol == 'blob:') return r.continue();
+    if (u.pathname.endsWith('three.min.js'))
+      return r.fulfill({ path: path.join(three, 'build/three.min.js') });
+    const ex = u.pathname.match(/examples\/js\/.*/);
+    if (ex) return r.fulfill({ path: path.join(three, ex[0]) });
+    if (u.host != 'jogo') return r.abort();
+    const f = path.join(raiz, u.pathname == '/' ? 'index.html' : u.pathname);
+    return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' });
+  });
+  await p.goto('http://jogo/');
+  await p.waitForFunction(() => window.__g && !document.getElementById('load'), null, { timeout: 90000 });
+  await p.evaluate(() => {
+    __g.setQ(0);
+    __g.ren.render = () => {};
+  });
+  const r = await p.evaluate(() => {
+    const g = __g,
+      r = {};
+    g.fast = true;
+    const roda = (s) => {
+      for (let i = 0; i < s * 20; i++) {
+        g.tm += 0.05;
+        g.step(0.05);
+      }
+    };
+    r.paineis = Object.keys(VP).filter((k) => {
+      g.open(k);
+      const a = document.getElementById('pn').getBoundingClientRect(),
+        h = document.getElementById('hud').getBoundingClientRect();
+      const cabe = a.height > 50 && a.bottom <= h.top + 1;
+      g.open(k);
+      return !cabe;
+    });
+    r.pontes = [
+      [0, 30],
+      [0, -30],
+      [30, -2],
+      [-30, 2],
+    ].every(([x, z]) => g.path(0, 6, x, z).length > 0);
+    g.S.x = 0;
+    g.S.z = 24;
+    g.setAuto();
+    roda(300);
+    r.auto = g.S.kills;
+    r.ligado = g.P.auto;
+    g.setAuto();
+    g.invade();
+    r.dragoes = g.mobs.filter((m) => m.t.gd).length;
+    g.S.bau[1].push(g.mk('elmo', 1, 3));
+    g.S.bau[1][0].gx = 2;
+    g.S.bau[1][0].gy = 2;
+    g.upd();
+    const cod = exportaSave(),
+      lvl = g.S.lvl,
+      ouro = g.S.gold,
+      itens = JSON.stringify([g.S.inv.length, g.S.bau.map((b) => b.length), Object.keys(g.S.eq)]);
+    g.S.lvl = 1;
+    g.S.gold = 0;
+    g.S.bau = [[], [], []];
+    const novo = leSave(cod);
+    aplicaSave(novo);
+    r.save =
+      g.S.lvl == lvl &&
+      g.S.gold == ouro &&
+      JSON.stringify([g.S.inv.length, g.S.bau.map((b) => b.length), Object.keys(g.S.eq)]) == itens;
+    r.recusa = [leSave('lixo'), leSave('FERRO1.@@'), leSave('')].every((x) => x === null);
+    const mau = limpaSave({
+      v: 1,
+      lvl: 999,
+      gold: 'x',
+      inv: [
+        { s: 'arma', t: 0, l: 99, id: '"><img src=x onerror=alert(1)>', gx: 99, gy: -5, rel: '<b>' },
+        { s: 'constructor' },
+        null,
+      ],
+      eq: { peito: { s: 'arma', t: 1 } },
+    });
+    r.limpa =
+      mau.lvl == 50 &&
+      mau.gold === 0 &&
+      mau.inv.length == 1 &&
+      mau.inv[0].l == 11 &&
+      typeof mau.inv[0].id == 'number' &&
+      mau.inv[0].rel === null &&
+      !mau.eq.peito;
+    g.fast = false;
+    return r;
+  });
+  ok('painéis cabem na tela', !r.paineis.length, r.paineis.join(', '));
+  ok('caminho pelas 4 pontes', r.pontes);
+  ok('automático caça e continua ligado', r.auto > 10 && r.ligado, `${r.auto} abates em 5 min`);
+  ok('invasão com 7 dragões', r.dragoes == 7);
+  ok('exportar e importar', r.save);
+  ok('código inválido é recusado', r.recusa);
+  ok('save estragado é limpo', r.limpa);
+  await p.keyboard.press('x');
+  await p.click('[data-sv]');
+  await p.click('#sve');
+  const cod = await p.inputValue('#svt');
+  await p.fill('#svt', cod);
+  await p.click('#svi');
+  await p.click('#svi');
+  ok('importar pela janela', (await p.textContent('#sva')).startsWith('Importado'));
+  await p.click('#svu');
+  ok('voltar ao anterior', (await p.textContent('#sva')).startsWith('Voltou'));
+  if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO });
+  ok('sem erros na página', !erros.length, erros.join(' | '));
+  await nav.close();
+  process.exit(falhas ? 1 : 0);
+})();

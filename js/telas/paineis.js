@@ -250,7 +250,7 @@ const VP = {
       pc = (x) => x + '%';
     return [
       'Ajustes',
-      `<p>Gráficos</p><div class="row">${['Leve', 'Médio', 'Bonito'].map((n, i) => `<button data-q="${i}" class="${Qv == i ? 'on' : ''}">${n}</button>`).join('')}</div><h2 style="font-size:24px">Automático</h2><p>Posição</p><div class="row"><button data-f="0" class="${A.fix ? '' : 'on'}">Livre</button><button data-f="1" class="${A.fix ? 'on' : ''}">Fixa</button><button data-f="2">Salvar aqui (P)</button></div><p class="mut">${A.fix ? (S.fx ? 'Fixa em X ' + cx(S.fx[0]) + ', Y ' + cx(S.fx[1]) + ': você pode andar, e depois ele volta para lá.' : 'Nenhuma posição salva ainda. Vá até o ponto e clique em Salvar aqui.') : 'Livre: ande quanto quiser, ele caça onde você parar e não volta.'}</p>` +
+      `<p>Gráficos</p><div class="row">${['Leve', 'Médio', 'Bonito'].map((n, i) => `<button data-q="${i}" class="${Qv == i ? 'on' : ''}">${n}</button>`).join('')}<button data-sv="1">Exportar / importar save</button></div><h2 style="font-size:24px">Automático</h2><p>Posição</p><div class="row"><button data-f="0" class="${A.fix ? '' : 'on'}">Livre</button><button data-f="1" class="${A.fix ? 'on' : ''}">Fixa</button><button data-f="2">Salvar aqui (P)</button></div><p class="mut">${A.fix ? (S.fx ? 'Fixa em X ' + cx(S.fx[0]) + ', Y ' + cx(S.fx[1]) + ': você pode andar, e depois ele volta para lá.' : 'Nenhuma posição salva ainda. Vá até o ponto e clique em Salvar aqui.') : 'Livre: ande quanto quiser, ele caça onde você parar e não volta.'}</p>` +
         op('hp', 'Tomar poção de vida abaixo de', [30, 50, 70], pc) +
         op('mp', 'Tomar poção de mana abaixo de', [15, 25, 50], pc) +
         '<!--|-->' +
@@ -388,6 +388,7 @@ $('pn').onclick = (e) => {
     S.pts -= n;
     return upd();
   }
+  if (d.sv) return abreSave();
   if (d.q) {
     S.q = +d.q;
     setQ(S.q);

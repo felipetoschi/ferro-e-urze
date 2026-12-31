@@ -1,0 +1,122 @@
+# Ferro e Urze: contexto para continuar o projeto
+
+Leia este arquivo antes de mexer no jogo. Os números completos (monstros, itens, fórmulas, drop, ranking) estão em `docs/JOGO.md`.
+
+## O que é
+
+RPG de ação 3D para um jogador, no navegador, com câmera de cima. Um cavaleiro caça em uma floresta em volta de uma vila murada, sobe de nível, refina itens com risco, guarda no baú e reseta no nível 50.
+
+- Jogo online: https://felipetoschi.github.io/ferro-e-urze/ (GitHub Pages, branch `main`, raiz)
+- Também existe como artefato "Ferro e Urze" no Claude do dono, com os mesmos arquivos.
+- Tecnologia: HTML, CSS e JavaScript puro com Three.js r128. Sem build e sem imagens: texturas, modelos, ícones e sons são feitos em código.
+
+## Regras do projeto
+
+1. **Jogo original.** O gênero é o dos MMORPGs clássicos de farm e refino, mas nome, criaturas, mapas, itens, arte e números são próprios. Não copiar listas de monstros, nomes, mapas ou visual de outro jogo.
+2. **Textos em português do Brasil.** Respostas francas e diretas. Fazer o que foi pedido, sem inventar monstros ou sistemas que ninguém pediu.
+3. **Nunca quebrar saves.** Campo novo em `S` precisa de valor padrão e de entrada em `limpaSave()`.
+4. **Sem barra de rolagem** nos painéis: tudo cabe na tela.
+5. **Atualizar tudo junto:** código, `docs/JOGO.md`, este arquivo, GitHub e, se usado, o artefato.
+
+## Rotina de cada mudança
+
+```
+node tools/gerar-doc.js                                      # refaz docs/JOGO.md
+npm i --no-save playwright three@0.128.0                     # só na primeira vez
+npx playwright install chromium                              # só na primeira vez
+node tools/testar.js                                         # tudo precisa dar "ok"
+```
+
+Formatação: Prettier com `--print-width 110 --single-quote`. Commits com versão, como `v1.2: o que mudou`.
+
+## Arquivos, na ordem em que o index.html carrega
+
+Não são módulos: todos dividem as mesmas variáveis globais, então a ordem importa e não pode haver dois `const` com o mesmo nome. Arquivo novo entra na lista do `index.html`.
+
+| Arquivo | O que tem |
+| --- | --- |
+| `js/dados/config.js` | utilidades (`$`, `R`, `ri`, `cl`, `hy`, `fmt`), `RESET`, `HALF`, `TOWN` |
+| `js/dados/itens.js` | `TIER` materiais, `SLOT` tipos, `POT` poções, `RELS` relíquias, `GEM` joias, ícones |
+| `js/dados/monstros.js` | `MOB` e `mhp()` |
+| `js/dados/mapa1.js` | `SPOT` grupos, `SOLTOS` número de solitários |
+| `js/dados/habilidades.js` | `SK`, `need()` exp para subir, `mxp()` exp por monstro |
+| `js/dados/refino.js` | `chance()`, `cost()`, `mch()` chance do manto |
+| `js/dados/loja.js` | `SHOP()` |
+| `js/jogo/personagem.js` | `S`, `D`, `calc()`, `mk()`, `nm()`, `val()`, `price()`, requisitos |
+| `js/jogo/som.js` | `snd()`, `chord()` |
+| `js/cena/motor.js` | renderizador, luz, texturas, materiais, geometria, `bake()` |
+| `js/cena/mapa1.js` | chão, rio, floresta, lagos, vila, pontes |
+| `js/cena/personagens.js` | `human()`, cavaleiro `H`, prévia da mochila, `dress()`, `NPC`, baú |
+| `js/cena/criaturas.js` | `model()` de cada tipo e `beast()` |
+| `js/cena/render.js` | pós-processamento, `setQ()`, rastro da espada, `spawn()`, `revive()`, solitários |
+| `js/jogo/caminho.js` | grade de colisão, `blk()`, `los()`, `path()`, `inTown()` |
+| `js/jogo/efeitos.js` | `P`, efeitos, números na tela, `log()`, `big()` |
+| `js/jogo/itens.js` | mochila, `store()`, `equip()`, `drop()`, `take()`, `rndItem()` |
+| `js/jogo/combate.js` | `kill()` e drop, `gain()`, `hurt()`, `cast()`, `pot()`, `hitP()`, WASD, Shift |
+| `js/jogo/passo.js` | `step(dt)`, inteligência dos monstros, `invade()` |
+| `js/jogo/automatico.js` | `autoStep()`, compra de poção, `travel()`, `recall()`, `grab()` |
+| `js/cena/desenho.js` | `draw(dt)`: animações, câmera, etiquetas |
+| `js/telas/hud.js` | barra de baixo, `ui()`, minimapa |
+| `js/telas/mapa.js` | mapa grande com coordenadas |
+| `js/telas/paineis.js` | `VP` (ficha, mochila, loja, forja, baú, ajustes, mover), cliques, refino |
+| `js/telas/arrastar.js` | arrastar itens e joias, botão direito, dica |
+| `js/telas/save.js` | exportar e importar, `limpaSave()` |
+| `js/telas/cursor.js` | cursores e `dropAt()` |
+| `js/jogo/controles.js` | mouse, toque, teclado, tela cheia |
+| `js/main.js` | salvar, `start()`, laço principal, segundo plano, `window.__g` para testes |
+
+## Nomes curtos
+
+**`S`: o que é salvo**
+
+`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}`; `inv` mochila; `eq` equipados por espaço; `bau` 3 páginas; `au` opções do automático; `fx` posição salva do bot; `sk` habilidade escolhida; `x` `z` posição; `q` gráficos (0 a 2); `mute` som.
+
+**Item:** `{id, s, t, l, luck, rel, o, gx, gy}`: `s` tipo em `SLOT`, `t` material (0 a 3), `l` refino (0 a 11), `luck` sorte, `rel` relíquia, `o` adicional (cada ponto vale 4), `gx` `gy` lugar na grade. Pilhas usam `q` (até 100): `poh` vida, `pom` mana, `tel` pergaminho.
+
+**`D`: calculado por `calc()`.** Chame `upd()` depois de mudar atributo ou equipamento: ele recalcula, veste e redesenha.
+
+**`P`: estado momentâneo do jogador**
+
+`path` caminho; `tgt` alvo; `npc` `pick` destino; `act` ação em curso (`k` 0 a 4); `cd` recargas; `buff` Brado; `dead` tempo caído; `auto` automático ligado; `man` comando manual em curso; `trip` `'go'` ou `'back'`; `ax` `az` ponto de caça; `useSk` habilidade do botão direito; `hl` cura pendente.
+
+**Monstro:** `t` dados em `MOB`, `g` modelo, `hp` `max`, `hx` `hz` casa, `ag` bravo, `dead` tempo para renascer, `el` filhote dourado, `solto` solitário, `tmp` tempo da invasão, `gone` remover.
+
+**`MOB`:** `n` nome, `l` nível, `s` tamanho, `k` modelo, `c` cor, `v` variação, `ag` ataca primeiro, `rg` alcance, `sc` cor do tiro, `boss`, `gd` dragão (1 filhote, 2 grande).
+
+## Como o jogo roda
+
+- A cada quadro: `step(dt)` (regras) → `draw(dt)` (imagem) → `ui()` a cada 0,1 s → mapas a cada 0,25 s.
+- Aba em segundo plano com o automático ligado: um Worker continua chamando `step()`.
+- Salva em `localStorage` (`ferro-e-urze`) a cada 5 s e ao sair. O personagem anterior a uma importação fica em `ferro-e-urze-antes`.
+- Posição interna: x e z de -64 a 64, com a vila em 0,0. Na tela, soma 64: `cx(v)`.
+- `rvD(x, z)` é a distância até a muralha; o rio vai de 2,2 a 6. Só as pontes liberam a passagem (`brL`, `brY`).
+- `bake()` junta as peças de um modelo em poucas malhas. Peça que se move precisa ser grupo próprio, criado com `part()`.
+- Cores passam por `C()`, que converte para a luz linear.
+
+## Como adicionar
+
+- **Monstro:** entrada no fim de `MOB` (a posição na lista é usada pelo mapa, pela invasão e pelo menu Mover) e grupo em `SPOT`. Modelo novo: um bloco `if (t.k == '...')` em `model()`.
+- **Item ou material:** `itens.js`. Material novo precisa de valor em todos os `v` de `SLOT`, em `SW` e em `reqA`, e o limite de `t` em `limpaSave()` precisa subir.
+- **Habilidade:** `SK`, efeito em `cast()`, animação em `draw()`, ícone em `hud.js`.
+- **Painel:** função em `VP` que devolve `[título, html]`. `<!--|-->` separa as duas colunas. Os botões usam `data-*`, tratados no `onclick` de `#pn`.
+- **Mapa 2:** ainda não há troca de mapa. Hoje `SPOT`, o cenário e a grade de colisão são criados uma vez ao carregar. O primeiro passo é transformar isso em `carregaMapa(id)`.
+
+## Cuidados
+
+- O texto dos painéis entra por `innerHTML`. Dado que vem de fora, como save importado, só passa por `limpaSave()`.
+- No artefato do Claude, baixar arquivo é bloqueado; por isso o botão some quando existe `window.claude`.
+- `tools/gerar-doc.js` lê os números do jogo, mas as fórmulas em texto e as chances de drop estão escritas nele. Mudou no jogo, mude lá.
+- `__g.fast = true` desliga textos e números na tela para simular rápido.
+
+## Situação atual (v1.2)
+
+Pronto: 1 classe, 1 mapa (níveis 1 a 15), 8 monstros, chefe, invasão dourada, solitários, refino até +11, manto, relíquias, baú, automático livre ou fixo, mapa com coordenadas, gráficos em 3 níveis, tela cheia, exportar e importar.
+
+Pontos em aberto:
+
+- Com poção, o automático quase não morre: falta risco.
+- Do nível 20 ao 50 é repetitivo, porque só existe o mapa 1.
+- O material Vidro Negro não cai de nenhum monstro ainda: exige monstro de nível 32 ou mais.
+- O teclado do computador é o foco; no celular os painéis ficam pequenos.
+
+Ordem sugerida: equilíbrio, mapa 2 (níveis 15 a 30), missões, cooperativo para 2 e segunda classe.

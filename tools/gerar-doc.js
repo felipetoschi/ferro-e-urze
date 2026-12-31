@@ -79,7 +79,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 
 - Nível máximo: **${J.RESET}**. Nele, o reset é liberado.
 - Mochila de 8 × 8 espaços e baú com 3 páginas de 8 × 8.
-- O progresso fica no navegador (\`localStorage\`, chave \`ferro-e-urze\`).
+- O progresso fica no navegador (\`localStorage\`, chave \`ferro-e-urze\`). Em Ajustes dá para exportar e importar o personagem.
 
 ## 2. Controles
 

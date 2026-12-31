@@ -144,7 +144,8 @@ addEventListener('keydown', (e) => {
   else if (k == 'n') $('bM').click();
   else if (k == 'f') telaCheia();
   else if (k == 'escape') {
-    if (!$('bm').hidden) mapT();
+    if (!$('sv').hidden) $('sv').hidden = true;
+    else if (!$('bm').hidden) mapT();
     else if (pan) open(pan);
   }
 });

@@ -1,0 +1,210 @@
+/* exportar e importar o personagem como texto */
+const PREFIXO = 'FERRO1.';
+const ANTES = 'ferro-e-urze-antes';
+
+function exportaSave() {
+  const bytes = new TextEncoder().encode(JSON.stringify(S));
+  let t = '';
+  for (const b of bytes) t += String.fromCharCode(b);
+  return PREFIXO + btoa(t);
+}
+
+/* refaz o save só com campos conhecidos: o texto pode vir de outra pessoa */
+function limpaSave(o) {
+  if (!o || typeof o != 'object' || !o.v) return null;
+  const num = (x, a, b, padrao) => (Number.isFinite(x) ? cl(x, a, b) : padrao),
+    int = (x, a, b, padrao) => Math.floor(num(x, a, b, padrao));
+  const item = (i) => {
+    if (!i || typeof i != 'object' || !Object.hasOwn(SLOT, i.s)) return null;
+    const pilha = ['poh', 'pom', 'tel'].includes(i.s),
+      n = mk(i.s, int(i.t, 0, i.s == 'tel' ? 0 : pilha ? 2 : 3, 0));
+    if (pilha) {
+      n.q = int(i.q, 0, 100, 0);
+      if (!n.q) return null;
+    } else {
+      n.l = int(i.l, 0, 11, 0);
+      n.luck = i.luck === true;
+      n.rel = Object.hasOwn(RELS, i.rel) ? i.rel : null;
+      n.o = int(i.o, 0, 4, 0);
+    }
+    n.gx = int(i.gx, 0, 8 - SLOT[i.s].w, 0);
+    n.gy = int(i.gy, 0, 8 - SLOT[i.s].h, 0);
+    return n;
+  };
+  const lista = (l) => {
+    const r = [];
+    for (const bruto of (Array.isArray(l) ? l : []).slice(0, 64)) {
+      const i = item(bruto);
+      if (!i) continue;
+      if (!free(i, i.gx, i.gy, r)) {
+        const p = fit(i, r);
+        if (!p) continue;
+        [i.gx, i.gy] = p;
+      }
+      r.push(i);
+    }
+    return r;
+  };
+  const n = { v: 1, tl: 1, x: 0, z: 6, mute: o.mute === true, an: null };
+  n.lvl = int(o.lvl, 1, RESET, 1);
+  n.xp = int(o.xp, 0, need(n.lvl), 0);
+  for (const [k, padrao] of [
+    ['str', 28],
+    ['agi', 20],
+    ['vit', 25],
+    ['ene', 10],
+  ])
+    n[k] = int(o[k], padrao, 1e6, padrao);
+  for (const k of ['pts', 'gold', 'res', 'kills']) n[k] = int(o[k], 0, 1e12, 0);
+  for (const k of ['hp', 'mp', 'ag']) n[k] = num(o[k], 1, 1e9, 999);
+  n.sk = int(o.sk, 1, 4, 1);
+  if ([0, 1, 2].includes(o.q)) n.q = o.q;
+  n.gem = {};
+  for (const k in GEM) n.gem[k] = int(o.gem?.[k], 0, 1e6, 0);
+  const A = o.au || {};
+  n.au = { hp: int(A.hp, 1, 99, 50), mp: int(A.mp, 1, 99, 25), r: int(A.r, 5, 40, 15) };
+  for (const k of ['s1', 's2', 's4', 'stock', 'back']) n.au[k] = A[k] !== false;
+  for (const k of ['all', 'sell', 'fix']) n.au[k] = A[k] === true;
+  if (Array.isArray(o.fx) && o.fx.length == 2 && o.fx.every((p) => Number.isFinite(p) && Math.abs(p) < HALF))
+    n.fx = [...o.fx];
+  n.inv = lista(o.inv);
+  n.bau = [0, 1, 2].map((p) => lista(o.bau?.[p]));
+  n.eq = {};
+  for (const k of [
+    'arma',
+    'escudo',
+    'elmo',
+    'peito',
+    'calca',
+    'luvas',
+    'botas',
+    'manto',
+    'colar',
+    'anel1',
+    'anel2',
+  ]) {
+    const i = item(o.eq?.[k]);
+    if (i && i.s == k.replace(/\d/, '')) n.eq[k] = i;
+  }
+  return n;
+}
+
+function leSave(texto) {
+  try {
+    const t = texto.replace(/\s+/g, '');
+    if (!t.startsWith(PREFIXO)) return null;
+    const bytes = Uint8Array.from(atob(t.slice(PREFIXO.length)), (c) => c.charCodeAt(0));
+    return limpaSave(JSON.parse(new TextDecoder().decode(bytes)));
+  } catch (_) {
+    return null;
+  }
+}
+
+function aplicaSave(novo) {
+  S = novo;
+  P.auto = P.man = false;
+  P.trip = P.act = null;
+  P.dead = P.buff = 0;
+  P.hl = { poh: 0, pom: 0 };
+  clr();
+  sel = fsel = ssel = null;
+  upd();
+  save();
+}
+
+/* janela */
+const svJanela = $('sv'),
+  svTexto = $('svt');
+let svNovo = null;
+const svAviso = (t, ruim) => {
+  $('sva').textContent = t;
+  $('sva').className = ruim ? 'no' : 'ok';
+};
+function svReinicia() {
+  svNovo = null;
+  $('svi').textContent = 'Importar';
+}
+const svTemAntes = () => {
+  try {
+    return !!localStorage.getItem(ANTES);
+  } catch (_) {
+    return false;
+  }
+};
+function abreSave() {
+  if (pan) open(pan);
+  svJanela.hidden = false;
+  svTexto.value = '';
+  svReinicia();
+  svAviso(`Personagem atual: nível ${S.lvl}, ${S.res} resets.`);
+  $('svu').hidden = !svTemAntes();
+  $('svb').hidden = !!window.claude; // a página do Claude não deixa baixar arquivo
+}
+$('svx').onclick = () => (svJanela.hidden = true);
+svTexto.oninput = svReinicia;
+$('sve').onclick = () => {
+  svReinicia();
+  svTexto.value = exportaSave();
+  svTexto.select();
+  svAviso('Este é o código do seu personagem. Copie e guarde.');
+};
+$('svc').onclick = async () => {
+  svReinicia();
+  svTexto.value = exportaSave();
+  svTexto.select();
+  try {
+    await navigator.clipboard.writeText(svTexto.value);
+    svAviso('Código copiado.');
+  } catch (_) {
+    svAviso('Não copiou sozinho. O código está selecionado: aperte Ctrl+C.', true);
+  }
+};
+$('svb').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([exportaSave()], { type: 'text/plain' }));
+  a.download = `ferro-e-urze-nivel-${S.lvl}.txt`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  svAviso('Arquivo baixado.');
+};
+$('svf').onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  svReinicia();
+  if (f.size > 2e6) return svAviso('Esse arquivo é grande demais para ser um save.', true);
+  svTexto.value = await f.text();
+  svAviso('Arquivo aberto. Agora clique em Importar.');
+};
+$('svi').onclick = () => {
+  if (!svNovo) {
+    const novo = leSave(svTexto.value);
+    if (!novo) return svAviso('Esse código não é um save válido.', true);
+    svNovo = novo;
+    $('svi').textContent = 'Confirmar troca';
+    return svAviso(
+      `Vai trocar seu nível ${S.lvl} (${S.res} resets) por um nível ${novo.lvl} (${novo.res} resets).`,
+    );
+  }
+  try {
+    localStorage.setItem(ANTES, exportaSave());
+  } catch (_) {}
+  aplicaSave(svNovo);
+  svReinicia();
+  svTexto.value = '';
+  $('svu').hidden = !svTemAntes();
+  svAviso(`Importado: nível ${S.lvl}, ${S.res} resets.`);
+};
+$('svu').onclick = () => {
+  let antes = null;
+  try {
+    antes = leSave(localStorage.getItem(ANTES) || '');
+  } catch (_) {}
+  if (!antes) return svAviso('Não achei o personagem anterior.', true);
+  try {
+    localStorage.setItem(ANTES, exportaSave());
+  } catch (_) {}
+  aplicaSave(antes);
+  svReinicia();
+  svAviso(`Voltou ao personagem anterior: nível ${S.lvl}.`);
+};

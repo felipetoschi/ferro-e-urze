@@ -907,3 +907,66 @@ button.on {
     top: 6px;
   }
 }
+#sv {
+  position: fixed;
+  inset: 0 0 58px;
+  margin: auto;
+  width: min(560px, calc(100vw - 16px));
+  height: max-content;
+  background: linear-gradient(#3a2c26, #211815);
+  border: 2px solid #b08a4a;
+  border-radius: 12px;
+  padding: 10px 14px;
+  z-index: 6;
+  box-shadow: 0 10px 40px #000a;
+}
+#sv[hidden],
+#sv button[hidden] {
+  display: none;
+}
+#sv header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#sv h2 {
+  font-size: 28px;
+}
+#sv p {
+  margin: 8px 0 4px;
+}
+#sv textarea {
+  width: 100%;
+  resize: none;
+  font: 14px/1.35 monospace;
+  color: var(--ink);
+  background: #1c130f;
+  border: 1px solid #8a6a44;
+  border-radius: 6px;
+  padding: 8px;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: auto;
+}
+#svf {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.bt {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  background: linear-gradient(#5b4436, #36271f);
+  border: 1px solid #8a6a44;
+  border-radius: 6px;
+  min-height: 40px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+#svf:focus-visible,
+#svt:focus-visible {
+  outline: 2px solid var(--ac);
+}
