@@ -347,6 +347,8 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 
 ## 10. Loja
 
+> **Modo de teste ligado:** no jogo, lojas, Mover e refino cobram 1 moeda. Abaixo estão os preços normais.
+
 **Tonho, o mercador**
 
 | Produto | Preço |

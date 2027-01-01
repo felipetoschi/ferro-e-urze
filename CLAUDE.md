@@ -125,6 +125,7 @@ Pronto: 1 classe, 1 mapa (níveis 1 a 15), 8 animais espalhados, chefe Mamute, i
 
 Pontos em aberto:
 
+- **Modo de teste ligado:** `TUDO_A_1` em `js/dados/config.js` deixa lojas, Mover e refino por 1 moeda. Voltar para `false` antes de abrir ao público. Preço novo em moedas passa por `preco()`.
 - Com poção, o automático quase não morre: falta risco.
 - Do nível 20 ao 50 é repetitivo, porque só existe o mapa 1.
 - A Nina vende tudo para facilitar testes. Rever preços e itens antes de abrir o jogo ao público.

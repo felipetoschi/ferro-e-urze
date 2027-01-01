@@ -288,7 +288,7 @@ const VP = {
       MOB.filter((m) => !m.boss && !m.gd)
         .map(
           (m, t) =>
-            `<div class="row"><span>${m.n}<br><small class="mut">nível ${m.l}, ${m.ag ? 'ataca primeiro' : 'passivo'}, pede nível ${Math.max(1, m.l - 3)}<br>X ${cx(SPOT.find((s) => s[0] == t)[1])}, Y ${cx(SPOT.find((s) => s[0] == t)[2])}</small></span><button data-w="${t}" ${S.gold < m.l * 15 || S.lvl < m.l - 3 ? 'disabled' : ''}>${m.l * 15}</button></div>${t == 3 ? '<!--|-->' : ''}`,
+            `<div class="row"><span>${m.n}<br><small class="mut">nível ${m.l}, ${m.ag ? 'ataca primeiro' : 'passivo'}, pede nível ${Math.max(1, m.l - 3)}<br>X ${cx(SPOT.find((s) => s[0] == t)[1])}, Y ${cx(SPOT.find((s) => s[0] == t)[2])}</small></span><button data-w="${t}" ${S.gold < preco(m.l * 15) || S.lvl < m.l - 3 ? 'disabled' : ''}>${preco(m.l * 15)}</button></div>${t == 3 ? '<!--|-->' : ''}`,
         )
         .join(''),
   ],

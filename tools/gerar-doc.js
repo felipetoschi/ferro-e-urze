@@ -5,12 +5,13 @@ const vm = require('vm');
 
 const raiz = path.join(__dirname, '..');
 const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
-const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n');
+const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
     '({ RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
+const emTeste = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('TUDO_A_1 = true');
 const n = (x) => Math.floor(x).toLocaleString('pt-BR');
 const v = (x) => String(x).replace('.', ',');
 const pct = (x) => Math.round(x * 100) + '%';
@@ -266,6 +267,7 @@ ${tab(['Refino', 'Chance', 'Com sorte', 'Custo', 'Se falhar'], Array.from({ leng
 
 ## 10. Loja
 
+${emTeste ? '> **Modo de teste ligado:** no jogo, lojas, Mover e refino cobram 1 moeda. Abaixo estão os preços normais.\n' : ''}
 **Tonho, o mercador**
 
 ${tab(['Produto', 'Preço'], loja1.map((p) => [produto(p), n(p.c)]))}

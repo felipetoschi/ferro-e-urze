@@ -32,11 +32,11 @@ function restock() {
     let n = q - count(k);
     if (n <= 0) continue;
     let t = 2;
-    while (t && POT[t].c * n > S.gold * f) t--;
-    n = Math.min(n, Math.floor((S.gold * f) / POT[t].c));
+    while (t && preco(POT[t].c) * n > S.gold * f) t--;
+    n = Math.min(n, Math.floor((S.gold * f) / preco(POT[t].c)));
     if (n > 0) {
       const l = addPot(k, t, n);
-      S.gold -= (n - l) * POT[t].c;
+      S.gold -= (n - l) * preco(POT[t].c);
     }
   }
   log('Automático comprou poções.', '#5fd3c0');
@@ -176,7 +176,7 @@ function grab() {
 function travel(t) {
   const sp = SPOT.find((s) => s[0] == t),
     l = t < 0 ? 0 : MOB[t].l,
-    c = l * 15;
+    c = l && preco(l * 15);
   if (P.dead || S.gold < c || S.lvl < l - 3) return;
   S.gold -= c;
   clr();

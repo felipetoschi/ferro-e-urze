@@ -157,7 +157,11 @@ const ok = (nome, passou, extra = '') => {
     aba2 = 0;
     ssel = 7;
     buy(1);
-    r.loja = g.S.gem.n == n + 1 && g.S.inv.length == 1 && g.S.inv[0].t == 3 && g.S.gold == 1e6 - 52000;
+    r.loja =
+      g.S.gem.n == n + 1 &&
+      g.S.inv.length == 1 &&
+      g.S.inv[0].t == 3 &&
+      g.S.gold == 1e6 - preco(12000) - preco(40000);
     g.open('tudo');
     g.S.tq = false;
     aplicaToque();
@@ -197,7 +201,7 @@ const ok = (nome, passou, extra = '') => {
     const ape = anda();
     montar();
     const acavalo = anda();
-    r.cavalo = g.S.cav && g.S.gold == 1000 && acavalo > ape * 1.4 && limpaSave(g.S).cav;
+    r.cavalo = g.S.cav && g.S.gold == 6000 - preco(CAVALO.c) && acavalo > ape * 1.4 && limpaSave(g.S).cav;
     montar();
     draw(0.01);
     r.maos = H.sw.parent == H.ar && H.sh.parent == H.al;
