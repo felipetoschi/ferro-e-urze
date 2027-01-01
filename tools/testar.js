@@ -131,6 +131,50 @@ const ok = (nome, passou, extra = '') => {
   await p.click('#svu');
   ok('voltar ao anterior', (await p.textContent('#sva')).startsWith('Voltou'));
   if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO });
+  const t = await p.evaluate(() => {
+    const g = __g,
+      r = {};
+    svJanela.hidden = true;
+    g.S.tq = true;
+    aplicaToque();
+    g.S.x = -1;
+    g.S.z = 18;
+    g.P.dead = 0;
+    const z = g.S.z;
+    JOY.y = 1;
+    for (let i = 0; i < 20; i++) g.step(0.05);
+    soltaJoy();
+    r.joy = g.S.z > z + 1;
+    g.S.x = 2;
+    g.S.z = 8;
+    g.S.gold = 1e6;
+    g.S.inv = [];
+    g.open('tudo');
+    aba2 = 5;
+    ssel = 3;
+    const n = g.S.gem.n;
+    buy(1);
+    aba2 = 3;
+    ssel = 1;
+    buy(1);
+    r.loja = g.S.gem.n == n + 1 && g.S.inv.length == 1 && g.S.inv[0].t == 3 && g.S.gold == 1e6 - 52000;
+    g.open('tudo');
+    g.S.tq = false;
+    aplicaToque();
+    return r;
+  });
+  ok('analógico anda', t.joy);
+  ok('loja da Nina vende item e joia', t.loja);
+  await p.setViewportSize({ width: 800, height: 400 });
+  ok(
+    'menu lateral não entra na barra',
+    await p.evaluate(() => {
+      const h = document.getElementById('hud').getBoundingClientRect().top;
+      return [...document.querySelectorAll('#menu button')].every(
+        (b) => b.getBoundingClientRect().bottom <= h,
+      );
+    }),
+  );
   ok('sem erros na página', !erros.length, erros.join(' | '));
   await nav.close();
   process.exit(falhas ? 1 : 0);

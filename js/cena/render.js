@@ -9,19 +9,52 @@ const finS = {
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec3 c=texture2D(tDiffuse,v).rgb*.6;c=aces(c);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.03);c=mix(c,c*vec3(1.05,1.,.92),smoothstep(.2,.9,l));c+=vec3(.0,.006,.014)*(1.-l);float d=length((v-.5)*vec2(1.05,1.));c*=1.-smoothstep(.42,.95,d)*.5;gl_FragColor=vec4(pow(max(c,0.),vec3(1./2.2)),1.);}`,
 };
+/* sombra redonda e barata dos monstros e moradores fora do Bonito */
+const manchas = new T.InstancedMesh(
+  new T.CircleGeometry(1, 16).rotateX(-Math.PI / 2),
+  new T.MeshBasicMaterial({
+    color: 0x000000,
+    map: glowT,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+  }),
+  140,
+);
+manchas.frustumCulled = false;
+sc.add(manchas);
+function sombreia() {
+  let n = 0;
+  const poe = (x, z, r) =>
+    manchas.setMatrixAt(n++, fm4.makeScale(r, 1, r).setPosition(x, 0.07 + brY(x, z), z));
+  for (const m of mobs) if (!m.dead && m.g.visible && n < 130) poe(m.x, m.z, m.t.s * 1.5);
+  for (const p of NPC) if (p.h) poe(p.x, p.z, 0.9);
+  manchas.count = n;
+  manchas.instanceMatrix.needsUpdate = true;
+}
+/* escala baixa a resolução sozinha quando o aparelho não acompanha */
+let escala = 1,
+  quadro = 0;
 function setQ(n) {
   Qv = n;
-  const dp = Math.min(devicePixelRatio, n == 2 ? 1.75 : n ? 1.15 : 1);
+  const dp = Math.min(devicePixelRatio, [1, 1.3, 1.75][n]) * escala;
   ren.setPixelRatio(dp);
   sun.shadow.mapSize.setScalar(n == 2 ? 2048 : 1024);
   if (sun.shadow.map) {
     sun.shadow.map.dispose();
     sun.shadow.map = null;
   }
-  GR[0].count = [4500, 9000, 15000][n];
+  for (const o of GR) o.count = Math.ceil(o.userData.n * [0.2, 0.45, 1][n]);
+  for (const b of BLOCOS) b.o.castShadow = b.o.userData.sombra && !(n == 0 && b.o.userData.folha);
+  ren.shadowMap.type = n == 2 ? T.PCFSoftShadowMap : T.PCFShadowMap;
+  ren.shadowMap.autoUpdate = n == 2;
+  ren.shadowMap.needsUpdate = true;
+  pl1.visible = pl2.visible = beamM.visible = n == 2;
+  for (const m of mobs) for (const o of m.g.userData.ms) o.castShadow = n == 2;
+  manchas.visible = n < 2;
   pol.visible = n > 0;
   comp = null;
-  const pp = n > 0 && T.EffectComposer && T.UnrealBloomPass && ren.capabilities.isWebGL2;
+  const pp = n == 2 && T.EffectComposer && T.UnrealBloomPass && ren.capabilities.isWebGL2;
   if (pp) {
     try {
       const o = {
@@ -32,7 +65,7 @@ function setQ(n) {
         },
         w = innerWidth * dp,
         h = innerHeight * dp,
-        rt = n == 2 ? new T.WebGLMultisampleRenderTarget(w, h, o) : new T.WebGLRenderTarget(w, h, o);
+        rt = new T.WebGLMultisampleRenderTarget(w, h, o);
       if (rt.samples) rt.samples = 4;
       comp = new T.EffectComposer(ren, rt);
       comp.addPass(new T.RenderPass(sc, cam));
@@ -46,10 +79,18 @@ function setQ(n) {
   ren.outputEncoding = comp ? T.LinearEncoding : T.sRGBEncoding;
   ren.toneMapping = comp ? T.NoToneMapping : T.ACESFilmicToneMapping;
   ren.toneMappingExposure = 0.8;
-  sc.traverse((o) => {
-    if (o.material) o.material.needsUpdate = true;
-  });
+  relevo();
   sizeR();
+}
+/* relevo das texturas só no Bonito: pesa muito no celular */
+function relevo() {
+  sc.traverse((o) => {
+    const m = o.material;
+    if (!m) return;
+    if (m.bumpMap) m.userData.relevo = m.bumpMap;
+    if (m.userData.relevo) m.bumpMap = Qv == 2 ? m.userData.relevo : null;
+    m.needsUpdate = true;
+  });
 }
 function sizeR() {
   const w = innerWidth,
@@ -89,11 +130,22 @@ function paint(dt) {
     dz,
     Math.min(innerWidth, innerHeight) * 0.2 * dp,
   );
+  cull();
+  if (Qv < 2) sombreia();
+  if (Qv < 2) ren.shadowMap.needsUpdate = ++quadro % (Qv ? 2 : 3) == 0;
   comp ? comp.render(dt) : ren.render(sc, cam);
-  if (S.q === undefined && !document.hidden) {
+  if (!document.hidden) {
     fpT += dt;
-    if (++fpN == 100) {
-      if (fpT / 100 > 0.03 && Qv > 0) setQ(Qv - 1);
+    if (++fpN == 80) {
+      if (fpT / 80 > 0.023) {
+        if (escala > 0.75) {
+          escala -= 0.15;
+          setQ(Qv);
+        } else if (S.q === undefined && Qv > 0) {
+          escala = 1;
+          setQ(Qv - 1);
+        }
+      }
       fpT = fpN = 0;
     }
   }

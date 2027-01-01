@@ -57,7 +57,7 @@ function draw(dt) {
     spark(x, y, z, GLOW(S.eq.arma.l)[0], 1);
   }
   for (const m of mobs) {
-    const v = hy(m.x - S.x, m.z - S.z) < 42;
+    const v = hy(m.x - S.x, m.z - S.z) < (Qv == 2 ? 42 : 34);
     if (m.dead) {
       m.g.visible = v && m.dt < 1;
       m.g.rotation.z = Math.min(1.5, m.dt * 4);

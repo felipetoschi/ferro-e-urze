@@ -27,6 +27,10 @@ const pickAt = (x, y, ls, r) => {
   return b;
 };
 const cv = $('c');
+addEventListener('pointerdown', () => {
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  AC.resume && AC.resume();
+});
 function order(x, y, first) {
   if (P.dead) return;
   man();
@@ -52,8 +56,6 @@ function order(x, y, first) {
 }
 cv.oncontextmenu = (e) => e.preventDefault();
 cv.onpointerdown = (e) => {
-  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-  AC.resume && AC.resume();
   ptr = e.pointerType;
   pts.set(e.pointerId, [e.clientX, e.clientY]);
   try {
@@ -186,7 +188,7 @@ async function telaCheia() {
     if (emTelaCheia()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     else await (e.requestFullscreen || e.webkitRequestFullscreen).call(e, { navigationUI: 'hide' });
   } catch (_) {
-    log('O navegador não liberou a tela cheia aqui. Tente F11.', '#ff9a8d');
+    log('O navegador não liberou a tela cheia aqui. No computador, tente F11.', '#ff9a8d');
   }
 }
 $('bF').onclick = telaCheia;

@@ -10,3 +10,27 @@ const SHOP = () => {
       .map((k) => ({ i: { s: k, t, l: 0 }, c: [200, 1400][t] * (k == 'arma' ? 2 : 1) })),
   ];
 };
+/* banca da Nina: todos os itens do jogo, por aba */
+const ABAS = ['Couro', 'Cobre', 'Aço', 'Vidro', 'Acessórios', 'Joias'];
+const PRECO = {
+  peca: [200, 1400, 9000, 40000],
+  anel: [1500, 6000, 20000, 60000],
+  colar: [2000, 8000, 25000, 75000],
+  manto: 30000,
+};
+const LOJA2 = (aba) =>
+  aba < 4
+    ? Object.keys(SLOT)
+        .slice(0, 7)
+        .map((s) => ({ i: { s, t: aba, l: 0 }, c: PRECO.peca[aba] * (s == 'arma' ? 2 : 1) }))
+    : aba == 4
+      ? [
+          ...['anel', 'colar'].flatMap((s) => TIER.map((_, t) => ({ i: { s, t, l: 0 }, c: PRECO[s][t] }))),
+          { i: { s: 'manto', t: 2, l: 0 }, c: PRECO.manto },
+        ]
+      : [
+          { g: 't', c: 1500 },
+          { g: 'r', c: 5000 },
+          { g: 's', c: 8000 },
+          { g: 'n', c: 12000 },
+        ];

@@ -567,6 +567,63 @@ NPC.forEach((n, i) => {
   }
   OB.push([n.x + (i ? 2 : -2), n.z, 0.8]);
 });
+/* Nina, a colecionadora: banca com todos os itens */
+const NINA = { n: 'Nina, a colecionadora', k: 'tudo', x: 4.2, z: 9.4 };
+{
+  const h = human({ peito: 0x6a3f8c, calca: 0x2f2a3c, luvas: 0xc98a62, botas: 0x3b2a20 });
+  h.hel.visible = h.sw.visible = h.sh.visible = h.cp.visible = false;
+  h.pd.forEach((p) => (p.visible = false));
+  const c = grp(h.hd, 0, 0, 0),
+    lenco = M(0xe0b13a);
+  add(c, 'h', lenco, 0, 0.06, -0.02, 0.52, 0.52, 0.54);
+  tube(
+    c,
+    hair,
+    [
+      [0.16, 0.05, -0.18],
+      [0.24, -0.25, -0.16],
+      [0.2, -0.55, -0.02],
+    ],
+    0.08,
+    0.03,
+    7,
+    7,
+  );
+  bake(c);
+  h.g.position.set(NINA.x, 0, NINA.z);
+  NINA.h = h;
+  NPC.push(NINA);
+  OB.push([NINA.x, NINA.z, 0.6]);
+  const f = grp(vg, NINA.x - 1.5, 0, NINA.z + 0.2);
+  add(f, 'x', wallM, 0, 0.1, 0, 1.3, 0.2, 1.2);
+  for (const x of [-0.55, 0.55]) add(f, 'b', darkW, x, 1.1, -0.4, 0.12, 2, 0.12);
+  for (const y of [0.7, 1.9]) add(f, 'b', darkW, 0, y, -0.4, 1.3, 0.12, 0.14);
+  for (const [n, x] of [-0.36, 0, 0.36].entries()) {
+    const a = M([0xd9774a, 0xb9cbd6, 0x7a62c0][n], { metalness: 0.8, roughness: 0.3 });
+    add(f, 'b', a, x, 1.15, -0.26, 0.12, 1.1, 0.04);
+    add(f, 'b', goldM, x, 1.72, -0.26, 0.3, 0.07, 0.08);
+    add(f, 'c', dark, x, 1.86, -0.26, 0.07, 0.24, 0.07);
+  }
+  add(f, 'x', woodM, 0, 0.42, 0.2, 1.1, 0.5, 0.6);
+  for (let n = 0; n < 4; n++) {
+    const c = [0x8fd8ff, 0xff5a5a, 0xb070ff, 0xa6e36b][n];
+    add(
+      f,
+      'd',
+      M(c, { emissive: c, emissiveIntensity: 0.9, roughness: 0.15 }),
+      -0.39 + n * 0.26,
+      0.82,
+      0.2,
+      0.2,
+      0.3,
+      0.2,
+      0,
+      n,
+      0,
+    );
+  }
+  OB.push([NINA.x - 1.5, NINA.z + 0.2, 0.8]);
+}
 const BAU = { n: 'Baú', k: 'bau', x: -4.4, z: 8.6 },
   lid = grp(sc, BAU.x, 0.78, BAU.z - 0.42);
 NPC.push(BAU);
@@ -605,5 +662,6 @@ OB.push([BAU.x, BAU.z, 0.9]);
   add(lid, 'd', eb(0x5fd3c0, 1.6), 0, 0, 0.96, 0.1, 0.14, 0.06);
   bake(lid);
 }
-bake(vg);
+bakeFixo(vg);
+vg.userData.fixo = true;
 sc.add(vg);

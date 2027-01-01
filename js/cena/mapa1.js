@@ -66,24 +66,49 @@ const OB = [],
   q = new T.Quaternion(),
   up = new T.Vector3(0, 1, 0),
   GR = [];
+/* repetidos em blocos de 28 x 28: cull() esconde os que a câmera não vê */
+const BLOCOS = [];
 const inst = (g, m, a, sh = true, cs) => {
-  const o = new T.InstancedMesh(G[g] || g, m, a.length),
-    k = new T.Color();
+  const cel = new Map(),
+    k = new T.Color(),
+    r = [];
   a.forEach((e, i) => {
-    q.setFromAxisAngle(up, e[6] || 0);
-    mt.compose(V(e[0], e[1], e[2]), q, V(e[3], e[4], e[5]));
-    o.setMatrixAt(i, mt);
-    if (cs) {
-      k.copy(C(cs[i % cs.length])).multiplyScalar(0.85 + sr() * 0.35);
-      o.setColorAt(i, k);
-    }
+    const c = Math.floor(e[0] / 28) + '|' + Math.floor(e[2] / 28);
+    if (!cel.has(c)) cel.set(c, []);
+    cel.get(c).push([e, i]);
   });
-  o.castShadow = sh;
-  o.receiveShadow = true;
-  o.frustumCulled = false;
-  sc.add(o);
-  return o;
+  for (const l of cel.values()) {
+    const o = new T.InstancedMesh(G[g] || g, m, l.length),
+      b = new T.Box3();
+    l.forEach(([e, i], n) => {
+      q.setFromAxisAngle(up, e[6] || 0);
+      mt.compose(V(e[0], e[1], e[2]), q, V(e[3], e[4], e[5]));
+      o.setMatrixAt(n, mt);
+      b.expandByPoint(V(e[0], 0, e[2]));
+      if (cs) {
+        k.copy(C(cs[i % cs.length])).multiplyScalar(0.85 + sr() * 0.35);
+        o.setColorAt(n, k);
+      }
+    });
+    o.castShadow = sh;
+    o.receiveShadow = true;
+    o.frustumCulled = false;
+    o.userData.n = l.length;
+    o.userData.sombra = sh;
+    const c = b.getCenter(V(0, 0, 0));
+    c.y = 2.5;
+    BLOCOS.push({ o, e: new T.Sphere(c, b.max.distanceTo(b.min) / 2 + (sh ? 7 : 1.5)) });
+    sc.add(o);
+    r.push(o);
+  }
+  return r;
 };
+const fru = new T.Frustum(),
+  fm4 = new T.Matrix4();
+function cull() {
+  fru.setFromProjectionMatrix(fm4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  for (const b of BLOCOS) b.o.visible = fru.intersectsSphere(b.e);
+}
 /* folhagem */
 const leafy = (f) => {
   const P = [],
@@ -115,6 +140,10 @@ const leafy = (f) => {
 };
 const crown = (bl, n, s) =>
   leafy((Q) => {
+    if (LEVE) {
+      n = Math.ceil(n * 0.6);
+      s *= 1.25;
+    }
     for (const [x, y, z, r] of bl)
       for (let i = 0; i < n; i++) {
         const v = 1 - (2 * (i + 0.5)) / n,
@@ -209,7 +238,10 @@ const leafM = fm(leafT, 0.012),
   fernM = fm(needT, 0.05);
 const li = (g, m, a, cs, sh = true) => {
   const o = inst(g, m, a, sh, cs);
-  o.customDepthMaterial = m.userData.dep;
+  for (const b of o) {
+    b.customDepthMaterial = m.userData.dep;
+    b.userData.folha = true;
+  }
   return o;
 };
 const trunkG = (h, r, bend, br = 1) => {
@@ -493,7 +525,7 @@ const mossM = () => {
   g.setAttribute('color', new T.Float32BufferAttribute(K, 3));
   g.normalizeNormals();
   GR.push(
-    inst(
+    ...inst(
       g,
       patch(
         new T.MeshStandardMaterial({ vertexColors: true, side: 2, roughness: 0.8, envMapIntensity: 0.3 }),
@@ -745,7 +777,8 @@ vec3 c=mix(vec3(.02,.13,.15),vec3(.10,.30,.24),smoothstep(.45,1.,r));c=mix(c,vec
         }
       }
   }
-  // troncos caídos
+  // troncos caídos (semente fixa: mesmo lugar em qualquer aparelho)
+  sd = 4242;
   const lg = TM(barkT, 0.7);
   for (let i = 0, k = 0; i < 16 && k < 400; k++) {
     const x = (sr() - 0.5) * 110,
@@ -760,7 +793,8 @@ vec3 c=mix(vec3(.02,.13,.15),vec3(.10,.30,.24),smoothstep(.45,1.,r));c=mix(c,vec
     fur(o, M(0x6f9a3c), 26, [0, 0.36, 0], [1.2, 0.34, 0.33], 0.12, 0.12, (x, y) => y > 0.5, 0);
     OB.push([x, z, 0.9]);
   }
-  bake(ug);
+  bakeFixo(ug);
+  ug.userData.fixo = true;
   sc.add(ug);
 }
 /* vila */

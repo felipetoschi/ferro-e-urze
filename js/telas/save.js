@@ -59,6 +59,7 @@ function limpaSave(o) {
   for (const k of ['hp', 'mp', 'ag']) n[k] = num(o[k], 1, 1e9, 999);
   n.sk = int(o.sk, 1, 4, 1);
   if ([0, 1, 2].includes(o.q)) n.q = o.q;
+  if (typeof o.tq == 'boolean') n.tq = o.tq;
   n.gem = {};
   for (const k in GEM) n.gem[k] = int(o.gem?.[k], 0, 1e6, 0);
   const A = o.au || {};
@@ -109,6 +110,7 @@ function aplicaSave(novo) {
   clr();
   sel = fsel = ssel = null;
   upd();
+  aplicaToque();
   save();
 }
 

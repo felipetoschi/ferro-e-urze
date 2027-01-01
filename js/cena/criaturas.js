@@ -11,7 +11,7 @@ function beast(t) {
   g.userData.ms = [];
   g.traverse((o) => {
     if (o.isMesh) {
-      o.castShadow = !o.material.isMeshBasicMaterial && !o.material.transparent;
+      o.castShadow = Qv == 2 && !o.material.isMeshBasicMaterial && !o.material.transparent;
       if (!o.material.isMeshBasicMaterial && !o.material.transparent) {
         o.userData.m0 = o.material;
         g.userData.ms.push(o);

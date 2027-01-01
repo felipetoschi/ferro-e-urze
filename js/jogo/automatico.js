@@ -56,7 +56,7 @@ function autoStep() {
       P.act ||
       hold >= 0 ||
       wk() ||
-      pan == 'loja' ||
+      emLoja() ||
       pan == 'forja' ||
       pan == 'bau'
     )

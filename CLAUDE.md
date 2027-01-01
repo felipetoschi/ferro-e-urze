@@ -41,7 +41,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/dados/mapa1.js` | `SPOT` grupos, `SOLTOS` número de solitários |
 | `js/dados/habilidades.js` | `SK`, `need()` exp para subir, `mxp()` exp por monstro |
 | `js/dados/refino.js` | `chance()`, `cost()`, `mch()` chance do manto |
-| `js/dados/loja.js` | `SHOP()` |
+| `js/dados/loja.js` | `SHOP()` do Tonho e `LOJA2(aba)` da Nina |
 | `js/jogo/personagem.js` | `S`, `D`, `calc()`, `mk()`, `nm()`, `val()`, `price()`, requisitos |
 | `js/jogo/som.js` | `snd()`, `chord()` |
 | `js/cena/motor.js` | renderizador, luz, texturas, materiais, geometria, `bake()` |
@@ -60,6 +60,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/telas/mapa.js` | mapa grande com coordenadas |
 | `js/telas/paineis.js` | `VP` (ficha, mochila, loja, forja, baú, ajustes, mover), cliques, refino |
 | `js/telas/arrastar.js` | arrastar itens e joias, botão direito, dica |
+| `js/telas/toque.js` | analógico `JOY`, botões de ação, girar a tela |
 | `js/telas/save.js` | exportar e importar, `limpaSave()` |
 | `js/telas/cursor.js` | cursores e `dropAt()` |
 | `js/jogo/controles.js` | mouse, toque, teclado, tela cheia |
@@ -69,7 +70,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 **`S`: o que é salvo**
 
-`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}`; `inv` mochila; `eq` equipados por espaço; `bau` 3 páginas; `au` opções do automático; `fx` posição salva do bot; `sk` habilidade escolhida; `x` `z` posição; `q` gráficos (0 a 2); `mute` som.
+`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}`; `inv` mochila; `eq` equipados por espaço; `bau` 3 páginas; `au` opções do automático; `fx` posição salva do bot; `sk` habilidade escolhida; `x` `z` posição; `q` gráficos (0 a 2); `tq` botões de toque (sem valor = automático); `mute` som.
 
 **Item:** `{id, s, t, l, luck, rel, o, gx, gy}`: `s` tipo em `SLOT`, `t` material (0 a 3), `l` refino (0 a 11), `luck` sorte, `rel` relíquia, `o` adicional (cada ponto vale 4), `gx` `gy` lugar na grade. Pilhas usam `q` (até 100): `poh` vida, `pom` mana, `tel` pergaminho.
 
@@ -108,15 +109,25 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - `tools/gerar-doc.js` lê os números do jogo, mas as fórmulas em texto e as chances de drop estão escritas nele. Mudou no jogo, mude lá.
 - `__g.fast = true` desliga textos e números na tela para simular rápido.
 
-## Situação atual (v1.2)
+## Desempenho
 
-Pronto: 1 classe, 1 mapa (níveis 1 a 15), 8 monstros, chefe, invasão dourada, solitários, refino até +11, manto, relíquias, baú, automático livre ou fixo, mapa com coordenadas, gráficos em 3 níveis, tela cheia, exportar e importar.
+- `LEVE` (tela de toque) cria modelos com menos polígonos. Não pode mudar posição de obstáculo: o mapa precisa ser igual em todo aparelho.
+- `inst()` divide árvores, capim e pedras em blocos, e `cull()` esconde os que a câmera não vê.
+- `bakeFixo()` junta o cenário parado em uma malha por material. Use em tudo que não se move.
+- Bonito (2): brilho, relevo, luzes e sombra em tudo. Médio (1) e Leve (0): desenho direto, sombra atualizada a cada 2 ou 3 quadros e manchas no lugar da sombra dos monstros.
+- `escala` baixa a resolução sozinha se passar de 23 ms por quadro. Em celular, o padrão é Médio.
+- Medida em celular, Médio, com monstros na tela: cerca de 540 chamadas e 750 mil triângulos no quadro com sombra. Evite passar disso.
+
+## Situação atual (v1.3)
+
+Pronto: 1 classe, 1 mapa (níveis 1 a 15), 8 monstros, chefe, invasão dourada, solitários, refino até +11, manto, relíquias, baú, automático livre ou fixo, mapa com coordenadas, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina com todos os itens.
 
 Pontos em aberto:
 
 - Com poção, o automático quase não morre: falta risco.
 - Do nível 20 ao 50 é repetitivo, porque só existe o mapa 1.
+- A Nina vende tudo para facilitar testes. Rever preços e itens antes de abrir o jogo ao público.
 - O material Vidro Negro não cai de nenhum monstro ainda: exige monstro de nível 32 ou mais.
-- O teclado do computador é o foco; no celular os painéis ficam pequenos.
+- No celular, os painéis ainda ficam pequenos.
 
 Ordem sugerida: equilíbrio, mapa 2 (níveis 15 a 30), missões, cooperativo para 2 e segunda classe.

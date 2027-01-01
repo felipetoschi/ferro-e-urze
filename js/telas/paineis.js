@@ -1,7 +1,10 @@
 /* painéis */
 let ssel = null;
+let aba2 = 0;
+const emLoja = () => pan == 'loja' || pan == 'tudo',
+  produtos = () => (pan == 'tudo' ? LOJA2(aba2) : SHOP());
 function buy(n) {
-  const h = SHOP()[ssel];
+  const h = produtos()[ssel];
   if (!h || S.gold < h.c * n) return;
   if (h.g) S.gem[h.g] += n;
   else if (isP(h.i)) {
@@ -250,7 +253,7 @@ const VP = {
       pc = (x) => x + '%';
     return [
       'Ajustes',
-      `<p>Gráficos</p><div class="row">${['Leve', 'Médio', 'Bonito'].map((n, i) => `<button data-q="${i}" class="${Qv == i ? 'on' : ''}">${n}</button>`).join('')}<button data-sv="1">Exportar / importar save</button></div><h2 style="font-size:24px">Automático</h2><p>Posição</p><div class="row"><button data-f="0" class="${A.fix ? '' : 'on'}">Livre</button><button data-f="1" class="${A.fix ? 'on' : ''}">Fixa</button><button data-f="2">Salvar aqui (P)</button></div><p class="mut">${A.fix ? (S.fx ? 'Fixa em X ' + cx(S.fx[0]) + ', Y ' + cx(S.fx[1]) + ': você pode andar, e depois ele volta para lá.' : 'Nenhuma posição salva ainda. Vá até o ponto e clique em Salvar aqui.') : 'Livre: ande quanto quiser, ele caça onde você parar e não volta.'}</p>` +
+      `<p>Gráficos</p><div class="row">${['Leve', 'Médio', 'Bonito'].map((n, i) => `<button data-q="${i}" class="${Qv == i ? 'on' : ''}">${n}</button>`).join('')}<button data-sv="1">Exportar / importar save</button></div><div class="row"><span>Analógico e botões na tela</span><button data-tq="1" class="${toqueLigado() ? 'on' : ''}">${toqueLigado() ? 'Sim' : 'Não'}</button></div><h2 style="font-size:24px">Automático</h2><p>Posição</p><div class="row"><button data-f="0" class="${A.fix ? '' : 'on'}">Livre</button><button data-f="1" class="${A.fix ? 'on' : ''}">Fixa</button><button data-f="2">Salvar aqui (P)</button></div><p class="mut">${A.fix ? (S.fx ? 'Fixa em X ' + cx(S.fx[0]) + ', Y ' + cx(S.fx[1]) + ': você pode andar, e depois ele volta para lá.' : 'Nenhuma posição salva ainda. Vá até o ponto e clique em Salvar aqui.') : 'Livre: ande quanto quiser, ele caça onde você parar e não volta.'}</p>` +
         op('hp', 'Tomar poção de vida abaixo de', [30, 50, 70], pc) +
         op('mp', 'Tomar poção de mana abaixo de', [15, 25, 50], pc) +
         '<!--|-->' +
@@ -274,12 +277,13 @@ const VP = {
         )
         .join(''),
   ],
+  tudo: () => VP.loja(),
   loja: () => {
     const i = S.inv.find((i) => i.id == sel),
-      h = SHOP()[ssel];
+      h = produtos()[ssel];
     return [
-      'Tonho, o mercador',
-      `<p><b>${fmt(S.gold)}</b> moedas</p><div class="sh">${SHOP()
+      pan == 'tudo' ? 'Nina, a colecionadora' : 'Tonho, o mercador',
+      `<p><b>${fmt(S.gold)}</b> moedas</p>${pan == 'tudo' ? `<div class="row abas">${ABAS.map((a, n) => `<button data-ab="${n}" class="${aba2 == n ? 'on' : ''}">${a}</button>`).join('')}</div>` : ''}<div class="sh">${produtos()
         .map(
           (x, n) =>
             `<button data-h="${n}" class="${ssel === n ? 'sel' : ''}" title="${x.g ? GEM[x.g].n : nm(x.i)}">${x.g ? gsv(x.g) : isv(x.i)}${fmt(x.c)}</button>`,
@@ -389,6 +393,16 @@ $('pn').onclick = (e) => {
     return upd();
   }
   if (d.sv) return abreSave();
+  if (d.tq) {
+    S.tq = !toqueLigado();
+    aplicaToque();
+    return show();
+  }
+  if (d.ab) {
+    aba2 = +d.ab;
+    ssel = null;
+    return show();
+  }
   if (d.q) {
     S.q = +d.q;
     setQ(S.q);

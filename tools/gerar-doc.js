@@ -7,8 +7,8 @@ const raiz = path.join(__dirname, '..');
 const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n');
 const J = vm.runInNewContext(
-  `var window = { THREE: true }; var P = { buff: 0 };\n${codigo}\n` +
-    '({ RESET, TIER, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SOLTOS, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, S, setS: (o) => { S = { ...S, ...o }; } })',
+  `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
+    '({ RESET, TIER, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SOLTOS, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const n = (x) => Math.floor(x).toLocaleString('pt-BR');
@@ -17,7 +17,7 @@ const pct = (x) => Math.round(x * 100) + '%';
 const linha = (l) => `| ${l.join(' | ')} |`;
 const tab = (cab, lin) => [linha(cab), linha(cab.map(() => '---')), ...lin.map(linha)].join('\n');
 const rank = (l) => l.map((x, i) => [i + 1, ...x]);
-const { TIER, SLOT, POT, GEM, MOB, SPOT, SK, RELS } = J;
+const { TIER, SLOT, POT, GEM, MOB, SPOT, SK, RELS, ABAS, LOJA2 } = J;
 const item = (s, t, l = 0) => J.mk(s, t, l);
 const nome = (i) => J.nm(i);
 const pecas = ['elmo', 'peito', 'calca', 'luvas', 'botas'];
@@ -95,6 +95,8 @@ ${tab(['Tecla', 'Ação'], [
   ['M / Tab / N / F', 'Mover para uma área / mapa / som / tela cheia'],
   ['Roda do mouse', 'Zoom'],
 ])}
+
+**No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
 
 O cursor vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro.
 
@@ -174,7 +176,7 @@ ${tab(['Drop', 'Comum', 'Filhote Áureo', 'Chefe e Dragão Áureo'], [
 - 12% dos equipamentos são anel ou colar. A chance de sorte é 20%.
 - Nas armas e armaduras, metade vem sem refino e metade de +1 a +3, e 18% vêm com adicional.
 - O 3º abate do personagem sempre derruba um item.
-- **Vidro Negro ainda não cai.** Ele exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço Salgado hoje só vem da Caveira Ancestral e do Dragão Áureo.
+- **Vidro Negro ainda não cai**, só é vendido pela Nina. Para cair, exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço Salgado hoje só vem da Caveira Ancestral e do Dragão Áureo.
 
 ## 7. Itens
 
@@ -260,6 +262,10 @@ ${tab(['Refino', 'Chance', 'Com sorte', 'Custo', 'Se falhar'], Array.from({ leng
 ${tab(['Produto', 'Preço'], loja1.map((p) => [produto(p), n(p.c)]))}
 
 Com força 45 e agilidade 25, os equipamentos passam a ser de ${TIER[1].n}: a arma por ${preco2('arma')} e cada peça por ${preco2('elmo')}.
+
+**Nina, a colecionadora** (vila, perto da saída sul): vende todos os itens, inclusive os que ainda não caem
+
+${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto(p), n(p.c)])))}
 
 **Venda:** 30 × (1, 4, 7 ou 10, conforme o material) × (1 + refino × 0,6), × 4 se for relíquia e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
 

@@ -420,7 +420,7 @@ const rbox = (r = 0.12) => {
   return g;
 };
 const rockG = (k) => {
-  const g = new T.IcosahedronGeometry(0.5, 3),
+  const g = new T.IcosahedronGeometry(0.5, LEVE ? 1 : 3),
     p = g.attributes.position,
     v = new T.Vector3();
   for (let i = 0; i < p.count; i++) {
@@ -439,16 +439,16 @@ const rockG = (k) => {
 const G = {
   b: rbox(0.12),
   x: new T.BoxGeometry(1, 1, 1),
-  s: new T.SphereGeometry(0.5, 16, 12),
-  o: new T.SphereGeometry(0.5, 8, 6),
-  c: new T.CylinderGeometry(0.5, 0.5, 1, 16),
-  t: new T.CylinderGeometry(0.36, 0.5, 1, 14),
-  k: new T.ConeGeometry(0.5, 1, 10),
-  h: new T.SphereGeometry(0.5, 20, 9, 0, 6.3, 0, 1.6),
+  s: new T.SphereGeometry(0.5, LEVE ? 9 : 16, LEVE ? 7 : 12),
+  o: new T.SphereGeometry(0.5, LEVE ? 5 : 8, LEVE ? 4 : 6),
+  c: new T.CylinderGeometry(0.5, 0.5, 1, LEVE ? 9 : 16),
+  t: new T.CylinderGeometry(0.36, 0.5, 1, LEVE ? 8 : 14),
+  k: new T.ConeGeometry(0.5, 1, LEVE ? 6 : 10),
+  h: new T.SphereGeometry(0.5, LEVE ? 11 : 20, LEVE ? 5 : 9, 0, 6.3, 0, 1.6),
   r: rockG(1),
   r2: rockG(4),
   d: new T.OctahedronGeometry(0.5),
-  q: new T.TorusGeometry(0.5, 0.08, 8, 24),
+  q: new T.TorusGeometry(0.5, 0.08, LEVE ? 4 : 8, LEVE ? 14 : 24),
 };
 const add = (p, g, m, x, y, z, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) => {
   const o = new T.Mesh(G[g] || g, m);
@@ -467,6 +467,10 @@ const grp = (p, x, y, z) => {
 };
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const tube = (p, m, pts, r0, r1, sg = 10, rs = 8) => {
+  if (LEVE) {
+    sg = Math.max(3, Math.ceil(sg * 0.55));
+    rs = Math.max(3, Math.ceil(rs * 0.55));
+  }
   const c = new T.CatmullRomCurve3(pts.map((a) => V(...a))),
     g = new T.TubeGeometry(c, sg, 1, rs),
     a = g.attributes.position,
@@ -488,7 +492,7 @@ const lathe = (p, m, pts, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, n = 20) =
     p,
     new T.LatheGeometry(
       pts.map((a) => new T.Vector2(...a)),
-      n,
+      LEVE ? Math.ceil(n * 0.55) : n,
     ),
     m,
     x,
@@ -499,6 +503,10 @@ const lathe = (p, m, pts, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, n = 20) =
     sz,
   );
 const fur = (p, m, n, c, r, len, w, ok = () => 1, lean = 0.3) => {
+  if (LEVE) {
+    n = Math.ceil(n * 0.5);
+    w *= 1.35;
+  }
   const u = V(0, 1, 0);
   for (let i = 0, j = 0; i < n && j < n * 6; j++) {
     const y = 1 - 2 * sr(),
@@ -518,7 +526,7 @@ const coneL = new T.ConeGeometry(0.5, 1, 5);
 /* junta as peças de cada grupo em uma malha só */
 const vcs = {};
 const vcm = (m) => {
-  const k = m.roughness + '|' + m.metalness;
+  const k = LEVE ? (m.metalness > 0.4 ? 'metal' : 'fosco') : m.roughness + '|' + m.metalness;
   return (
     vcs[k] ||
     (vcs[k] = new T.MeshStandardMaterial({
@@ -533,6 +541,8 @@ const vcm = (m) => {
   );
 };
 const ni = new Map();
+/* no celular, todo brilho de um grupo vira uma malha só */
+const brilho = new T.MeshBasicMaterial({ vertexColors: true });
 const bake = (root) => {
   const gs = [];
   root.updateMatrixWorld(true);
@@ -544,7 +554,11 @@ const bake = (root) => {
     for (const o of [...g.children])
       if (o.isMesh && !o.isInstancedMesh && !o.userData.nb) {
         const v = o.material.userData.vc,
-          k = v ? vcm(o.material) : o.material;
+          k = v
+            ? vcm(o.material)
+            : LEVE && o.material.isMeshBasicMaterial && !o.material.transparent
+              ? brilho
+              : o.material;
         if (!B.has(k)) B.set(k, []);
         B.get(k).push(o);
         g.remove(o);
@@ -601,4 +615,12 @@ const bake = (root) => {
     }
   }
   return root;
+};
+/* cenário parado: sobe todas as peças para a raiz e junta em uma malha por material */
+const bakeFixo = (root) => {
+  root.updateMatrixWorld(true);
+  const pecas = [];
+  root.traverse((o) => o.isMesh && !o.userData.nb && o.parent != root && pecas.push(o));
+  for (const o of pecas) root.attach(o);
+  return bake(root);
 };

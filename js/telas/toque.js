@@ -1,0 +1,148 @@
+/* controles de toque: analógico à esquerda e botões de ação à direita */
+const BT_TOQUE = [
+  {
+    c: 'atk',
+    s: '<path d="M31 4l5 0 0 5-19 19-6-6z" fill="#dfe8ee"/><path d="M8 19l13 13-3 3L5 22z" fill="#e0b13a"/><path d="M10 27l4 4-7 6-4-4z" fill="#8a5a34"/>',
+    n: 'Atacar',
+  },
+  ...[1, 2, 3, 4].map((i) => ({ c: 'h' + i, k: i, s: SI[i], n: SK[i].n })),
+  { c: 'vid', p: 'poh', s: potI({ s: 'poh', t: 1 }), n: 'Poção de vida' },
+  { c: 'man', p: 'pom', s: potI({ s: 'pom', t: 1 }), n: 'Poção de mana' },
+  {
+    c: 'peg',
+    s: '<path d="M10 34V20L5 13q2-3 5 0l3 4V6q3-3 5 0v9-11q3-3 5 0v11-9q3-3 5 0v11l3-4q3-2 4 1l-5 12v8z" fill="#f0bd92"/>',
+    n: 'Pegar item',
+  },
+  { c: 'vol', p: 'tel', s: potI({ s: 'tel', t: 0 }), n: 'Voltar à vila' },
+];
+$('ta').innerHTML = BT_TOQUE.map(
+  (b) =>
+    `<button class="${b.c}" aria-label="${b.n}">${sv(b.s)}${b.k ? '<u></u>' : b.p ? '<span></span>' : ''}</button>`,
+).join('');
+const TB = [...$('ta').children];
+const soltaAtk = () => {
+  KD.shift = false;
+  if (P.sh) {
+    P.sh = false;
+    P.tgt = null;
+    P.path = [];
+  }
+};
+TB.forEach((el, n) => {
+  const b = BT_TOQUE[n];
+  let rep = 0;
+  const faz = () => {
+    if (b.c == 'atk') KD.shift = true;
+    else if (b.k) {
+      S.sk = b.k;
+      cast(b.k);
+    } else if (b.c == 'peg') grab();
+    else if (b.p == 'tel') recall();
+    else pot(b.p);
+  };
+  const solta = () => {
+    clearInterval(rep);
+    rep = 0;
+    el.classList.remove('ap');
+    if (b.c == 'atk') soltaAtk();
+  };
+  el.onpointerdown = (e) => {
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('ap');
+    faz();
+    clearInterval(rep);
+    if (b.c != 'atk' && b.p != 'tel') rep = setInterval(faz, 180);
+  };
+  el.onpointerup = el.onpointercancel = el.onlostpointercapture = solta;
+  el.oncontextmenu = (e) => e.preventDefault();
+});
+function uiToque() {
+  if (!document.body.classList.contains('tq')) return;
+  TB.forEach((el, n) => {
+    const b = BT_TOQUE[n];
+    if (b.k) {
+      el.classList.toggle('trav', S.lvl < SK[b.k].lv);
+      el.lastChild.style.height = (P.cd[b.k] / SK[b.k].cd) * 100 + '%';
+    } else if (b.p) el.lastChild.textContent = count(b.p);
+  });
+}
+
+/* analógico: a base nasce onde o dedo toca */
+const jy = $('jy'),
+  jb = $('jb'),
+  jp = $('jp');
+let jid = null,
+  jx = 0,
+  jz = 0;
+const RAIO = 46;
+function soltaJoy() {
+  jid = null;
+  JOY.x = JOY.y = 0;
+  jb.style.left = jb.style.top = '';
+  jb.classList.remove('ap');
+  jp.style.transform = '';
+}
+jy.onpointerdown = (e) => {
+  if (jid !== null) return;
+  e.preventDefault();
+  jid = e.pointerId;
+  jy.setPointerCapture(jid);
+  const r = jy.getBoundingClientRect();
+  jx = cl(e.clientX, r.left + RAIO, r.right - RAIO);
+  jz = cl(e.clientY, r.top + RAIO, r.bottom - RAIO);
+  jb.style.left = jx - r.left + 'px';
+  jb.style.top = jz - r.top + 'px';
+  jb.classList.add('ap');
+  jy.onpointermove(e);
+};
+jy.onpointermove = (e) => {
+  if (e.pointerId !== jid) return;
+  let x = (e.clientX - jx) / RAIO,
+    y = (e.clientY - jz) / RAIO;
+  const m = hy(x, y);
+  if (m > 1) {
+    x /= m;
+    y /= m;
+  }
+  jp.style.transform = `translate(${x * RAIO}px,${y * RAIO}px)`;
+  JOY.x = m < 0.18 ? 0 : x;
+  JOY.y = m < 0.18 ? 0 : y;
+};
+jy.onpointerup = jy.onpointercancel = (e) => {
+  if (e.pointerId === jid) soltaJoy();
+};
+addEventListener('blur', soltaJoy);
+
+/* liga sozinho em tela de toque; a escolha do jogador em Ajustes vale mais */
+const toqueLigado = () => (S.tq === undefined ? matchMedia('(pointer:coarse)').matches : S.tq);
+function aplicaToque() {
+  const t = toqueLigado();
+  document.body.classList.toggle('tq', t);
+  document.body.classList.remove('mn');
+  if (!t) {
+    soltaJoy();
+    soltaAtk();
+  }
+  fitP();
+}
+$('bE').onclick = (e) => {
+  e.stopPropagation();
+  document.body.classList.toggle('mn');
+};
+$('bA').onclick = setAuto;
+$('menu').addEventListener('click', () => document.body.classList.remove('mn'));
+$('c').addEventListener('pointerdown', () => document.body.classList.remove('mn'));
+
+/* girar: o navegador só permite travar a posição em tela cheia */
+async function giraTela() {
+  const alvo = innerWidth > innerHeight ? 'portrait' : 'landscape';
+  try {
+    if (!emTelaCheia()) await telaCheia();
+    await screen.orientation.lock(alvo);
+  } catch (_) {
+    log('Este navegador não deixa girar pelo botão. Ligue a rotação automática e vire o celular.', '#ff9a8d');
+  }
+}
+$('bR').onclick = $('bR2').onclick = giraTela;
+$('bF2').onclick = () => telaCheia();

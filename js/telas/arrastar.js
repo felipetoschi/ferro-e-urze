@@ -21,7 +21,7 @@ pn.addEventListener('pointerdown', (e) => {
   moved = false;
   $('tip').style.display = 'none';
   const b = e.target.closest('.it,.gem');
-  if (!b || e.button || (pan != 'mochila' && pan != 'loja' && pan != 'bau') || b.dataset.h) return;
+  if (!b || e.button || (pan != 'mochila' && !emLoja() && pan != 'bau') || b.dataset.h) return;
   const gk = b.dataset.g,
     i = gk ? null : find(+b.dataset.i),
     q = b.getBoundingClientRect();
@@ -44,7 +44,7 @@ addEventListener('pointermove', (e) => {
           .querySelectorAll('[data-e]')
           .forEach((b) => b.classList.toggle('can', fits(b.dataset.e, dg.i) && canEq(dg.i)));
   }
-  if (moved && pan == 'loja') pn.querySelector('.sh')?.classList.add('can');
+  if (moved && emLoja()) pn.querySelector('.sh')?.classList.add('can');
   if (moved) {
     $('gh').style.left = e.clientX + 'px';
     $('gh').style.top = e.clientY + 'px';
@@ -65,7 +65,7 @@ const endDrag = (e) => {
       const b = at && at.closest('.it');
       if (b) useGem(g.gk, find(+b.dataset.i));
     } else if (at && !find(i.id)) 0;
-    else if (pan == 'loja' && at && at.closest('.sh')) sell(i);
+    else if (emLoja() && at && at.closest('.sh')) sell(i);
     else if (pan == 'bau') {
       const b = at && at.closest('.gr');
       if (b) {
@@ -128,7 +128,7 @@ pn.addEventListener('contextmenu', (e) => {
   if (!i) return;
   pdn = false;
   if (pan == 'bau') return swapB(i);
-  if (pan == 'loja' && S.inv.includes(i)) sell(i);
+  if (emLoja() && S.inv.includes(i)) sell(i);
   else if (pan == 'mochila') {
     if (i.s == 'tel') recall();
     else if (isP(i)) pot(i.s);

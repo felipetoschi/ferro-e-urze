@@ -182,7 +182,8 @@ function hitP(m) {
 }
 const cx = (v) => Math.round(v + 64),
   KD = {},
-  wk = () => KD.w || KD.a || KD.s || KD.d;
+  JOY = { x: 0, y: 0 },
+  wk = () => KD.w || KD.a || KD.s || KD.d || JOY.x || JOY.y;
 function shAtk() {
   if (!KD.shift || P.act || P.dead) return false;
   const w = wk(),
@@ -198,8 +199,8 @@ function shAtk() {
   return true;
 }
 function wasd(dt) {
-  const u = (KD.w ? 1 : 0) - (KD.s ? 1 : 0),
-    h = (KD.d ? 1 : 0) - (KD.a ? 1 : 0);
+  const u = (KD.w ? 1 : 0) - (KD.s ? 1 : 0) - JOY.y,
+    h = (KD.d ? 1 : 0) - (KD.a ? 1 : 0) + JOY.x;
   if (!u && !h) return false;
   man();
   clr();
@@ -207,7 +208,7 @@ function wasd(dt) {
     z = -u - h;
   const d = hy(x, z);
   P.rt += dt;
-  const k = (D.spd * (P.rt > 1 ? 1.18 : 0.95) * dt) / d;
+  const k = (D.spd * (P.rt > 1 ? 1.18 : 0.95) * Math.min(1, hy(u, h)) * dt) / d;
   x *= k;
   z *= k;
   P.rot = turn(P.rot, Math.atan2(x, z), 0.3);

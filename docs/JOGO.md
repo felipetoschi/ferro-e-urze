@@ -39,6 +39,8 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | M / Tab / N / F | Mover para uma área / mapa / som / tela cheia |
 | Roda do mouse | Zoom |
 
+**No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
+
 O cursor vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro.
 
 ## 3. Personagem e fórmulas
@@ -141,7 +143,7 @@ O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem
 - 12% dos equipamentos são anel ou colar. A chance de sorte é 20%.
 - Nas armas e armaduras, metade vem sem refino e metade de +1 a +3, e 18% vêm com adicional.
 - O 3º abate do personagem sempre derruba um item.
-- **Vidro Negro ainda não cai.** Ele exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço Salgado hoje só vem da Caveira Ancestral e do Dragão Áureo.
+- **Vidro Negro ainda não cai**, só é vendido pela Nina. Para cair, exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço Salgado hoje só vem da Caveira Ancestral e do Dragão Áureo.
 
 ## 7. Itens
 
@@ -340,6 +342,52 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 | Botas de Couro Curtido | 200 |
 
 Com força 45 e agilidade 25, os equipamentos passam a ser de Cobre Batido: a arma por 2.800 e cada peça por 1.400.
+
+**Nina, a colecionadora** (vila, perto da saída sul): vende todos os itens, inclusive os que ainda não caem
+
+| Produto | Preço |
+| --- | --- |
+| Facão de Couro Curtido | 400 |
+| Escudo de Couro Curtido | 200 |
+| Elmo de Couro Curtido | 200 |
+| Peitoral de Couro Curtido | 200 |
+| Calça de Couro Curtido | 200 |
+| Luvas de Couro Curtido | 200 |
+| Botas de Couro Curtido | 200 |
+| Sabre de Cobre Batido | 2.800 |
+| Escudo de Cobre Batido | 1.400 |
+| Elmo de Cobre Batido | 1.400 |
+| Peitoral de Cobre Batido | 1.400 |
+| Calça de Cobre Batido | 1.400 |
+| Luvas de Cobre Batido | 1.400 |
+| Botas de Cobre Batido | 1.400 |
+| Montante de Aço Salgado | 18.000 |
+| Escudo de Aço Salgado | 9.000 |
+| Elmo de Aço Salgado | 9.000 |
+| Peitoral de Aço Salgado | 9.000 |
+| Calça de Aço Salgado | 9.000 |
+| Luvas de Aço Salgado | 9.000 |
+| Botas de Aço Salgado | 9.000 |
+| Lâmina de Vidro Negro | 80.000 |
+| Escudo de Vidro Negro | 40.000 |
+| Elmo de Vidro Negro | 40.000 |
+| Peitoral de Vidro Negro | 40.000 |
+| Calça de Vidro Negro | 40.000 |
+| Luvas de Vidro Negro | 40.000 |
+| Botas de Vidro Negro | 40.000 |
+| Anel de Osso | 1.500 |
+| Anel de Âmbar | 6.000 |
+| Anel de Prata | 20.000 |
+| Anel de Ametista | 60.000 |
+| Colar de Osso | 2.000 |
+| Colar de Âmbar | 8.000 |
+| Colar de Prata | 25.000 |
+| Colar de Ametista | 75.000 |
+| Manto de Urze | 30.000 |
+| Pedra de Têmpera | 1.500 |
+| Pedra Rubra | 5.000 |
+| Seiva Antiga | 8.000 |
+| Núcleo Instável | 12.000 |
 
 **Venda:** 30 × (1, 4, 7 ou 10, conforme o material) × (1 + refino × 0,6), × 4 se for relíquia e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
 

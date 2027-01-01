@@ -11,3 +11,5 @@ if (!window.THREE)
 const RESET = 50,
   HALF = 64,
   TOWN = 14;
+/* aparelho de toque: modelos com menos polígonos */
+const LEVE = matchMedia('(pointer:coarse)').matches;

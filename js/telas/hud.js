@@ -60,7 +60,9 @@ function ui() {
     : 'Auto (Z)';
   $('bM').classList.toggle('on', !S.mute);
   $('bC').textContent = S.pts ? `Ficha +${S.pts}` : 'Ficha (C)';
-  if ((pan == 'bau' || pan == 'loja' || pan == 'forja') && !inTown(S.x, S.z)) open(pan);
+  if ((pan == 'bau' || emLoja() || pan == 'forja') && !inTown(S.x, S.z)) open(pan);
+  $('bA').classList.toggle('on', P.auto);
+  uiToque();
   const m = P.tgt || hov;
   $('tg').hidden = !m || m.dead;
   if (m) {

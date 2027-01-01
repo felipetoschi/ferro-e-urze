@@ -22,6 +22,8 @@ Na vila ficam a ferreira (refino), o mercador (compra e venda) e o baú, que gua
 
 Jogue em https://felipetoschi.github.io/ferro-e-urze/
 
+No celular aparecem um analógico e botões de ação. Use Girar e Tela cheia, no topo.
+
 O progresso fica salvo no navegador (`localStorage`). Para levar a outro aparelho ou guardar uma cópia: Ajustes (X) > Exportar / importar save.
 
 ## Documentação

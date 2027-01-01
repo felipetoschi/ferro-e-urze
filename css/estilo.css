@@ -970,3 +970,260 @@ button.on {
 #svt:focus-visible {
   outline: 2px solid var(--ac);
 }
+
+/* menu lateral: quebra em colunas quando a tela é baixa, sem entrar na barra */
+#menu {
+  width: auto;
+  height: calc(100% - 160px - 66px);
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, minmax(28px, max-content));
+  grid-auto-columns: 104px;
+  justify-content: end;
+  align-content: start;
+  pointer-events: none;
+}
+#menu button {
+  pointer-events: auto;
+}
+.abas button {
+  flex: 1;
+  padding: 2px 4px;
+  min-height: 34px;
+  font-size: 14px;
+}
+#rap,
+#jy,
+#ta {
+  display: none;
+}
+/* modo toque */
+.tq #sk,
+.tq #menu {
+  display: none;
+}
+.tq #hud {
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 44px;
+  gap: 12px;
+  padding: 2px max(8px, env(safe-area-inset-right, 0px)) 2px max(8px, env(safe-area-inset-left, 0px));
+}
+.tq #hud > * {
+  grid-area: auto;
+}
+.tq .orb {
+  width: 44px;
+  height: 44px;
+  margin: -12px 0 0;
+  font-size: 13px;
+}
+.tq #mm {
+  width: 84px;
+  height: 84px;
+}
+.tq #xy {
+  top: 97px;
+  width: 84px;
+  font-size: 13px;
+}
+.tq #top h1 {
+  font-size: 22px;
+}
+.tq #top p {
+  font-size: 13px;
+  line-height: 1.25;
+}
+.tq #log {
+  bottom: auto;
+  top: 96px;
+  font-size: 14px;
+  max-width: 44vw;
+}
+.tq #tg {
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 170px;
+  text-align: center;
+  font-size: 14px;
+}
+.tq #rap {
+  position: fixed;
+  top: 8px;
+  right: 104px;
+  display: flex;
+  gap: 5px;
+}
+#rap button {
+  min-height: 36px;
+  padding: 2px 9px;
+  font-size: 13px;
+}
+.tq.mn #menu {
+  display: grid;
+  z-index: 7;
+  top: 50px;
+  right: 104px;
+  height: auto;
+  margin: 0;
+  gap: 6px;
+  padding: 10px;
+  grid-auto-flow: row;
+  grid-template-rows: none;
+  grid-template-columns: repeat(2, 118px);
+  background: #211815;
+  border: 2px solid #b08a4a;
+  border-radius: 12px;
+  pointer-events: auto;
+}
+.tq.mn #menu button {
+  min-height: 40px;
+  font-size: 14px;
+}
+.tq #jy {
+  display: block;
+  position: fixed;
+  left: 0;
+  bottom: 44px;
+  width: 42vw;
+  height: min(46vh, 260px);
+  touch-action: none;
+}
+#jb {
+  position: absolute;
+  left: 84px;
+  top: calc(100% - 76px);
+  width: 112px;
+  height: 112px;
+  margin: -56px 0 0 -56px;
+  border-radius: 50%;
+  background: radial-gradient(#0000 40%, #1c130f88);
+  border: 3px solid #e8c98a88;
+  opacity: 0.75;
+}
+#jb.ap {
+  opacity: 1;
+}
+#jp {
+  position: absolute;
+  inset: 29px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fff0d0, #b08a4a 60%, #5a4020);
+  box-shadow: 0 3px 8px #0009;
+}
+.tq #ta {
+  display: block;
+  position: fixed;
+  right: max(6px, env(safe-area-inset-right, 0px));
+  bottom: 46px;
+  width: 236px;
+  height: 190px;
+  pointer-events: none;
+}
+#ta button {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #e8c98a;
+  background: radial-gradient(circle at 40% 30%, #6b5140e6, #231814e6);
+  overflow: hidden;
+}
+#ta button svg {
+  width: 62%;
+  height: 62%;
+  display: block;
+  margin: auto;
+}
+#ta button.ap {
+  background: radial-gradient(#ffd98a, #b08a4a);
+}
+#ta button.trav {
+  opacity: 0.4;
+}
+#ta u {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: #000a;
+  height: 0;
+}
+#ta span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  font-size: 13px;
+  line-height: 1;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 3px #000;
+}
+#ta .atk {
+  width: 82px;
+  height: 82px;
+  right: 4px;
+  bottom: 4px;
+}
+#ta .h1 {
+  right: 94px;
+  bottom: 2px;
+}
+#ta .h2 {
+  right: 90px;
+  bottom: 58px;
+}
+#ta .h3 {
+  right: 46px;
+  bottom: 92px;
+}
+#ta .h4 {
+  right: -2px;
+  bottom: 138px;
+}
+#ta .peg {
+  right: 150px;
+  bottom: 2px;
+}
+#ta .vid {
+  right: 146px;
+  bottom: 58px;
+}
+#ta .man {
+  right: 102px;
+  bottom: 114px;
+}
+#ta .vol {
+  right: 54px;
+  bottom: 146px;
+  width: 42px;
+  height: 42px;
+}
+@media (max-width: 560px) {
+  .tq #rap {
+    top: auto;
+    bottom: 50vh;
+    right: 8px;
+    flex-direction: column;
+  }
+  .tq.mn #menu {
+    top: 130px;
+    right: 90px;
+    grid-template-columns: repeat(2, 108px);
+  }
+  .tq #jy {
+    width: 38vw;
+  }
+  #jb {
+    left: 70px;
+  }
+}
+.abas button {
+  flex: 1 1 auto;
+  font-size: 13px;
+}
+#pn .abas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}

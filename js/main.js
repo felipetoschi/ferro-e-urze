@@ -47,6 +47,8 @@ function start(d) {
   for (const [t, x, z] of SPOT) for (let i = 0; i < 5; i++) spawn(t, x, z);
   spawn(8, 0, -52);
   for (let i = 0; i < SOLTOS; i++) spawnSolto(i % 8);
+  relevo();
+  aplicaToque();
   calc();
   S.hp = Math.max(1, S.hp);
   upd();
