@@ -91,7 +91,7 @@ ${tab(['Tecla', 'Ação'], [
   ['Shift (segurar) ou clique no monstro', 'Atacar'],
   ['1 a 4', 'Escolher e usar habilidade'],
   ['Botão direito', 'Usar a habilidade escolhida'],
-  ['Q / R / T', 'Poção de vida / poção de mana / Pergaminho de Retorno'],
+  ['Q / R / T', 'Atalhos da barra: no começo, cura / mana / Pergaminho de Retorno'],
   ['Espaço', 'Pegar o item mais próximo, até 16 de distância'],
   ['H', 'Montar e desmontar do cavalo'],
   ['Z / P', 'Ligar o automático / salvar a posição dele'],
@@ -227,7 +227,9 @@ ${tab(['Bônus', 'Efeito'], [
 
 ${tab(['Item', 'Vida', 'Mana', 'Preço da vida ou da mana'], J.POTV.map((p, i) => [i ? 'Poção ' + p.n : p.n, `${p.f} + ${pct(p.p)}`, i ? `${v(p.f / 2)} + ${pct(p.p + 0.1)}` : '-', p.c]))}
 
-Até 100 por espaço. O Q e o R usam sempre a maior que você tiver, com intervalo de meio segundo.
+Até 100 por espaço. Intervalo de meio segundo entre um uso e outro.
+
+**Atalhos Q, R e T:** o primeiro de cada tipo que entra na mochila vai sozinho para o seu atalho (cura no Q, mana no R, pergaminho no T). Para trocar, arraste o item da mochila até a barra, ou clique nele e escolha Q, R ou T. Para tirar, botão direito no atalho, ou clique de novo na letra. Atalho esvaziado por você não volta a encher sozinho. Se o item do atalho acabar, ele usa outro do mesmo tipo até você repor. O automático não depende dos atalhos: usa sempre a maior poção.
 
 ## 8. Ranking de itens
 

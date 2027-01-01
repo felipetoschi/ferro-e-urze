@@ -1153,3 +1153,11 @@ button.on {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
 }
+/* atalhos */
+[data-sl].can {
+  border-color: var(--ac) !important;
+  box-shadow: 0 0 10px var(--ac);
+}
+[data-sl].sem svg {
+  opacity: 0.35;
+}

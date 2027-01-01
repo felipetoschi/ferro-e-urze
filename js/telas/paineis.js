@@ -125,9 +125,9 @@ function useGem(k, i) {
 }
 const det = (i) => {
   if (i.s == 'tel')
-    return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Leva você na hora para a vila. Tecla T.</p>`;
+    return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Leva você na hora para a vila.</p>`;
   if (isP(i))
-    return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Recupera ${i.s == 'poh' ? POTV[i.t].f + ' + ' + Math.round(POTV[i.t].p * 100) + '% da vida' : Math.floor(POT[i.t].f * 0.5) + ' + ' + Math.round(POT[i.t].p * 100 + 10) + '% da mana'}</p><p class="mut">O ${i.s == 'poh' ? 'Q' : 'R'} usa sempre a maior que você tiver.</p>`;
+    return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Recupera ${i.s == 'poh' ? POTV[i.t].f + ' + ' + Math.round(POTV[i.t].p * 100) + '% da vida' : Math.floor(POT[i.t].f * 0.5) + ' + ' + Math.round(POT[i.t].p * 100 + 10) + '% da mana'}</p>`;
   const e = !!where(i),
     o = S.eq[slotOf(i)];
   return `<div class="det"><p><b ${i.rel ? 'style="color:#7dffb0"' : ''}>${i.rel ? 'Relíquia: ' : ''}${nm(i)}</b></p><p>${i.s == 'arma' ? 'Dano' : i.s == 'anel' ? 'Vida máxima %' : i.s == 'colar' ? 'Dano %' : 'Defesa'} ${val(i)}${!e && o ? ` <span class="${val(i) >= val(o) ? 'ok' : 'no'}">(${val(i) >= val(o) ? '+' : ''}${val(i) - val(o)} que o atual)</span>` : ''}</p>${i.s == 'manto' ? `<p>+${12 + i.l * 2}% de dano e anda mais rápido</p>` : ''}${i.o ? `<p style="color:#a6e36b">Adicional: +${i.o * 4} de ${i.s == 'arma' ? 'dano' : 'defesa'}</p>` : ''}${i.luck ? '<p class="ok">Sorte: +5% de crítico, refino mais seguro</p>' : ''}${i.rel ? `<p style="color:#7dffb0">${RELS[i.rel]}</p>` : ''}<p class="${canEq(i) ? 'mut' : 'no'}">${reqS(i) ? 'Pede força ' + reqS(i) + (reqA(i) ? ' e agilidade ' + reqA(i) : '') : 'Sem requisito'}</p>`;
@@ -249,12 +249,13 @@ const VP = {
           ? det(i).replace('class="det"', 'class="det"') +
             (msg && msg != 'rs' ? msg : '') +
             (isP(i)
-              ? '<div class="row"><button data-a="use">Usar</button><button data-a="drop">Largar</button>'
+              ? `<div class="row"><span>Atalho</span>${TECLAS.map((k, n) => `<button data-at="${n}" class="${S.atl[n] == chaveP(i) ? 'on' : ''}">${k}</button>`).join('')}</div>` +
+                '<div class="row"><button data-a="use">Usar</button><button data-a="drop">Largar</button>'
               : refB(i) +
                 `<div class="row">${where(i) ? '<button data-a="uneq">Tirar</button>' : `<button data-a="eq" ${canEq(i) ? '' : 'disabled'}>Equipar</button><button data-a="drop">Largar</button>`}${i.l < 9 ? `<button data-a="ref" ${has(cost(i)) ? '' : 'disabled'}>Refinar</button>` : i.l < 11 ? '<span class="mut">+10 em diante, só na forja.</span>' : ''}${acc(i) ? '' : `<button data-a="opt" title="${CHLIFE * 100}% de chance de +4 no adicional, até +16.${CHLIFE < 1 ? ' Se falhar, zera.' : ''}" ${S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Life (${CHLIFE * 100}%)</button>`}`) +
             '</div></div>'
           : (msg && msg != 'rs' ? msg : '') +
-            '<p class="mut">Arraste para equipar, mover ou jogar no chão. Botão direito equipa ou usa.</p><p class' +
+            '<p class="mut">Arraste para equipar, mover ou jogar no chão. Botão direito equipa ou usa. Poção e pergaminho também vão para os atalhos da barra.</p><p class' +
             gems().split('<p class')[1]) +
         '<!--|-->' +
         gems().split('<p class')[0] +
@@ -401,6 +402,7 @@ function fitP() {
 }
 addEventListener('resize', fitP);
 const upd = () => {
+  arrumaAtalhos();
   calc();
   dress();
   ui();
@@ -427,6 +429,10 @@ $('pn').onclick = (e) => {
     S[d.s] += n;
     S.pts -= n;
     return upd();
+  }
+  if (d.at) {
+    if (!i || !isP(i)) return;
+    return S.atl[+d.at] == chaveP(i) ? tiraAtalho(+d.at) : poeAtalho(+d.at, i);
   }
   if (d.lv) return sobeTeste(+d.lv);
   if (d.sv) return abreSave();
@@ -545,7 +551,7 @@ $('pn').onclick = (e) => {
   if (!i) return;
   msg = '';
   if (a == 'eq') equip(i);
-  if (a == 'use') i.s == 'tel' ? recall() : pot(i.s);
+  if (a == 'use') i.s == 'tel' ? recall() : pot(i.s, i.t);
   if (a == 'opt') sap(i);
   if (a == 'uneq') {
     const k = where(i);

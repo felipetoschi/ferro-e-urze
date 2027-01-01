@@ -76,6 +76,12 @@ function limpaSave(o) {
     Number.isInteger(o.ms?.i) && MISSOES[o.ms.i]
       ? { i: o.ms.i, n: int(o.ms.n, 0, MISSOES[o.ms.i].q, 0) }
       : null;
+  n.atl = [0, 1, 2].map((p) => {
+    const k = o.atl?.[p];
+    if (k === false) return false;
+    const m = typeof k == 'string' && /^(poh|pom|tel)(\d)$/.exec(k);
+    return m && +m[2] < (m[1] == 'tel' ? 1 : pots(m[1]).length) ? k : null;
+  });
   n.gem = {};
   for (const k in GEM) n.gem[k] = int(o.gem?.[k], 0, 1e6, 0);
   const A = o.au || {};

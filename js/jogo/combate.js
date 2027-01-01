@@ -152,9 +152,10 @@ function cast(i, ax, az) {
   ui();
   return true;
 }
-function pot(k) {
+/* t: tamanho certo (atalho ou mochila); sem t, usa a maior (automático) */
+function pot(k, t) {
   if (P.dead || P.pc > 0) return;
-  const L = S.inv.filter((i) => i.s == k).sort((a, b) => b.t - a.t),
+  const L = S.inv.filter((i) => i.s == k && (t === undefined || i.t == t)).sort((a, b) => b.t - a.t),
     i = L[0];
   if (!i) {
     P.pc = 1;
@@ -167,8 +168,8 @@ function pot(k) {
   if (h ? S.hp >= D.hp : S.mp >= D.mp) return;
   if (!--i.q) S.inv.splice(S.inv.indexOf(i), 1);
   P.pc = 0.5;
-  const t = pots(k)[i.t];
-  P.hl[k] += h ? t.f + D.hp * t.p : t.f * 0.5 + D.mp * (t.p + 0.1);
+  const c = pots(k)[i.t];
+  P.hl[k] += h ? c.f + D.hp * c.p : c.f * 0.5 + D.mp * (c.p + 0.1);
   snd(h ? 300 : 380, 0.18, 'sine', 0.09, 620);
   ui();
   if (pan == 'mochila') show();

@@ -6,18 +6,18 @@ const BT_TOQUE = [
     n: 'Atacar',
   },
   ...[1, 2, 3, 4].map((i) => ({ c: 'h' + i, k: i, s: SI[i], n: SK[i].n })),
-  { c: 'vid', p: 'poh', s: potI({ s: 'poh', t: 2 }), n: 'Poção de vida' },
-  { c: 'man', p: 'pom', s: potI({ s: 'pom', t: 1 }), n: 'Poção de mana' },
+  { c: 'vid', sl: 0, s: '', n: 'Atalho Q' },
+  { c: 'man', sl: 1, s: '', n: 'Atalho R' },
   {
     c: 'peg',
     s: '<path d="M10 34V20L5 13q2-3 5 0l3 4V6q3-3 5 0v9-11q3-3 5 0v11-9q3-3 5 0v11l3-4q3-2 4 1l-5 12v8z" fill="#f0bd92"/>',
     n: 'Pegar item',
   },
-  { c: 'vol', p: 'tel', s: potI({ s: 'tel', t: 0 }), n: 'Voltar à vila' },
+  { c: 'vol', sl: 2, s: '', n: 'Atalho T' },
 ];
 $('ta').innerHTML = BT_TOQUE.map(
   (b) =>
-    `<button class="${b.c}" aria-label="${b.n}">${sv(b.s)}${b.k ? '<u></u>' : b.p ? '<span></span>' : ''}</button>`,
+    `<button class="${b.c}" ${b.sl >= 0 ? `data-sl="${b.sl}"` : ''} aria-label="${b.n}">${sv(b.s)}${b.k ? '<u></u>' : b.sl >= 0 ? '<span></span>' : ''}</button>`,
 ).join('');
 const TB = [...$('ta').children];
 const soltaAtk = () => {
@@ -37,8 +37,7 @@ TB.forEach((el, n) => {
       S.sk = b.k;
       cast(b.k);
     } else if (b.c == 'peg') grab();
-    else if (b.p == 'tel') recall();
-    else pot(b.p);
+    else usaAtalho(b.sl);
   };
   const solta = () => {
     clearInterval(rep);
@@ -52,7 +51,8 @@ TB.forEach((el, n) => {
     el.classList.add('ap');
     faz();
     clearInterval(rep);
-    if (b.c != 'atk' && b.p != 'tel') rep = setInterval(faz, 180);
+    if (b.c != 'atk' && !(b.sl >= 0 && atalho(b.sl)?.s != 'poh' && atalho(b.sl)?.s != 'pom'))
+      rep = setInterval(faz, 180);
   };
   el.onpointerup = el.onpointercancel = el.onlostpointercapture = solta;
   el.oncontextmenu = (e) => e.preventDefault();
@@ -64,7 +64,7 @@ function uiToque() {
     if (b.k) {
       el.classList.toggle('trav', S.lvl < SK[b.k].lv);
       el.lastChild.style.height = (P.cd[b.k] / SK[b.k].cd) * 100 + '%';
-    } else if (b.p) el.lastChild.textContent = count(b.p);
+    } else if (b.sl >= 0) pintaAtalho(el, b.sl);
   });
 }
 

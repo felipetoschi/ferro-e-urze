@@ -9,21 +9,31 @@ const SI = [
   sv = (x) => `<svg viewBox="0 0 40 40">${x}</svg>`;
 $('sk').innerHTML =
   [1, 2, 3, 4].map((i) => `<button data-k="${i}">${sv(SI[i])}<b>${i}</b><u></u></button>`).join('') +
-  '<button data-p="poh">' +
-  sv(potI({ s: 'poh', t: 2 })) +
-  '<b>Q</b><span></span></button><button data-p="pom">' +
-  sv(potI({ s: 'pom', t: 1 })) +
-  '<b>R</b><span></span></button><button data-p="tel">' +
-  sv(potI({ s: 'tel', t: 0 })) +
-  '<b>T</b><span></span></button>';
+  TECLAS.map(
+    (k, n) => `<button data-sl="${n}"><svg viewBox="0 0 40 40"></svg><b>${k}</b><span></span></button>`,
+  ).join('');
 const SB = [...$('sk').children];
-['Poção de vida (Q)', 'Poção de mana (R)', 'Pergaminho de Retorno (T)'].forEach((t, i) =>
-  SB[4 + i].setAttribute('aria-label', t),
-);
+/* ícone e quantidade do atalho; serve para a barra e para os botões de toque */
+function pintaAtalho(b, n) {
+  const a = atalho(n),
+    k = a ? chaveP(a) : '-';
+  if (b.dataset.ic != k) {
+    b.dataset.ic = k;
+    b.querySelector('svg').innerHTML = a ? potI(a) : '';
+    b.setAttribute('aria-label', (a ? nm(a) : 'Atalho vazio') + ' (' + TECLAS[n] + ')');
+  }
+  const q = a ? qtdP(a.s, a.t) : '';
+  b.lastChild.textContent = q;
+  b.classList.toggle('sem', !q);
+}
+/* botão direito no atalho tira o item dele */
+$('sk').oncontextmenu = (e) => {
+  e.preventDefault();
+  const b = e.target.closest('[data-sl]');
+  if (b && e.pointerType != 'touch') tiraAtalho(+b.dataset.sl);
+};
 SB.forEach(
-  (b) =>
-    (b.onclick = () =>
-      b.dataset.k ? ((S.sk = +b.dataset.k), cast(S.sk)) : b.dataset.p == 'tel' ? recall() : pot(b.dataset.p)),
+  (b) => (b.onclick = () => (b.dataset.k ? ((S.sk = +b.dataset.k), cast(S.sk)) : usaAtalho(+b.dataset.sl))),
 );
 function ui() {
   $('hp').firstChild.style.height = (S.hp / D.hp) * 100 + '%';
@@ -49,7 +59,7 @@ function ui() {
       b.classList.toggle('pick', S.sk == i + 1);
       b.lastChild.style.height = (P.cd[i + 1] / k.cd) * 100 + '%';
       b.title = S.lvl < k.lv ? 'Libera no nível ' + k.lv : k.n + ': ' + k.mp + ' de mana';
-    } else b.lastChild.textContent = count(b.dataset.p);
+    } else pintaAtalho(b, i - 4);
   });
   $('ag').firstChild.style.width = (S.ag / D.ag) * 100 + '%';
   $('agt').textContent = 'Vigor ' + fmt(S.ag) + ' / ' + fmt(D.ag);

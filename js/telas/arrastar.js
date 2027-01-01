@@ -44,6 +44,8 @@ addEventListener('pointermove', (e) => {
           .querySelectorAll('[data-e]')
           .forEach((b) => b.classList.toggle('can', fits(b.dataset.e, dg.i) && canEq(dg.i)));
   }
+  if (moved && dg.i && isP(dg.i))
+    document.querySelectorAll('[data-sl]').forEach((b) => b.classList.add('can'));
   if (moved && emLoja()) pn.querySelector('.sh')?.classList.add('can');
   if (moved) {
     $('gh').style.left = e.clientX + 'px';
@@ -56,6 +58,7 @@ const endDrag = (e) => {
   dg = null;
   if (g && moved) {
     $('gh').remove();
+    document.querySelectorAll('[data-sl]').forEach((b) => b.classList.remove('can'));
     const i = g.i,
       at = e.type == 'pointerup' ? document.elementFromPoint(e.clientX, e.clientY) : null,
       k = at && at.closest('[data-e]'),
@@ -65,7 +68,9 @@ const endDrag = (e) => {
       const b = at && at.closest('.it');
       if (b) useGem(g.gk, find(+b.dataset.i));
     } else if (at && !find(i.id)) 0;
-    else if (emLoja() && at && at.closest('.sh')) sell(i);
+    else if (isP(i) && at && at.closest('[data-sl]')) {
+      if (S.inv.includes(i)) poeAtalho(+at.closest('[data-sl]').dataset.sl, i);
+    } else if (emLoja() && at && at.closest('.sh')) sell(i);
     else if (pan == 'bau') {
       const b = at && at.closest('.gr');
       if (b) {
@@ -97,7 +102,13 @@ const endDrag = (e) => {
         }
         snd(400, 0.05, 'triangle', 0.05, 500);
       }
-    } else if (pan == 'mochila' && at && !at.closest('#pn') && !at.closest('#hud') && !at.closest('#menu')) {
+    } else if (
+      pan == 'mochila' &&
+      at &&
+      !at.closest('#pn') &&
+      !at.closest('#hud, #ta, #jy') &&
+      !at.closest('#menu')
+    ) {
       del(i);
       drop(S.x, S.z, { it: i, full: 30 });
       sel = null;
@@ -131,7 +142,7 @@ pn.addEventListener('contextmenu', (e) => {
   if (emLoja() && S.inv.includes(i)) sell(i);
   else if (pan == 'mochila') {
     if (i.s == 'tel') recall();
-    else if (isP(i)) pot(i.s);
+    else if (isP(i)) pot(i.s, i.t);
     else if (where(i)) {
       const k = where(i);
       if (store(i)) delete S.eq[k];
@@ -145,7 +156,7 @@ const tip = $('tip'),
   custa = (x) => `<p style="color:#ffd76b">Preço: ${fmt(x.c)} moedas</p>`;
 function dica(e) {
   if (e.pointerType != 'mouse' || dg || e.buttons) return (tip.style.display = 'none');
-  const b = e.target.closest?.('.it,.gem,[data-h],[data-p],.dr'),
+  const b = e.target.closest?.('.it,.gem,[data-h],[data-sl],.dr'),
     chao = b ? b.d : e.target == cv ? dropAt(e.clientX, e.clientY) : null;
   let h = '';
   if (chao) h = chao.gem ? detG(chao.gem) : chao.it ? det(chao.it) + vende(chao.it) : '';
@@ -153,9 +164,11 @@ function dica(e) {
     const d = b.dataset;
     if (d.h) h = produtos()[+d.h] ? detP(produtos()[+d.h]) + custa(produtos()[+d.h]) : '';
     else if (d.g) h = detG(d.g);
-    else if (d.p) {
-      const i = S.inv.filter((i) => i.s == d.p).sort((a, b) => b.t - a.t)[0];
-      h = i ? det(i) + vende(i) : '';
+    else if (d.sl) {
+      const a = atalho(+d.sl);
+      h = a
+        ? det({ ...a, q: qtdP(a.s, a.t) }) + '<p class="mut">Botão direito tira do atalho.</p>'
+        : '<div class="det"><p>Atalho vazio. Arraste uma poção ou pergaminho da mochila.</p>';
     } else {
       const i = find(+d.i);
       h = i ? det(i) + vende(i) : '';

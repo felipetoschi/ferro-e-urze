@@ -139,6 +139,68 @@ async function novos(p) {
     !r.preso.length && !r.npc.length,
     [...r.preso, ...r.npc].join(' | '),
   );
+  const at = await p.evaluate(() => {
+    const g = __g,
+      r = {};
+    g.S.inv = [];
+    g.S.atl = [null, null, null];
+    g.addPot('poh', 1, 5);
+    g.addPot('poh', 3, 5);
+    g.addPot('tel', 0, 1);
+    g.upd();
+    r.padrao = JSON.stringify(g.S.atl) == '["poh1",null,"tel0"]';
+    g.S.hp = 10;
+    g.P.pc = g.P.dead = 0;
+    usaAtalho(0);
+    r.certo = qtdP('poh', 1) == 4 && qtdP('poh', 3) == 5;
+    g.S.inv = g.S.inv.filter((i) => i.s != 'poh' || i.t == 3);
+    r.reserva = atalho(0).t == 3;
+    g.addPot('poh', 1, 5);
+    r.reserva = r.reserva && atalho(0).t == 1;
+    const s = (atl) => JSON.stringify(limpaSave({ v: 3, atl }).atl);
+    r.save =
+      s(['pom2', false, 'tel0']) == '["pom2",false,"tel0"]' &&
+      s(['poh9', '<b>', {}]) == '[null,null,null]' &&
+      s() == '[null,null,null]';
+    g.open('mochila');
+    return r;
+  });
+  ok('atalho: o primeiro de cada tipo entra sozinho e é usado o certo', at.padrao && at.certo);
+  ok('atalho: usa reserva do mesmo tipo e volta ao escolhido', at.reserva);
+  ok('atalho: fica no save e valor ruim é ignorado', at.save);
+  const atl = () => p.evaluate(() => JSON.stringify(__g.S.atl));
+  const id = await p.evaluate(() => __g.S.inv.find((i) => i.s == 'poh' && i.t == 3).id);
+  const de = await p.locator(`#gr [data-i="${id}"]`).boundingBox(),
+    para = await p.locator('#sk [data-sl="1"]').boundingBox();
+  await p.mouse.move(de.x + 10, de.y + 10);
+  await p.mouse.down();
+  await p.mouse.move(para.x + 10, para.y - 40, { steps: 4 });
+  await p.mouse.move(para.x + 20, para.y + 20, { steps: 4 });
+  await p.mouse.up();
+  await p.waitForTimeout(50);
+  const a1 = await atl();
+  await p.click('#sk [data-sl="0"]', { button: 'right' });
+  await p.evaluate(() => {
+    __g.addPot('poh', 0, 1);
+    __g.upd();
+  });
+  const a2 = await atl();
+  await p.click(`#gr [data-i="${id}"]`);
+  if (process.env.ATALHO) await p.screenshot({ path: process.env.ATALHO });
+  await p.click('[data-at="2"]');
+  const a3 = await atl();
+  await p.click('[data-at="2"]');
+  const a4 = await atl();
+  ok(
+    'atalho: arrastar põe, botão direito tira e não volta sozinho',
+    a1 == '["poh1","poh3","tel0"]' && a2 == '[false,"poh3","tel0"]',
+    a1 + a2,
+  );
+  ok(
+    'atalho: botões da mochila trocam e tiram',
+    a3 == '[false,"tel0","poh3"]' && a4 == '[false,"tel0",false]',
+    a3 + a4,
+  );
   await p.evaluate(() => {
     localStorage.setItem('ferro-e-urze-antes', 'x');
     __g.S.lvl = 30;

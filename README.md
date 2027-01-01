@@ -11,7 +11,7 @@ Abra o `index.html` no navegador. Precisa de internet, porque o Three.js e as fo
 | WASD ou clique | Andar |
 | Shift (segurar) ou clique no monstro | Atacar |
 | 1 a 4, botão direito | Habilidades |
-| Q, R, T | Poção de vida, poção de mana, Pergaminho de Retorno |
+| Q, R, T | Atalhos da barra (cura, mana e pergaminho, ou o que você puser) |
 | Espaço | Pegar item |
 | H | Montar e desmontar do cavalo |
 | Z, P | Ligar o automático, salvar a posição dele |

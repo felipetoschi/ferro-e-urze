@@ -127,14 +127,13 @@ addEventListener('keydown', (e) => {
     e.preventDefault();
     return grab();
   }
-  if (k == 'q') return pot('poh');
-  if (k == 'r') return pot('pom');
+  if (k == 'q' || k == 'r') return usaAtalho(k == 'q' ? 0 : 1);
   if (e.repeat) return;
   if (k >= '1' && k <= '4') {
     S.sk = +k;
     ui();
     cast(+k, ...(P.tgt ? [P.tgt.x, P.tgt.z] : ground(...mouse)));
-  } else if (k == 't') recall();
+  } else if (k == 't') usaAtalho(2);
   else if (k == 'h') montar();
   else if (k == 'm') open('viajar');
   else if (k == 'p') savePos();
