@@ -16,6 +16,7 @@ function start(d) {
     try {
       o = JSON.parse(localStorage.getItem(KEY));
     } catch (_) {}
+  migraSave(o);
   const nw = !(o && o.v);
   if (!nw) {
     const b = S;
@@ -44,9 +45,8 @@ function start(d) {
     S.z = 6;
   }
   setQ(S.q === undefined ? (matchMedia('(pointer:coarse)').matches ? 1 : 2) : S.q);
-  for (const [t, x, z] of SPOT) for (let i = 0; i < 5; i++) spawn(t, x, z);
+  for (const [t, x, z] of SPOT) spawn(t, x, z);
   spawn(8, 0, -52);
-  for (let i = 0; i < SOLTOS; i++) spawnSolto(i % 8);
   relevo();
   aplicaToque();
   calc();
@@ -55,7 +55,9 @@ function start(d) {
   $('load').remove();
   if (nw) {
     log('Ande com WASD ou clicando no chão. Segure Shift ou clique no monstro para atacar.');
-    log('As aranhas ficam na saída sul (embaixo, à esquerda). Magos, caveiras e dragões atacam primeiro.');
+    log(
+      'As aranhas ficam em volta da vila. Quanto mais longe, mais fortes os animais. Lobos, onças, leões e ursos atacam primeiro.',
+    );
     log('Abra a mochila (V) e arraste o escudo para o personagem.');
   }
   let l = performance.now(),

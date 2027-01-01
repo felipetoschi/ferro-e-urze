@@ -109,19 +109,25 @@ function bmap() {
     tx('X', a[0] - 6, a[1] + 6, '#ffd98a');
     tx('Y', b[0] + 6, b[1] + 6, '#9fe6ff');
   }
-  const sn = {};
   for (const [t, x, z] of SPOT) {
     const m = MOB[t],
-      p = dot(x, z, 10, m.ag ? '#a8322a' : '#3a2c26');
+      p = dot(x, z, 8, m.ag ? '#a8322a' : '#3a2c26');
     tx(m.l, p[0], p[1], '#fff');
-    if (!sn[t]) {
-      sn[t] = 1;
-      tx(m.n, p[0], p[1] + 19, '#fff');
-    }
   }
+  /* legenda nos cantos vazios; vermelho ataca primeiro */
+  MOB.slice(0, 8).forEach((m, i) => {
+    c.textAlign = i < 4 ? 'left' : 'right';
+    tx(
+      i < 4 ? m.l + ' ' + m.n : m.n + ' ' + m.l,
+      i < 4 ? 4 : W - 4,
+      10 + (i % 4) * 17,
+      m.ag ? '#ff9a8d' : '#fff',
+    );
+  });
+  c.textAlign = 'center';
   {
     const p = dot(0, -52, 13, '#d9822a');
-    tx('Caveira Ancestral', p[0], p[1] - 21, '#ffc98a');
+    tx(MOB[8].n, p[0], p[1] - 21, '#ffc98a');
   }
   for (const m of mobs) if (m.t.gd && !m.dead) dot(m.x, m.z, m.t.gd == 2 ? 8 : 4, '#ffe14a');
   for (const n of NPC) dot(n.x, n.z, 4, n.h ? '#2f7f7c' : '#8a5a1e');

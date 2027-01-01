@@ -1,15 +1,15 @@
-/* n nome, l nível, s tamanho, k modelo, c cor, v variação, ag ataca primeiro, rg alcance, sc cor do tiro, boss chefe, gd dragão dourado (1 filhote, 2 grande) */
+/* n nome, l nível, s tamanho, k modelo, c cor, v variação, ag ataca primeiro, rg alcance, sc cor do tiro, boss chefe, gd animal dourado da invasão (1 pequeno, 2 grande) */
 const MOB = [
-  { n: 'Aranha-Musgo', l: 1, s: 0.7, k: 'spider', c: 0x6d5a3a },
-  { n: 'Aranha Rubra', l: 3, s: 0.95, k: 'spider', c: 0x4a1f1a, v: 1 },
-  { n: 'Pedregulho Vivo', l: 5, s: 0.68, k: 'giant', c: 0xb98a62, v: 1 },
-  { n: 'Caveira Rachada', l: 7, s: 0.95, k: 'skel', c: 0xb3a68c, v: 1, ag: 1 },
-  { n: 'Aprendiz de Esporos', l: 9, s: 0.88, k: 'mage', c: 0x2c6a58, v: 1, rg: 6.5, ag: 1, sc: 0x7dffb0 },
-  { n: 'Gigante de Pedra', l: 11, s: 1.55, k: 'giant', c: 0x8e938c },
-  { n: 'Mago Cogumelo', l: 13, s: 1.1, k: 'mage', c: 0x5a3f8c, rg: 7.5, ag: 1, sc: 0xb07bff },
-  { n: 'Caveira de Raiz', l: 15, s: 1.2, k: 'skel', c: 0xe6dcc0, ag: 1 },
-  { n: 'Caveira Ancestral', l: 15, s: 2, k: 'skel', c: 0xd8c89a, boss: 1, ag: 1 },
-  { n: 'Filhote Áureo', l: 8, s: 0.55, k: 'drake', c: 0xe8ab34, v: 1, gd: 1, ag: 1 },
-  { n: 'Dragão Áureo', l: 16, s: 1.75, k: 'drake', c: 0xdc9a2a, gd: 2, ag: 1, rg: 6.5, sc: 0xffa030 },
+  { n: 'Aranha Pequena', l: 1, s: 0.55, k: 'spider', c: 0x5a4632 },
+  { n: 'Sapo do Brejo', l: 3, s: 0.8, k: 'frog', c: 0x5f9a3a },
+  { n: 'Cobra Verde', l: 5, s: 0.85, k: 'snake', c: 0x3f7a35, rg: 5.5, sc: 0xa6f05a },
+  { n: 'Lobo Cinzento', l: 7, s: 0.9, k: 'wolf', c: 0x7d8288, ag: 1 },
+  { n: 'Javali', l: 9, s: 0.95, k: 'boar', c: 0x5f4230 },
+  { n: 'Onça-Pintada', l: 11, s: 1.05, k: 'cat', c: 0xd99a45, v: 1, ag: 1 },
+  { n: 'Leão', l: 13, s: 1.2, k: 'cat', c: 0xc99a5a, ag: 1 },
+  { n: 'Urso Pardo', l: 15, s: 1.35, k: 'bear', c: 0x6a4428, ag: 1 },
+  { n: 'Mamute Ancestral', l: 15, s: 2, k: 'mammoth', c: 0x6b4a34, boss: 1, ag: 1 },
+  { n: 'Lobo Dourado', l: 8, s: 0.65, k: 'wolf', c: 0xe8ab34, gd: 1, ag: 1 },
+  { n: 'Urso Dourado', l: 16, s: 1.7, k: 'bear', c: 0xe0a02c, gd: 2, ag: 1 },
 ];
 const mhp = (t) => Math.floor((22 + t.l * 9 + t.l * t.l * 0.5) * (t.boss ? 22 : t.gd == 2 ? 16 : 1));

@@ -13,6 +13,7 @@ Abra o `index.html` no navegador. Precisa de internet, porque o Three.js e as fo
 | 1 a 4, botão direito | Habilidades |
 | Q, R, T | Poção de vida, poção de mana, Pergaminho de Retorno |
 | Espaço | Pegar item |
+| H | Montar e desmontar do cavalo |
 | Z, P | Ligar o automático, salvar a posição dele |
 | C, V, X | Ficha, mochila, ajustes |
 | M, Tab | Mover para uma área, mapa com coordenadas |

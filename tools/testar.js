@@ -116,7 +116,7 @@ const ok = (nome, passou, extra = '') => {
   ok('painéis cabem na tela', !r.paineis.length, r.paineis.join(', '));
   ok('caminho pelas 4 pontes', r.pontes);
   ok('automático caça e continua ligado', r.auto > 10 && r.ligado, `${r.auto} abates em 5 min`);
-  ok('invasão com 7 dragões', r.dragoes == 7);
+  ok('invasão com 7 animais dourados', r.dragoes == 7);
   ok('exportar e importar', r.save);
   ok('código inválido é recusado', r.recusa);
   ok('save estragado é limpo', r.limpa);
@@ -150,12 +150,12 @@ const ok = (nome, passou, extra = '') => {
     g.S.gold = 1e6;
     g.S.inv = [];
     g.open('tudo');
-    aba2 = 5;
+    aba2 = 7;
     ssel = 3;
     const n = g.S.gem.n;
     buy(1);
-    aba2 = 3;
-    ssel = 1;
+    aba2 = 0;
+    ssel = 7;
     buy(1);
     r.loja = g.S.gem.n == n + 1 && g.S.inv.length == 1 && g.S.inv[0].t == 3 && g.S.gold == 1e6 - 52000;
     g.open('tudo');
@@ -163,6 +163,63 @@ const ok = (nome, passou, extra = '') => {
     aplicaToque();
     return r;
   });
+  const n = await p.evaluate(() => {
+    const g = __g,
+      r = {};
+    const velho = limpaSave({
+      v: 1,
+      inv: [
+        { s: 'peito', t: 3, l: 5, gx: 0, gy: 0 },
+        { s: 'arma', t: 3, gx: 4, gy: 0 },
+      ],
+      eq: { elmo: { s: 'elmo', t: 0 } },
+      bau: [[{ s: 'botas', t: 1, gx: 0, gy: 0 }]],
+    });
+    const de = (o) => [o.inv[0].t, o.inv[1].t, o.eq.elmo.t, o.bau[0][0].t].join();
+    r.migra = de(velho) == '4,3,1,2' && de(limpaSave(JSON.parse(JSON.stringify(velho)))) == '4,3,1,2';
+    g.S.x = 0;
+    g.S.z = 8;
+    g.S.gold = 6000;
+    g.S.cav = false;
+    g.open('loja');
+    ssel = SHOP().findIndex((x) => x.m);
+    buy(1);
+    buy(1);
+    g.open('loja');
+    const anda = () => {
+      g.S.x = -1;
+      g.S.z = 26;
+      JOY.y = 1;
+      for (let i = 0; i < 20; i++) g.step(0.05);
+      soltaJoy();
+      return g.S.z - 26;
+    };
+    const ape = anda();
+    montar();
+    const acavalo = anda();
+    r.cavalo = g.S.cav && g.S.gold == 1000 && acavalo > ape * 1.4 && limpaSave(g.S).cav;
+    montar();
+    draw(0.01);
+    r.maos = H.sw.parent == H.ar && H.sh.parent == H.al;
+    g.S.x = 0;
+    g.S.z = 8;
+    draw(0.01);
+    r.costas = H.sw.parent == H.b && H.sh.parent == H.b;
+    g.S.inv = [];
+    g.store(g.mk('elmo', 2));
+    g.open('mochila');
+    return r;
+  });
+  ok('save antigo mantém a força das armaduras', n.migra);
+  ok('cavalo: compra única, anda mais rápido e fica no save', n.cavalo);
+  ok('armas nas costas na vila e nas mãos fora dela', n.maos && n.costas);
+  await p.hover('#gr .it');
+  const dicaT = await p.textContent('#tip');
+  ok(
+    'dica ao passar o mouse, com valor de venda',
+    /Elmo de Bronze.*Vende por 120 moedas/.test(dicaT) && (await p.isVisible('#tip')),
+  );
+  await p.evaluate(() => __g.open('mochila'));
   ok('analógico anda', t.joy);
   ok('loja da Nina vende item e joia', t.loja);
   await p.setViewportSize({ width: 800, height: 400 });

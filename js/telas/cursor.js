@@ -1,4 +1,4 @@
-/* cursores: mão aberta para pegar item, flecha-lâmina para atacar */
+/* cursores: manopla de ferro como ponteiro, mão aberta para pegar item, flecha-lâmina para atacar */
 const cursorSvg = (desenho, x, y, reserva) =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" stroke="#1c120e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${desenho}</svg>`)}") ${x} ${y}, ${reserva}`;
 const CUR_MAO = cursorSvg(
@@ -13,6 +13,13 @@ const CUR_ATK = cursorSvg(
   2,
   'crosshair',
 );
+const CUR_PTR = cursorSvg(
+  '<g transform="translate(3 2) rotate(-32)"><path d="M-3.500 3Q0-3 3.500 3l.5 11.500q3-1 3.500 1 3-.6 3.400 1.600 2.800 0 2.800 2.600V25q-1 4-3.500 5.500H-3Q-5 27-8.500 21.500q-.5-3 2.500-2.500l2 2z" fill="#c3ccd6"/><path d="M-3.300 6.500h7M-3.700 11h7.500M4 14.500V20M7.500 15.500V21M10.900 17V22" fill="none" stroke-width="1.200"/><path d="M-1.500 3.500v15" stroke="#fff" stroke-width="1.300" fill="none"/><path d="M-4.500 29.500h15.500l1.500 5H-6z" fill="#e0b13a"/></g>',
+  3,
+  2,
+  'default',
+);
+document.documentElement.style.setProperty('--cur', CUR_PTR);
 document.documentElement.style.setProperty('--cur-mao', CUR_MAO);
 
 /* item caído mais perto do ponto da tela */
@@ -36,6 +43,6 @@ function atualizaCursor() {
     mobs.filter((m) => m.g.visible),
     36,
   );
-  const c = hov ? CUR_ATK : dropAt(...mouse) ? CUR_MAO : pickAt(...mouse, NPC, 46) ? 'pointer' : 'default';
+  const c = hov ? CUR_ATK : dropAt(...mouse) ? CUR_MAO : CUR_PTR;
   if (atualizaCursor.c != c) cv.style.cursor = atualizaCursor.c = c;
 }

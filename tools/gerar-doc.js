@@ -8,7 +8,7 @@ const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1'
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n');
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ RESET, TIER, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SOLTOS, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const n = (x) => Math.floor(x).toLocaleString('pt-BR');
@@ -17,12 +17,12 @@ const pct = (x) => Math.round(x * 100) + '%';
 const linha = (l) => `| ${l.join(' | ')} |`;
 const tab = (cab, lin) => [linha(cab), linha(cab.map(() => '---')), ...lin.map(linha)].join('\n');
 const rank = (l) => l.map((x, i) => [i + 1, ...x]);
-const { TIER, SLOT, POT, GEM, MOB, SPOT, SK, RELS, ABAS, LOJA2 } = J;
+const { TIER, TARMA, CAVALO, mats, SLOT, POT, GEM, MOB, SPOT, SK, RELS, ABAS, LOJA2 } = J;
 const item = (s, t, l = 0) => J.mk(s, t, l);
 const nome = (i) => J.nm(i);
-const pecas = ['elmo', 'peito', 'calca', 'luvas', 'botas'];
+const pecas = J.PECAS;
 const niveis = [0, 6, 9, 11];
-const joia = (s) => TIER.map((_, t) => item(s, t));
+const joia = (s) => TARMA.map((_, t) => item(s, t));
 
 /* monstros */
 const chefe = (m) => m.boss || m.gd == 2;
@@ -40,18 +40,17 @@ const mobs = MOB.map((m, i) => [
 ]);
 
 /* rankings: do mais fraco ao mais forte */
-const armas = TIER.flatMap((_, t) => niveis.map((l) => item('arma', t, l))).sort((a, b) => J.val(a) - J.val(b));
-const defesas = TIER.flatMap((_, t) => ['escudo', ...pecas].map((s) => item(s, t))).concat(item('manto', 2)).sort((a, b) => J.val(a) - J.val(b));
+const armas = TARMA.flatMap((_, t) => niveis.map((l) => item('arma', t, l))).sort((a, b) => J.val(a) - J.val(b));
+const defesas = ['escudo', ...pecas].flatMap((s) => mats(s).map((_, t) => item(s, t))).concat(item('manto', 2)).sort((a, b) => J.val(a) - J.val(b));
 const conjuntos = TIER.flatMap((T, t) =>
   niveis.map((l) => [
     `${T.n}${l ? ' +' + l : ''}`,
-    Math.floor([...pecas, 'escudo'].reduce((a, s) => a + J.val(item(s, t, l)), 0) * 1.12),
-    J.val(item('arma', t, l)),
+    Math.floor(pecas.reduce((a, s) => a + J.val(item(s, t, l)), 0) * 1.12),
   ]),
 ).sort((a, b) => a[1] - b[1]);
 
 const loja = (o) => { J.setS(o); return J.SHOP(); };
-const produto = (p) => (p.g ? GEM[p.g].n : nome(p.i));
+const produto = (p) => (p.m ? CAVALO.n : p.g ? GEM[p.g].n : nome(p.i));
 const loja1 = loja({ str: 28, agi: 20 }), loja2 = loja({ str: 45, agi: 25 });
 const preco2 = (s) => n(loja2.find((p) => p.i && p.i.s == s).c);
 
@@ -90,6 +89,7 @@ ${tab(['Tecla', 'Ação'], [
   ['Botão direito', 'Usar a habilidade escolhida'],
   ['Q / R / T', 'Poção de vida / poção de mana / Pergaminho de Retorno'],
   ['Espaço', 'Pegar o item mais próximo, até 16 de distância'],
+  ['H', 'Montar e desmontar do cavalo'],
   ['Z / P', 'Ligar o automático / salvar a posição dele'],
   ['C / V / X', 'Ficha / mochila / ajustes'],
   ['M / Tab / N / F', 'Mover para uma área / mapa / som / tela cheia'],
@@ -98,7 +98,9 @@ ${tab(['Tecla', 'Ação'], [
 
 **No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
 
-O cursor vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro.
+O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
+
+Na vila, o cavaleiro guarda a espada e o escudo nas costas. Quando cai uma joia, toca um "plim".
 
 ## 3. Personagem e fórmulas
 
@@ -117,7 +119,7 @@ ${tab(['Valor', 'Fórmula'], [
   ['Crítico', '4% + 5% por item com sorte equipado'],
   ['Golpe perfeito', '5% por relíquia equipada'],
   ['Força das habilidades', '1 + energia ÷ 350'],
-  ['Velocidade ao andar', '6,2 + 0,08 por nível de refino da bota + 1,3 com manto'],
+  ['Velocidade ao andar', '6,2 + 0,08 por nível de refino da bota + 1,3 com manto; a cavalo, × ' + v(CAVALO.vel)],
 ])}
 
 Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (30%), multiplicados entre si.
@@ -152,16 +154,15 @@ A recarga da Meia-lua e do Rodopio diminui com a velocidade de ataque.
 
 O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem.
 
-${tab(['Monstro', 'Nível', 'Vida', 'Dano', 'Exp', 'Moedas', 'Atitude', 'Alcance', 'Grupos'], mobs)}
+${tab(['Monstro', 'Nível', 'Vida', 'Dano', 'Exp', 'Moedas', 'Atitude', 'Alcance', 'Lugares'], mobs)}
 
-- **Grupos:** cada ponto tem 5 monstros, que renascem ali em 9 a 14 segundos. A Caveira Ancestral volta em 90.
-- **Solitários:** ${J.SOLTOS} monstros nascem sozinhos em lugares sorteados e mudam de lugar a cada morte. Os fracos ficam perto da vila, e os fortes, longe.
-- **Hostis:** magos e caveiras veem você a 6,5 de distância; dragões, a 11. Os outros só reagem quando apanham.
-- **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 filhotes e 1 dragão, que somem em cerca de 3 minutos se não estiverem lutando.
+- **Lugares:** são ${SPOT.length} monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
+- **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
+- **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
 
 ## 6. Drop
 
-${tab(['Drop', 'Comum', 'Filhote Áureo', 'Chefe e Dragão Áureo'], [
+${tab(['Drop', 'Comum', 'Lobo Dourado', 'Mamute Ancestral e Urso Dourado'], [
   ['Moedas', '55%', '55%', '100%'],
   ['Equipamento', '12%', '70%', '12% + 2 garantidos, 1 deles relíquia'],
   ['Chance de o equipamento ser relíquia', '2,5%', '20%', '1 garantida'],
@@ -176,17 +177,25 @@ ${tab(['Drop', 'Comum', 'Filhote Áureo', 'Chefe e Dragão Áureo'], [
 - 12% dos equipamentos são anel ou colar. A chance de sorte é 20%.
 - Nas armas e armaduras, metade vem sem refino e metade de +1 a +3, e 18% vêm com adicional.
 - O 3º abate do personagem sempre derruba um item.
-- **Vidro Negro ainda não cai**, só é vendido pela Nina. Para cair, exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço Salgado hoje só vem da Caveira Ancestral e do Dragão Áureo.
+- **Titânio ainda não cai**, só é vendido pela Nina. Para cair, exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço e Ferro hoje só vêm do Mamute Ancestral e do Urso Dourado.
 
 ## 7. Itens
 
 **Materiais**
 
-${tab(['Material', 'Arma', 'Força', 'Agilidade (escudo e armadura)', 'Cai de monstro nível'], TIER.map((T, t) => [T.n, J.SW[t], T.st, J.reqA(item('elmo', t)) || 'sem requisito', Math.max(1, t ? T.lv - 4 : 1) + '+']))}
+Armadura (elmo, peitoral, calça, luvas e botas):
+
+${tab(['Material', 'Força', 'Agilidade', 'Cai de monstro nível'], TIER.map((T) => [T.n, T.st || '-', T.ag || '-', Math.max(1, T.lv - 4) + '+']))}
+
+Arma e escudo (a agilidade só vale para o escudo):
+
+${tab(['Material', 'Arma', 'Força', 'Agilidade', 'Cai de monstro nível'], TARMA.map((T, t) => [T.n, J.SW[t], T.st, T.ag || '-', Math.max(1, T.lv - 4) + '+']))}
 
 **Valores sem refino**
 
-${tab(['Item', ...TIER.map((T) => T.n)], ['arma', 'escudo', ...pecas].map((s) => [SLOT[s].n + (s == 'arma' ? ' (dano)' : ' (defesa)'), ...TIER.map((_, t) => J.val(item(s, t)))]))}
+${tab(['Defesa', ...TIER.map((T) => T.n)], pecas.map((s) => [SLOT[s].n, ...TIER.map((_, t) => J.val(item(s, t)))]))}
+
+${tab(['Item', ...TARMA.map((T) => T.n)], ['arma', 'escudo'].map((s) => [SLOT[s].n + (s == 'arma' ? ' (dano)' : ' (defesa)'), ...TARMA.map((_, t) => J.val(item(s, t)))]))}
 
 **Valor com refino:** base + pontos × (1 + base × 0,075). Os pontos são o nível do refino, mais 0,8 por nível acima do +6 e mais 1,5 por nível acima do +9.
 
@@ -222,17 +231,17 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 
 ${tab(['Posição', 'Arma', 'Dano', 'Pede força'], rank(armas.map((i) => [nome(i), J.val(i), J.reqS(i)])))}
 
-**Conjuntos completos (5 peças + escudo, já com o bônus de 12%)**
+**Conjuntos completos (5 peças, sem escudo, já com o bônus de 12%)**
 
-${tab(['Posição', 'Conjunto', 'Defesa', 'Dano da arma do mesmo material e refino'], rank(conjuntos))}
+${tab(['Posição', 'Conjunto', 'Defesa'], rank(conjuntos))}
 
 **Escudos, armaduras e manto, sem refino**
 
-${tab(['Posição', 'Item', 'Defesa', 'Pede força', 'Pede agilidade'], rank(defesas.map((i) => [nome(i), J.val(i), J.reqS(i), J.reqA(i) || '-'])))}
+${tab(['Posição', 'Item', 'Defesa', 'Pede força', 'Pede agilidade'], rank(defesas.map((i) => [nome(i), J.val(i), J.reqS(i) || '-', J.reqA(i) || '-'])))}
 
 **Anéis e colares**
 
-${tab(['Posição', 'Anel', 'Vida', 'Colar', 'Dano'], rank(TIER.map((_, t) => [nome(item('anel', t)), `+${J.val(item('anel', t))}%`, nome(item('colar', t)), `+${J.val(item('colar', t))}%`])))}
+${tab(['Posição', 'Anel', 'Vida', 'Colar', 'Dano'], rank(TARMA.map((_, t) => [nome(item('anel', t)), `+${J.val(item('anel', t))}%`, nome(item('colar', t)), `+${J.val(item('colar', t))}%`])))}
 
 ## 9. Joias e refino
 
@@ -261,13 +270,15 @@ ${tab(['Refino', 'Chance', 'Com sorte', 'Custo', 'Se falhar'], Array.from({ leng
 
 ${tab(['Produto', 'Preço'], loja1.map((p) => [produto(p), n(p.c)]))}
 
-Com força 45 e agilidade 25, os equipamentos passam a ser de ${TIER[1].n}: a arma por ${preco2('arma')} e cada peça por ${preco2('elmo')}.
+Com força 45 e agilidade 25, a arma, o escudo e as armaduras passam a ser de ${TARMA[1].n}: a arma por ${preco2('arma')} e cada peça por ${preco2('elmo')}.
+
+**Cavalo:** compra única. H monta e desmonta (no celular, no Menu). Anda ${Math.round((CAVALO.vel - 1) * 100)}% mais rápido; atacar, usar habilidade ou cair desmonta.
 
 **Nina, a colecionadora** (vila, perto da saída sul): vende todos os itens, inclusive os que ainda não caem
 
 ${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto(p), n(p.c)])))}
 
-**Venda:** 30 × (1, 4, 7 ou 10, conforme o material) × (1 + refino × 0,6), × 4 se for relíquia e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
+**Venda:** 30 × peso do material (0,5 no Tecido; 1 no Couro e na Madeira; 4 no Bronze; 7 no Aço e no Ferro; 10 no Titânio) × (1 + refino × 0,6), × 4 se for relíquia e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
 
 **Zefa, a ferreira:** refina até o +11, faz mantos e também compra itens.
 
@@ -281,7 +292,7 @@ ${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto
 
 - **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
 - Andar ou atacar não desliga: ele espera e retoma.
-- Usa Meia-lua, Rodopio e Brado, e nunca procura a Caveira Ancestral.
+- Usa Meia-lua, Rodopio e Brado, e nunca procura o Mamute Ancestral nem monstros mais de 4 níveis acima do seu, a não ser que eles ataquem.
 - Pega moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados.
 - Sem poção de vida, vai à vila, compra e volta, se a opção estiver ligada e houver moedas.
 
@@ -290,7 +301,8 @@ ${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto
 ${tab(['Quero mudar', 'Arquivo'], [
   ['Itens, poções e joias', '`js/dados/itens.js`'],
   ['Monstros', '`js/dados/monstros.js`'],
-  ['Pontos de grupos e número de solitários', '`js/dados/mapa1.js`'],
+  ['Cavalo', '`js/dados/itens.js` e `js/cena/montaria.js`'],
+  ['Lugar de cada monstro', '`js/dados/mapa1.js`'],
   ['Habilidades e experiência', '`js/dados/habilidades.js`'],
   ['Chances de refino', '`js/dados/refino.js`'],
   ['Preços', '`js/dados/loja.js`'],

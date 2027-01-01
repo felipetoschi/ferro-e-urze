@@ -136,6 +136,7 @@ addEventListener('keydown', (e) => {
     ui();
     cast(+k, ...(P.tgt ? [P.tgt.x, P.tgt.z] : ground(...mouse)));
   } else if (k == 't') recall();
+  else if (k == 'h') montar();
   else if (k == 'm') open('viajar');
   else if (k == 'tab') mapT();
   else if (k == 'p') savePos();
@@ -167,6 +168,7 @@ $('bC').onclick = () => open('ficha');
 $('bV').onclick = () => open('mochila');
 $('bZ').onclick = setAuto;
 $('bG').onclick = grab;
+$('bH').onclick = montar;
 $('bX').onclick = () => open('auto');
 $('bT').onclick = () => open('viajar');
 $('bN').onclick = mapT;

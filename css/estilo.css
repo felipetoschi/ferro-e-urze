@@ -1,3 +1,6 @@
+html {
+  cursor: var(--cur);
+}
 :root {
   color-scheme: dark;
   --p: #2b1a2c;
@@ -34,7 +37,7 @@ button {
   border-radius: 6px;
   min-height: 40px;
   padding: 4px 12px;
-  cursor: pointer;
+  cursor: var(--cur);
 }
 button:hover {
   border-color: var(--ac);
@@ -45,7 +48,7 @@ button:focus-visible {
 }
 button:disabled {
   opacity: 0.42;
-  cursor: default;
+  cursor: var(--cur);
 }
 button.on {
   background: var(--ac);
@@ -723,7 +726,7 @@ button.on {
   bottom: 66px;
 }
 #mm {
-  cursor: pointer;
+  cursor: var(--cur);
 }
 #xy {
   position: fixed;
@@ -964,7 +967,7 @@ button.on {
   border-radius: 6px;
   min-height: 40px;
   padding: 4px 12px;
-  cursor: pointer;
+  cursor: var(--cur);
 }
 #svf:focus-visible,
 #svt:focus-visible {

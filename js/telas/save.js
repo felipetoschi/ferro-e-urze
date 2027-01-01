@@ -9,15 +9,26 @@ function exportaSave() {
   return PREFIXO + btoa(t);
 }
 
+/* versão 2: entrou o Tecido antes do Couro, então cada peça de armadura antiga sobe uma posição e mantém a força */
+function migraSave(o) {
+  if (!o || !(o.v < 2)) return o;
+  const lista = (l) => (Array.isArray(l) ? l : []);
+  for (const i of [...lista(o.inv), ...lista(o.bau).flatMap(lista), ...Object.values(o.eq || {})])
+    if (i && PECAS.includes(i.s) && Number.isFinite(i.t)) i.t++;
+  o.v = 2;
+  return o;
+}
+
 /* refaz o save só com campos conhecidos: o texto pode vir de outra pessoa */
 function limpaSave(o) {
   if (!o || typeof o != 'object' || !o.v) return null;
+  migraSave(o);
   const num = (x, a, b, padrao) => (Number.isFinite(x) ? cl(x, a, b) : padrao),
     int = (x, a, b, padrao) => Math.floor(num(x, a, b, padrao));
   const item = (i) => {
     if (!i || typeof i != 'object' || !Object.hasOwn(SLOT, i.s)) return null;
     const pilha = ['poh', 'pom', 'tel'].includes(i.s),
-      n = mk(i.s, int(i.t, 0, i.s == 'tel' ? 0 : pilha ? 2 : 3, 0));
+      n = mk(i.s, int(i.t, 0, i.s == 'tel' ? 0 : pilha ? 2 : mats(i.s).length - 1, 0));
     if (pilha) {
       n.q = int(i.q, 0, 100, 0);
       if (!n.q) return null;
@@ -45,7 +56,7 @@ function limpaSave(o) {
     }
     return r;
   };
-  const n = { v: 1, tl: 1, x: 0, z: 6, mute: o.mute === true, an: null };
+  const n = { v: 2, tl: 1, cav: o.cav === true, x: 0, z: 6, mute: o.mute === true, an: null };
   n.lvl = int(o.lvl, 1, RESET, 1);
   n.xp = int(o.xp, 0, need(n.lvl), 0);
   for (const [k, padrao] of [
@@ -107,6 +118,7 @@ function aplicaSave(novo) {
   P.trip = P.act = null;
   P.dead = P.buff = 0;
   P.hl = { poh: 0, pom: 0 };
+  P.mont = false;
   clr();
   sel = fsel = ssel = null;
   upd();

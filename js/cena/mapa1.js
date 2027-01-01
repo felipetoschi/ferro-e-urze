@@ -360,7 +360,7 @@ const mossM = () => {
       a = sr() * 6.283,
       x = e ? Math.cos(a) * (HALF + sr() * 12) * 1.12 : (sr() - 0.5) * 124,
       z = e ? Math.sin(a) * (HALF + sr() * 12) * 1.12 : (sr() - 0.5) * 124;
-    if (!e && !free(x, z, 6.5)) continue;
+    if (!e && !free(x, z, 3.2)) continue;
     n++;
     const s = 0.8 + sr() * 0.6,
       k = sr(),
@@ -379,7 +379,7 @@ const mossM = () => {
   for (let i = 0; i < 90; i++) {
     const x = (sr() - 0.5) * 124,
       z = (sr() - 0.5) * 124;
-    if (free(x, z, 4) && pathD(x, z) > 3.4)
+    if (free(x, z, 2) && pathD(x, z) > 3.4)
       (i % 2 ? bu : fe).push([x, 0.05, z, 0.8 + sr() * 0.5, 0.7 + sr() * 0.4, 0.8 + sr() * 0.5, sr() * 6]);
   }
   let j = 0;

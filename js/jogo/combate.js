@@ -86,6 +86,7 @@ function cast(i, ax, az) {
     P.cd[i] = 0.5;
     return false;
   }
+  P.mont = false;
   S.mp -= k.mp;
   S.ag -= k.ag;
   P.cd[i] = k.cd / (i < 3 ? D.as / 1.25 : 1);
@@ -168,6 +169,7 @@ function hitP(m) {
   if (S.hp <= 0) {
     S.hp = 0;
     P.dead = 3;
+    P.mont = false;
     P.hl = { poh: 0, pom: 0 };
     P.trip = null;
     P.man = false;
@@ -198,6 +200,17 @@ function shAtk() {
   P.sh = true;
   return true;
 }
+/* montaria: atacar ou cair desmonta */
+const veloc = () => D.spd * (P.mont ? CAVALO.vel : 1);
+function montar() {
+  if (P.dead) return;
+  if (!S.cav) return log('Você não tem cavalo. O Tonho vende, na vila.', '#ff9a8d');
+  if (!P.mont && P.act) return;
+  P.mont = !P.mont;
+  eff(ringG, S.x, S.z, 1.6, 0xe0b13a, 0, 0.4, 0.2);
+  snd(P.mont ? 260 : 200, 0.14, 'triangle', 0.07, P.mont ? 420 : 120);
+  ui();
+}
 function wasd(dt) {
   const u = (KD.w ? 1 : 0) - (KD.s ? 1 : 0) - JOY.y,
     h = (KD.d ? 1 : 0) - (KD.a ? 1 : 0) + JOY.x;
@@ -208,7 +221,7 @@ function wasd(dt) {
     z = -u - h;
   const d = hy(x, z);
   P.rt += dt;
-  const k = (D.spd * (P.rt > 1 ? 1.18 : 0.95) * Math.min(1, hy(u, h)) * dt) / d;
+  const k = (veloc() * (P.rt > 1 ? 1.18 : 0.95) * Math.min(1, hy(u, h)) * dt) / d;
   x *= k;
   z *= k;
   P.rot = turn(P.rot, Math.atan2(x, z), 0.3);

@@ -116,7 +116,14 @@ function autoStep() {
   if (!P.tgt)
     P.tgt =
       mobs
-        .filter((m) => !m.dead && !m.t.boss && !(m.nt > tm) && hy(m.x - P.ax, m.z - P.az) < A.r)
+        .filter(
+          (m) =>
+            !m.dead &&
+            !m.t.boss &&
+            (m.ag || m.t.l <= S.lvl + 4) &&
+            !(m.nt > tm) &&
+            hy(m.x - P.ax, m.z - P.az) < A.r,
+        )
         .sort((a, b) => far(a.x, a.z) - (a.ag ? 6 : 0) - far(b.x, b.z) + (b.ag ? 6 : 0))[0] || null;
   if (!P.tgt && far(P.ax, P.az) > 3 && !P.path.length) P.path = path(S.x, S.z, P.ax, P.az);
   const n = near(S.x, S.z, 3.3).length,
@@ -181,7 +188,7 @@ function travel(t) {
     S.z = 6;
   } else {
     const d = hy(sp[1], sp[2]),
-      k = 1 - 6 / d;
+      k = rvD(sp[1] * (1 - 6 / d), sp[2] * (1 - 6 / d)) < 8 ? 1 + 6 / d : 1 - 6 / d;
     S.x = sp[1] * k;
     S.z = sp[2] * k;
     for (let i = 0; i < 60 && blk(S.x, S.z); i++) {

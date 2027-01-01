@@ -11,7 +11,7 @@ function invade() {
   for (let i = 0; i < 6; i++) spawn(9, x, z).tmp = 200;
   spawn(10, x, z).tmp = 200;
   const w = 'X ' + cx(x) + ', Y ' + cx(z);
-  if (!fast) big('Dragões dourados em ' + w + '!');
+  if (!fast) big('Animais dourados em ' + w + '!');
   log('Invasão dourada em ' + w + '. Eles somem em 3 minutos.', '#ffd24a');
   chord([300, 300, 450, 600]);
 }
@@ -104,6 +104,7 @@ function step(dt) {
           go = false;
           P.path = [];
           P.rot = turn(P.rot, Math.atan2(m.x - S.x, m.z - S.z), 0.5);
+          P.mont = false;
           if (P.at <= 0) {
             P.at = 1 / D.as;
             P.act = { k: 0, t: 0, d: Math.min(0.5, 0.8 / D.as), m };
@@ -133,7 +134,7 @@ function step(dt) {
       }
       if (go && P.path.length) {
         P.rt += dt;
-        let mv = D.spd * (P.rt > 1 ? 1.18 : 0.95) * dt;
+        let mv = veloc() * (P.rt > 1 ? 1.18 : 0.95) * dt;
         while (mv > 0 && P.path.length) {
           const [a, b] = P.path[0],
             d = hy(a - S.x, b - S.z);
@@ -164,7 +165,7 @@ function step(dt) {
       }
       if ((m.dead -= dt) <= 0) {
         revive(m);
-        if (m.t.boss) log('A Caveira Ancestral voltou ao norte.', '#ffb35a');
+        if (m.t.boss) log('O Mamute Ancestral voltou ao norte.', '#ffb35a');
       }
       continue;
     }

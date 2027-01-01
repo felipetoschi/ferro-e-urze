@@ -6,7 +6,11 @@ const emLoja = () => pan == 'loja' || pan == 'tudo',
 function buy(n) {
   const h = produtos()[ssel];
   if (!h || S.gold < h.c * n) return;
-  if (h.g) S.gem[h.g] += n;
+  if (h.m) {
+    if (S.cav) return log('Você já tem um cavalo.');
+    S.cav = true;
+    log('O cavalo é seu. Aperte H para montar.', '#ffd76b');
+  } else if (h.g) S.gem[h.g] += n;
   else if (isP(h.i)) {
     const l = addPot(h.i.s, h.i.t, n);
     if (l) log('Mochila cheia.', '#ff9a8d');
@@ -37,10 +41,21 @@ const GI = {
 };
 const gsv = (k) =>
   `<svg viewBox="0 0 40 40" fill="${GEM[k].c}"><path d="${GI[k][0]}"/><path d="${GI[k][1]}" stroke="#0005" stroke-width="2" fill="none"/></svg>`;
+const corI = (i) => (i.s == 'manto' ? '#d23a62' : acc(i) ? ACC[i.t] : isP(i) ? '#fff' : mat(i).c);
+const nomeP = (x) => (x.m ? CAVALO.n : x.g ? GEM[x.g].n : nm(x.i));
+const detG = (k) =>
+  `<div class="det"><p><b style="color:${GEM[k].c}">${GEM[k].n}</b></p><p>${GD[k]}</p><p class="mut">Você tem ${fmt(S.gem[k])}.</p>`;
+/* ficha de um produto da loja */
+const detP = (x) =>
+  x.m
+    ? `<div class="det"><p><b>${CAVALO.n}</b></p><p>Anda ${Math.round((CAVALO.vel - 1) * 100)}% mais rápido. Tecla H monta e desmonta; atacar desmonta.</p><p class="${S.cav ? 'ok' : 'mut'}">${S.cav ? 'Você já tem.' : 'Compra única, fica com você para sempre.'}</p>`
+    : x.g
+      ? detG(x.g)
+      : det(x.i).replace(' ×1', '');
 const isv = (i) =>
-  `<svg viewBox="0 0 ${i.s == 'arma' ? '24 60' : '40 40'}" fill="${i.s == 'manto' ? '#d23a62' : acc(i) ? ACC[i.t] : TIER[i.t].c}">${isP(i) ? potI(i) : ICON[i.s]}</svg>`;
+  `<svg viewBox="0 0 ${i.s == 'arma' ? '24 60' : '40 40'}" fill="${corI(i)}">${isP(i) ? potI(i) : ICON[i.s]}</svg>`;
 const ic = (i, x = '') =>
-  `<button class="it ${i.rel ? 'rel' : ''} ${sel == i.id || fsel == i.id ? 'sel' : ''}" data-i="${i.id}" aria-label="${nm(i)}" ${x}><svg viewBox="0 0 ${i.s == 'arma' ? '24 60' : '40 40'}" fill="${i.s == 'manto' ? '#d23a62' : acc(i) ? ACC[i.t] : TIER[i.t].c}">${isP(i) ? potI(i) : ICON[i.s]}</svg><em>${isP(i) ? i.q : i.l ? '+' + i.l : ''}</em></button>`;
+  `<button class="it ${i.rel ? 'rel' : ''} ${sel == i.id || fsel == i.id ? 'sel' : ''}" data-i="${i.id}" aria-label="${nm(i)}" ${x}><svg viewBox="0 0 ${i.s == 'arma' ? '24 60' : '40 40'}" fill="${corI(i)}">${isP(i) ? potI(i) : ICON[i.s]}</svg><em>${isP(i) ? i.q : i.l ? '+' + i.l : ''}</em></button>`;
 const all = () => [...S.inv, ...Object.values(S.eq), ...S.bau.flat()],
   find = (id) => all().find((i) => i.id == id);
 const has = (c) => Object.keys(c).every((k) => (k == 'g' ? S.gold >= c.g : S.gem[k] >= c[k]));
@@ -131,7 +146,7 @@ const gems = () =>
   `<div class="gm">${Object.keys(GEM)
     .map(
       (k) =>
-        `<button class="gem" data-g="${k}" title="${GEM[k].n}: ${GD[k]}">${gsv(k)}<em>${S.gem[k]}</em></button>`,
+        `<button class="gem" data-g="${k}" aria-label="${GEM[k].n}: ${GD[k]}">${gsv(k)}<em>${S.gem[k]}</em></button>`,
     )
     .join('')}</div><p class="mut">Arraste a joia em cima do item: ${Object.keys(GEM)
     .slice(0, 2)
@@ -286,14 +301,12 @@ const VP = {
       `<p><b>${fmt(S.gold)}</b> moedas</p>${pan == 'tudo' ? `<div class="row abas">${ABAS.map((a, n) => `<button data-ab="${n}" class="${aba2 == n ? 'on' : ''}">${a}</button>`).join('')}</div>` : ''}<div class="sh">${produtos()
         .map(
           (x, n) =>
-            `<button data-h="${n}" class="${ssel === n ? 'sel' : ''}" title="${x.g ? GEM[x.g].n : nm(x.i)}">${x.g ? gsv(x.g) : isv(x.i)}${fmt(x.c)}</button>`,
+            `<button data-h="${n}" class="${ssel === n ? 'sel' : ''}" aria-label="${nomeP(x)}">${x.m ? sv(CAVALO.i) : x.g ? gsv(x.g) : isv(x.i)}${fmt(x.c)}</button>`,
         )
         .join('')}</div>` +
         (h
-          ? (h.g
-              ? `<div class="det"><p><b>${GEM[h.g].n}</b></p><p>${GD[h.g]}</p>`
-              : det(h.i).replace(' ×1', '')) +
-            `<div class="row">${(h.i && !isP(h.i) ? [1] : h.g ? [1, 10] : [1, 10, 50]).map((n) => `<button data-y="${n}" ${S.gold < h.c * n ? 'disabled' : ''}>Comprar ${n > 1 ? n : ''}</button>`).join('')}</div></div>`
+          ? detP(h) +
+            `<div class="row">${(h.m || (h.i && !isP(h.i)) ? [1] : h.g ? [1, 10] : [1, 10, 50]).map((n) => `<button data-y="${n}" ${S.gold < h.c * n || (h.m && S.cav) ? 'disabled' : ''}>Comprar ${n > 1 ? n : ''}</button>`).join('')}</div></div>`
           : '') +
         (i
           ? det(i) + `<div class="row"><button data-a="sell">Vender por ${fmt(price(i))}</button></div></div>`

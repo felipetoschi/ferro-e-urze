@@ -12,6 +12,7 @@ const P = {
   pc: 0,
   dead: 0,
   auto: false,
+  mont: false,
   man: false,
   trip: null,
   useSk: 0,

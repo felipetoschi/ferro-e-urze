@@ -139,18 +139,35 @@ pn.addEventListener('contextmenu', (e) => {
     } else equip(i);
   }
 });
-pn.addEventListener('pointermove', (e) => {
-  const t = $('tip'),
-    b = e.target.closest('.it');
-  if (e.pointerType != 'mouse' || !b || dg || sel == b.dataset.i) {
-    t.style.display = 'none';
-    return;
+/* dica: basta passar o mouse em item, joia, produto da loja, poção da barra ou item caído */
+const tip = $('tip'),
+  vende = (i) => `<p style="color:#ffd76b">Vende por ${fmt(price(i))} moedas</p>`,
+  custa = (x) => `<p style="color:#ffd76b">Preço: ${fmt(x.c)} moedas</p>`;
+function dica(e) {
+  if (e.pointerType != 'mouse' || dg || e.buttons) return (tip.style.display = 'none');
+  const b = e.target.closest?.('.it,.gem,[data-h],[data-p],.dr'),
+    chao = b ? b.d : e.target == cv ? dropAt(e.clientX, e.clientY) : null;
+  let h = '';
+  if (chao) h = chao.gem ? detG(chao.gem) : chao.it ? det(chao.it) + vende(chao.it) : '';
+  else if (b) {
+    const d = b.dataset;
+    if (d.h) h = produtos()[+d.h] ? detP(produtos()[+d.h]) + custa(produtos()[+d.h]) : '';
+    else if (d.g) h = detG(d.g);
+    else if (d.p) {
+      const i = S.inv.filter((i) => i.s == d.p).sort((a, b) => b.t - a.t)[0];
+      h = i ? det(i) + vende(i) : '';
+    } else {
+      const i = find(+d.i);
+      h = i ? det(i) + vende(i) : '';
+    }
   }
-  const i = find(+b.dataset.i);
-  if (!i) return;
-  t.innerHTML = det(i) + '</div>';
-  t.style.display = 'block';
-  t.style.left = Math.max(6, Math.min(e.clientX - 244, innerWidth - 240)) + 'px';
-  t.style.top = Math.max(6, Math.min(e.clientY - 40, innerHeight - t.offsetHeight - 8)) + 'px';
-});
-pn.addEventListener('pointerleave', () => ($('tip').style.display = 'none'));
+  if (!h) return (tip.style.display = 'none');
+  tip.innerHTML = h + '</div>';
+  tip.style.display = 'block';
+  const w = tip.offsetWidth,
+    x = e.clientX + 18;
+  tip.style.left = Math.max(6, x + w > innerWidth - 6 ? e.clientX - w - 14 : x) + 'px';
+  tip.style.top = Math.max(6, Math.min(e.clientY - 40, innerHeight - tip.offsetHeight - 8)) + 'px';
+}
+document.addEventListener('pointermove', dica);
+document.documentElement.addEventListener('pointerleave', () => (tip.style.display = 'none'));

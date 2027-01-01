@@ -1,6 +1,6 @@
 /* ===== estado ===== */
 let S = {
-  v: 1,
+  v: 2,
   lvl: 1,
   xp: 0,
   pts: 0,
@@ -34,12 +34,14 @@ let S = {
   x: 0,
   z: 6,
   mute: false,
+  cav: false,
   kills: 0,
 };
 let uid = 1;
 const mk = (s, t, l = 0, o = {}) => ({ id: uid++, s, t, l, luck: false, rel: null, ...o });
 const isP = (i) => i.q > 0,
   acc = (i) => i.s == 'anel' || i.s == 'colar';
+const mat = (i) => mats(i.s)[i.t];
 const nm = (i) =>
   i.s == 'tel'
     ? SLOT.tel.n
@@ -48,10 +50,10 @@ const nm = (i) =>
       : acc(i)
         ? SLOT[i.s].n + ' de ' + ['Osso', 'Âmbar', 'Prata', 'Ametista'][i.t] + (i.l ? ' +' + i.l : '')
         : (i.s == 'arma'
-            ? SW[i.t] + ' de ' + TIER[i.t].n
+            ? SW[i.t] + ' de ' + mat(i).n
             : i.s == 'manto'
               ? 'Manto de Urze'
-              : SLOT[i.s].n + ' de ' + TIER[i.t].n) + (i.l ? ' +' + i.l : '');
+              : SLOT[i.s].n + ' de ' + mat(i).n) + (i.l ? ' +' + i.l : '');
 const val = (i) => {
   if (acc(i)) return SLOT[i.s].v[i.t] + Math.floor(i.l * 0.8);
   const b = SLOT[i.s].v[i.t],
@@ -61,9 +63,9 @@ const val = (i) => {
 const price = (i) =>
   isP(i)
     ? Math.floor((i.s == 'tel' ? TELC : POT[i.t].c) * i.q * 0.3)
-    : Math.floor(30 * (i.t * 3 + 1) * (1 + i.l * 0.6) * (i.rel ? 4 : 1) * (i.luck ? 1.5 : 1));
-const reqA = (i) => (i.s == 'arma' || i.s == 'manto' || acc(i) ? 0 : [0, 25, 35, 50][i.t]),
-  reqS = (i) => (i.s == 'manto' ? 60 : acc(i) ? 0 : TIER[i.t].st);
+    : Math.floor(30 * mat(i).pv * (1 + i.l * 0.6) * (i.rel ? 4 : 1) * (i.luck ? 1.5 : 1));
+const reqA = (i) => (i.s == 'arma' || i.s == 'manto' || acc(i) ? 0 : mat(i).ag),
+  reqS = (i) => (i.s == 'manto' ? 60 : acc(i) ? 0 : mat(i).st);
 let D = {};
 function calc() {
   const e = Object.values(S.eq),
@@ -80,7 +82,7 @@ function calc() {
     else if (i.s == 'colar') dmp += val(i) / 100;
     else def += val(i) + o;
   }
-  const set = ['elmo', 'peito', 'calca', 'luvas', 'botas'].map((k) => S.eq[k]),
+  const set = PECAS.map((k) => S.eq[k]),
     full = set.every((i) => i && i.t == set[0].t);
   if (full) def *= 1.12;
   let m = (1 + dmp) * (1 + 0.1 * rel('dano')) * (man ? 1.12 + man.l * 0.02 : 1),

@@ -17,8 +17,8 @@ $('sk').innerHTML =
   sv(potI({ s: 'tel', t: 0 })) +
   '<b>T</b><span></span></button>';
 const SB = [...$('sk').children];
-['Poção de vida (Q)', 'Poção de mana (R)', 'Pergaminho de Retorno (T)'].forEach(
-  (t, i) => (SB[4 + i].title = t),
+['Poção de vida (Q)', 'Poção de mana (R)', 'Pergaminho de Retorno (T)'].forEach((t, i) =>
+  SB[4 + i].setAttribute('aria-label', t),
 );
 SB.forEach(
   (b) =>
@@ -58,6 +58,8 @@ function ui() {
           ? 'Auto: espera'
           : 'Auto: caça'
     : 'Auto (Z)';
+  $('bH').hidden = !S.cav;
+  $('bH').classList.toggle('on', P.mont);
   $('bM').classList.toggle('on', !S.mute);
   $('bC').textContent = S.pts ? `Ficha +${S.pts}` : 'Ficha (C)';
   if ((pan == 'bau' || emLoja() || pan == 'forja') && !inTown(S.x, S.z)) open(pan);

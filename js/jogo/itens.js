@@ -116,9 +116,11 @@ function drop(x, z, d) {
     P.pick = d;
     ui();
   };
+  d.e.d = d;
   $('lb').append(d.e);
   drops.push(d);
-  if (d.gem || (d.it && d.it.rel)) chord([900, 1300]);
+  if (d.gem) plim();
+  else if (d.it && d.it.rel) chord([900, 1300]);
 }
 const rmDrop = (d) => {
   sc.remove(d.m);
@@ -145,16 +147,18 @@ function take(d) {
   upd();
 }
 function rndItem(l, rel) {
-  let t = 0;
-  for (let i = 0; i < 4; i++) if (l >= TIER[i].lv - 4) t = i;
-  if (t && R() < 0.45) t--;
+  const grau = (L) => {
+    let t = 0;
+    L.forEach((m, i) => l >= m.lv - 4 && (t = i));
+    return t && R() < 0.45 ? t - 1 : t;
+  };
   if (R() < 0.12)
-    return mk(R() < 0.6 ? 'anel' : 'colar', t, R() < 0.6 ? 0 : ri(1, 2), {
+    return mk(R() < 0.6 ? 'anel' : 'colar', grau(TARMA), R() < 0.6 ? 0 : ri(1, 2), {
       luck: R() < 0.2,
       rel: rel ? 'dano' : null,
     });
-  const ks = Object.keys(SLOT).slice(0, 7);
-  return mk(ks[ri(0, 6)], t, R() < 0.5 ? 0 : ri(1, 3), {
+  const s = ['arma', 'escudo', ...PECAS][ri(0, 6)];
+  return mk(s, grau(mats(s)), R() < 0.5 ? 0 : ri(1, 3), {
     luck: R() < 0.2,
     o: R() < 0.18 ? ri(1, 2) : 0,
     rel: rel ? Object.keys(RELS)[ri(0, 4)] : null,

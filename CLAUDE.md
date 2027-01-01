@@ -36,32 +36,33 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | Arquivo | O que tem |
 | --- | --- |
 | `js/dados/config.js` | utilidades (`$`, `R`, `ri`, `cl`, `hy`, `fmt`), `RESET`, `HALF`, `TOWN` |
-| `js/dados/itens.js` | `TIER` materiais, `SLOT` tipos, `POT` poções, `RELS` relíquias, `GEM` joias, ícones |
+| `js/dados/itens.js` | `TIER` materiais de armadura, `TARMA` de arma e escudo, `mats(tipo)`, `CAVALO`, `SLOT` tipos, `POT` poções, `RELS` relíquias, `GEM` joias, ícones |
 | `js/dados/monstros.js` | `MOB` e `mhp()` |
-| `js/dados/mapa1.js` | `SPOT` grupos, `SOLTOS` número de solitários |
+| `js/dados/mapa1.js` | `SPOT` um ponto por monstro, do mais fraco (perto) ao mais forte (longe) |
 | `js/dados/habilidades.js` | `SK`, `need()` exp para subir, `mxp()` exp por monstro |
 | `js/dados/refino.js` | `chance()`, `cost()`, `mch()` chance do manto |
 | `js/dados/loja.js` | `SHOP()` do Tonho e `LOJA2(aba)` da Nina |
 | `js/jogo/personagem.js` | `S`, `D`, `calc()`, `mk()`, `nm()`, `val()`, `price()`, requisitos |
-| `js/jogo/som.js` | `snd()`, `chord()` |
+| `js/jogo/som.js` | `snd()`, `chord()`, `plim()` joia caindo |
 | `js/cena/motor.js` | renderizador, luz, texturas, materiais, geometria, `bake()` |
 | `js/cena/mapa1.js` | chão, rio, floresta, lagos, vila, pontes |
-| `js/cena/personagens.js` | `human()`, cavaleiro `H`, prévia da mochila, `dress()`, `NPC`, baú |
-| `js/cena/criaturas.js` | `model()` de cada tipo e `beast()` |
-| `js/cena/render.js` | pós-processamento, `setQ()`, rastro da espada, `spawn()`, `revive()`, solitários |
+| `js/cena/personagens.js` | `human()`, cavaleiro `H`, prévia da mochila, `dress()`, `guarda()` armas nas costas, `NPC`, baú |
+| `js/cena/criaturas.js` | `model()` de cada tipo, `QUAD` medidas e `quadrupede()`, `beast()` |
+| `js/cena/render.js` | pós-processamento, `setQ()`, rastro da espada, `spawn()`, `revive()` |
+| `js/cena/montaria.js` | `CAV` modelo do cavalo, `montaria()` pose de quem monta |
 | `js/jogo/caminho.js` | grade de colisão, `blk()`, `los()`, `path()`, `inTown()` |
 | `js/jogo/efeitos.js` | `P`, efeitos, números na tela, `log()`, `big()` |
 | `js/jogo/itens.js` | mochila, `store()`, `equip()`, `drop()`, `take()`, `rndItem()` |
-| `js/jogo/combate.js` | `kill()` e drop, `gain()`, `hurt()`, `cast()`, `pot()`, `hitP()`, WASD, Shift |
+| `js/jogo/combate.js` | `kill()` e drop, `gain()`, `hurt()`, `cast()`, `pot()`, `hitP()`, `montar()`, `veloc()`, WASD, Shift |
 | `js/jogo/passo.js` | `step(dt)`, inteligência dos monstros, `invade()` |
 | `js/jogo/automatico.js` | `autoStep()`, compra de poção, `travel()`, `recall()`, `grab()` |
 | `js/cena/desenho.js` | `draw(dt)`: animações, câmera, etiquetas |
 | `js/telas/hud.js` | barra de baixo, `ui()`, minimapa |
 | `js/telas/mapa.js` | mapa grande com coordenadas |
 | `js/telas/paineis.js` | `VP` (ficha, mochila, loja, forja, baú, ajustes, mover), cliques, refino |
-| `js/telas/arrastar.js` | arrastar itens e joias, botão direito, dica |
+| `js/telas/arrastar.js` | arrastar itens e joias, botão direito, `dica()` ao passar o mouse |
 | `js/telas/toque.js` | analógico `JOY`, botões de ação, girar a tela |
-| `js/telas/save.js` | exportar e importar, `limpaSave()` |
+| `js/telas/save.js` | exportar e importar, `limpaSave()`, `migraSave()` |
 | `js/telas/cursor.js` | cursores e `dropAt()` |
 | `js/jogo/controles.js` | mouse, toque, teclado, tela cheia |
 | `js/main.js` | salvar, `start()`, laço principal, segundo plano, `window.__g` para testes |
@@ -70,19 +71,19 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 **`S`: o que é salvo**
 
-`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}`; `inv` mochila; `eq` equipados por espaço; `bau` 3 páginas; `au` opções do automático; `fx` posição salva do bot; `sk` habilidade escolhida; `x` `z` posição; `q` gráficos (0 a 2); `tq` botões de toque (sem valor = automático); `mute` som.
+`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}`; `inv` mochila; `eq` equipados por espaço; `bau` 3 páginas; `au` opções do automático; `fx` posição salva do bot; `sk` habilidade escolhida; `x` `z` posição; `q` gráficos (0 a 2); `tq` botões de toque (sem valor = automático); `mute` som; `cav` tem cavalo; `v` versão do save (2).
 
-**Item:** `{id, s, t, l, luck, rel, o, gx, gy}`: `s` tipo em `SLOT`, `t` material (0 a 3), `l` refino (0 a 11), `luck` sorte, `rel` relíquia, `o` adicional (cada ponto vale 4), `gx` `gy` lugar na grade. Pilhas usam `q` (até 100): `poh` vida, `pom` mana, `tel` pergaminho.
+**Item:** `{id, s, t, l, luck, rel, o, gx, gy}`: `s` tipo em `SLOT`, `t` material (armadura 0 a 4 em `TIER`; o resto 0 a 3 em `TARMA`), `l` refino (0 a 11), `luck` sorte, `rel` relíquia, `o` adicional (cada ponto vale 4), `gx` `gy` lugar na grade. Pilhas usam `q` (até 100): `poh` vida, `pom` mana, `tel` pergaminho.
 
 **`D`: calculado por `calc()`.** Chame `upd()` depois de mudar atributo ou equipamento: ele recalcula, veste e redesenha.
 
 **`P`: estado momentâneo do jogador**
 
-`path` caminho; `tgt` alvo; `npc` `pick` destino; `act` ação em curso (`k` 0 a 4); `cd` recargas; `buff` Brado; `dead` tempo caído; `auto` automático ligado; `man` comando manual em curso; `trip` `'go'` ou `'back'`; `ax` `az` ponto de caça; `useSk` habilidade do botão direito; `hl` cura pendente.
+`path` caminho; `tgt` alvo; `npc` `pick` destino; `act` ação em curso (`k` 0 a 4); `cd` recargas; `buff` Brado; `dead` tempo caído; `auto` automático ligado; `man` comando manual em curso; `trip` `'go'` ou `'back'`; `ax` `az` ponto de caça; `useSk` habilidade do botão direito; `hl` cura pendente; `mont` montado.
 
-**Monstro:** `t` dados em `MOB`, `g` modelo, `hp` `max`, `hx` `hz` casa, `ag` bravo, `dead` tempo para renascer, `el` filhote dourado, `solto` solitário, `tmp` tempo da invasão, `gone` remover.
+**Monstro:** `t` dados em `MOB`, `g` modelo, `hp` `max`, `hx` `hz` casa, `ag` bravo, `dead` tempo para renascer, `el` dourado pequeno, `tmp` tempo da invasão, `gone` remover.
 
-**`MOB`:** `n` nome, `l` nível, `s` tamanho, `k` modelo, `c` cor, `v` variação, `ag` ataca primeiro, `rg` alcance, `sc` cor do tiro, `boss`, `gd` dragão (1 filhote, 2 grande).
+**`MOB`:** `n` nome, `l` nível, `s` tamanho, `k` modelo, `c` cor, `v` variação, `ag` ataca primeiro, `rg` alcance, `sc` cor do tiro, `boss`, `gd` dourado da invasão (1 pequeno, 2 grande).
 
 ## Como o jogo roda
 
@@ -96,8 +97,8 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 ## Como adicionar
 
-- **Monstro:** entrada no fim de `MOB` (a posição na lista é usada pelo mapa, pela invasão e pelo menu Mover) e grupo em `SPOT`. Modelo novo: um bloco `if (t.k == '...')` em `model()`.
-- **Item ou material:** `itens.js`. Material novo precisa de valor em todos os `v` de `SLOT`, em `SW` e em `reqA`, e o limite de `t` em `limpaSave()` precisa subir.
+- **Monstro:** entrada no fim de `MOB` (a posição na lista é usada pelo mapa, pela invasão e pelo menu Mover) e pontos em `SPOT`. Modelo novo: medidas em `QUAD` se tiver quatro patas, ou um bloco `if (t.k == '...')` em `model()`.
+- **Item ou material:** `itens.js`. Material novo entra no fim de `TIER` ou `TARMA` e precisa de valor nos `v` de `SLOT` (e em `SW`, se for arma). No meio da lista, muda os saves: suba `v` e trate em `migraSave()`.
 - **Habilidade:** `SK`, efeito em `cast()`, animação em `draw()`, ícone em `hud.js`.
 - **Painel:** função em `VP` que devolve `[título, html]`. `<!--|-->` separa as duas colunas. Os botões usam `data-*`, tratados no `onclick` de `#pn`.
 - **Mapa 2:** ainda não há troca de mapa. Hoje `SPOT`, o cenário e a grade de colisão são criados uma vez ao carregar. O primeiro passo é transformar isso em `carregaMapa(id)`.
@@ -118,16 +119,17 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro. Em celular, o padrão é Médio.
 - Medida em celular, Médio, com monstros na tela: cerca de 540 chamadas e 750 mil triângulos no quadro com sombra. Evite passar disso.
 
-## Situação atual (v1.3)
+## Situação atual (v1.4)
 
-Pronto: 1 classe, 1 mapa (níveis 1 a 15), 8 monstros, chefe, invasão dourada, solitários, refino até +11, manto, relíquias, baú, automático livre ou fixo, mapa com coordenadas, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina com todos os itens.
+Pronto: 1 classe, 1 mapa (níveis 1 a 15), 8 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, mapa com coordenadas, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina com todos os itens.
 
 Pontos em aberto:
 
 - Com poção, o automático quase não morre: falta risco.
 - Do nível 20 ao 50 é repetitivo, porque só existe o mapa 1.
 - A Nina vende tudo para facilitar testes. Rever preços e itens antes de abrir o jogo ao público.
-- O material Vidro Negro não cai de nenhum monstro ainda: exige monstro de nível 32 ou mais.
+- O Titânio não cai de nenhum monstro ainda: exige monstro de nível 32 ou mais.
+- Com menos monstros, o automático no nível 1 abate cerca de 45 em 5 minutos (eram 115): rever a experiência.
 - No celular, os painéis ainda ficam pequenos.
 
 Ordem sugerida: equilíbrio, mapa 2 (níveis 15 a 30), missões, cooperativo para 2 e segunda classe.

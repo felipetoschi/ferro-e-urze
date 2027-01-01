@@ -202,30 +202,15 @@ const spawn = (ti, hx, hz) => {
   revive(m);
   return m;
 };
-/* sorteia um lugar livre; quanto mais forte o monstro, mais longe da vila */
-function sorteiaLugar(m) {
-  const longe = 24 + m.t.l * 2.2;
-  for (let i = 0; i < 400; i++) {
-    const x = (R() - 0.5) * 122,
-      z = (R() - 0.5) * 122;
-    if (Math.abs(hy(x, z) - longe) > 11 || rvD(x, z) < 8 || blk(x, z) || hy(x - S.x, z - S.z) < 14) continue;
-    if (SPOT.some((s) => hy(s[1] - x, s[2] - z) < 7)) continue;
-    m.hx = x;
-    m.hz = z;
-    return;
-  }
-}
-function spawnSolto(tipo) {
-  const m = spawn(tipo, 0, -40);
-  m.solto = true;
-  revive(m);
-}
 function revive(m) {
-  if (m.solto) sorteiaLugar(m);
   const a = R() * 6.28,
-    r = m.t.boss || m.solto ? 0 : R() * 4.5;
+    r = m.t.boss ? 0 : R() * (m.t.gd ? 4.5 : 3);
   m.x = m.hx + Math.cos(a) * r;
   m.z = m.hz + Math.sin(a) * r;
+  if (blk(m.x, m.z)) {
+    m.x = m.hx;
+    m.z = m.hz;
+  }
   m.el = m.t.gd == 1;
   m.max = m.hp = mhp(m.t) * (m.el ? 4 : 1);
   m.dead = 0;

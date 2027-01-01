@@ -7,14 +7,17 @@ function draw(dt) {
     g = H.g;
   g.position.set(S.x, run * Math.abs(Math.cos(P.ph)) * 0.07 + brY(S.x, S.z), S.z);
   g.rotation.set(0, P.rot, 0);
-  H.lr.rotation.x = s;
-  H.ll.rotation.x = -s;
-  H.al.rotation.x = s * 0.7 - 0.25;
+  H.lr.rotation.set(s, 0, 0);
+  H.ll.rotation.set(-s, 0, 0);
+  H.al.rotation.set(s * 0.7 - 0.25, 0, 0);
   H.ar.rotation.set(-s * 0.5 - 0.25, 0, 0);
   H.b.rotation.set(run * 0.12, 0, 0);
   H.b.position.y = 1.05 + Math.sin(tm * 2.2) * 0.015;
   H.cp.rotation.x = 0.12 + run * 0.5 + Math.sin(tm * 5) * 0.05 * (1 + run);
-  H.sw.rotation.x = 0.35;
+  const gd = inTown(S.x, S.z);
+  if (gd != !!H.gd) guarda(H, gd);
+  if (!gd) H.sw.rotation.x = 0.35;
+  montaria(run);
   if (P.act) {
     const p = cl(P.act.t / P.act.d, 0, 1),
       e = Math.sin(p * 3.1416);
@@ -77,19 +80,14 @@ function draw(dt) {
     const at = m.sw > 0 ? Math.sin((m.sw / 0.35) * 3.14) : 0;
     m.g.position.set(
       m.x + Math.sin(m.fr || 0) * at * 0.6,
-      brY(m.x, m.z) +
-        (m.t.k == 'mage'
-          ? Math.sin(tm * 3 + m.hx) * 0.12 + 0.1
-          : m.t.k == 'drake'
-            ? 0.35 + Math.sin(tm * 3 + m.ph * 0.1) * 0.15
-            : 0),
+      brY(m.x, m.z) + (m.t.k == 'frog' && m.mv ? Math.abs(Math.sin(m.ph * 0.6)) * 0.55 : 0),
       m.z + Math.cos(m.fr || 0) * at * 0.6,
     );
     m.g.rotation.y = turn(m.g.rotation.y, m.fr || 0, 0.15);
     m.g.rotation.x = at * 0.25;
     m.g.rotation.z = m.hit > 0 ? 0.15 : 0;
     m.L.forEach((l, i) => {
-      if (l.userData.fw) l.rotation.z = Math.sin(tm * (m.t.v ? 11 : 5) + m.hx) * 0.5 * l.userData.fw;
+      if (l.userData.sn) l.rotation.y = Math.sin(m.ph * 0.7 + tm + l.userData.sn * 0.95) * 0.42;
       else if (l.userData.tl) l.rotation.y = Math.sin(tm * 2.2 + m.hx) * 0.3;
       else if (l.userData.y) l.rotation.y = m.mv ? Math.sin(m.ph * 1.4 + i * 2) * 0.4 : 0;
       else l.rotation.x = m.mv ? Math.sin(m.ph + (i % 2) * 3.14) * 0.7 : i > 1 && at ? -at * 1.6 : 0;

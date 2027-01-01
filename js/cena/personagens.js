@@ -132,6 +132,7 @@ function human(cs) {
   add(hr, 'h', hair, 0, 0.05, -0.02, 0.46, 0.5, 0.5);
   fur(hr, hair, 34, [0, 0.08, -0.03], [0.19, 0.2, 0.2], 0.16, 0.12, (x, y, z) => y > -0.4 && z < 0.45, 0.5);
   const hel = grp(hd, 0, 0, 0),
+    ch = grp(hel, 0, 0, 0),
     E = mt.elmo;
   lathe(
     hel,
@@ -155,7 +156,7 @@ function human(cs) {
   for (const s of [-1, 1]) {
     add(hel, 'b', E, s * 0.16, -0.12, 0.13, 0.16, 0.3, 0.24, 0, -s * 0.35, 0);
     tube(
-      hel,
+      ch,
       goldM,
       [
         [s * 0.24, 0.12, 0],
@@ -327,7 +328,25 @@ function human(cs) {
   for (const s of [-1, 1]) add(cp, 's', goldM, s * 0.31, 0.02, 0.14, 0.13);
   bake(g);
   sc.add(g);
-  return { g, b, hd, hel, hr, ar, al, lr, ll, sw, sh, cp, mt, pd };
+  return { g, b, hd, hel, ch, hr, ar, al, lr, ll, sw, sh, cp, mt, pd };
+}
+/* na vila a espada e o escudo vão para as costas; fora dela voltam para as mãos */
+function guarda(h, sim) {
+  h.gd = sim;
+  (sim ? h.b : h.ar).add(h.sw);
+  (sim ? h.b : h.al).add(h.sh);
+  if (sim) {
+    h.sw.position.set(-0.42, 1.12, -0.36);
+    h.sw.quaternion.setFromUnitVectors(V(0, 0, 1), V(0.5, -1, -0.04).normalize());
+    h.sw.rotateZ(1.571);
+    h.sh.position.set(0.02, 0.42, -0.46);
+    h.sh.rotation.set(0, 1.571, 0);
+  } else {
+    h.sw.position.set(0, -0.76, 0.07);
+    h.sw.rotation.set(0.35, 0, 0);
+    h.sh.position.set(0.2, -0.4, 0.08);
+    h.sh.rotation.set(0, 0, 0);
+  }
 }
 const H = human({}),
   H2 = human({}),
@@ -405,13 +424,13 @@ function dress1(H) {
   for (const k in H.mt) {
     const i = S.eq[k],
       m = H.mt[k],
-      t = i && k != 'manto' && i.t > 0;
+      t = i && k != 'manto' && mat(i).me;
     m.color.copy(
       C(
         i
           ? k == 'manto'
             ? '#a3173a'
-            : TIER[i.t].c
+            : mat(i).c
           : k == 'arma'
             ? '#8a7a80'
             : k == 'elmo'
@@ -419,16 +438,17 @@ function dress1(H) {
               : { peito: '#8a6a4c', calca: '#4c3b30', luvas: '#6b4a33', botas: '#3f2a1e' }[k] || '#6d5160',
       ),
     );
-    m.metalness = k == 'arma' && i ? 0.9 : t ? 0.82 : 0.05;
-    m.roughness = k == 'arma' && i ? 0.24 : t ? 0.34 : 0.72;
+    m.metalness = t ? (k == 'arma' ? 0.9 : 0.82) : 0.05;
+    m.roughness = t ? (k == 'arma' ? 0.24 : 0.34) : 0.72;
     m.userData.g = i ? GLOW(i.l) : [0, 0];
     m.emissive.copy(C(m.userData.g[0]));
     m.emissiveIntensity = m.userData.g[1];
   }
   if (!S.eq.manto) H.mt.manto.color.copy(C('#a3173a'));
   H.hel.visible = !!S.eq.elmo;
+  H.ch.visible = !!S.eq.elmo && !!mat(S.eq.elmo).me;
   H.hr.visible = !S.eq.elmo;
-  H.pd.forEach((p) => (p.visible = !!S.eq.peito));
+  H.pd.forEach((p) => (p.visible = !!S.eq.peito && S.eq.peito.t > 0));
   H.sw.visible = !!S.eq.arma;
   H.sh.visible = !!S.eq.escudo;
   H.cp.visible = !!S.eq.manto;

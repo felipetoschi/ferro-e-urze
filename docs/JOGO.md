@@ -34,6 +34,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | Botão direito | Usar a habilidade escolhida |
 | Q / R / T | Poção de vida / poção de mana / Pergaminho de Retorno |
 | Espaço | Pegar o item mais próximo, até 16 de distância |
+| H | Montar e desmontar do cavalo |
 | Z / P | Ligar o automático / salvar a posição dele |
 | C / V / X | Ficha / mochila / ajustes |
 | M / Tab / N / F | Mover para uma área / mapa / som / tela cheia |
@@ -41,7 +42,9 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 
 **No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
 
-O cursor vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro.
+O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
+
+Na vila, o cavaleiro guarda a espada e o escudo nas costas. Quando cai uma joia, toca um "plim".
 
 ## 3. Personagem e fórmulas
 
@@ -61,7 +64,7 @@ Começa com força 28, agilidade 20, vitalidade 25 e energia 10. Cada nível dá
 | Crítico | 4% + 5% por item com sorte equipado |
 | Golpe perfeito | 5% por relíquia equipada |
 | Força das habilidades | 1 + energia ÷ 350 |
-| Velocidade ao andar | 6,2 + 0,08 por nível de refino da bota + 1,3 com manto |
+| Velocidade ao andar | 6,2 + 0,08 por nível de refino da bota + 1,3 com manto; a cavalo, × 1,6 |
 
 Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (30%), multiplicados entre si.
 
@@ -107,28 +110,27 @@ A recarga da Meia-lua e do Rodopio diminui com a velocidade de ataque.
 
 O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem.
 
-| Monstro | Nível | Vida | Dano | Exp | Moedas | Atitude | Alcance | Grupos |
+| Monstro | Nível | Vida | Dano | Exp | Moedas | Atitude | Alcance | Lugares |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Aranha-Musgo | 1 | 31 | 7 a 11 | 11 | 10 | Passivo | Perto | X 64, Y 89<br>X 77, Y 91<br>X 51, Y 90 |
-| Aranha Rubra | 3 | 53 | 12 a 19 | 20 | 20 | Passivo | Perto | X 91, Y 72<br>X 93, Y 57 |
-| Pedregulho Vivo | 5 | 79 | 18 a 27 | 40 | 30 | Passivo | Perto | X 36, Y 71<br>X 36, Y 56 |
-| Caveira Rachada | 7 | 109 | 23 a 34 | 68 | 40 | Ataca primeiro | Perto | X 91, Y 88<br>X 34, Y 88 |
-| Aprendiz de Esporos | 9 | 143 | 28 a 42 | 107 | 50 | Ataca primeiro | À distância (6,5) | X 64, Y 36<br>X 81, Y 36<br>X 47, Y 35 |
-| Gigante de Pedra | 11 | 181 | 33 a 50 | 155 | 60 | Passivo | Perto | X 111, Y 65<br>X 109, Y 43<br>X 112, Y 90 |
-| Mago Cogumelo | 13 | 223 | 39 a 58 | 212 | 70 | Ataca primeiro | À distância (7,5) | X 15, Y 64<br>X 17, Y 40<br>X 16, Y 92 |
-| Caveira de Raiz | 15 | 269 | 44 a 66 | 280 | 80 | Ataca primeiro | Perto | X 64, Y 114<br>X 86, Y 114<br>X 42, Y 114 |
-| Caveira Ancestral | 15 | 5.929 | 97 a 146 | 7.000 | 1.600 | Ataca primeiro | Perto | X 64, Y 12 |
-| Filhote Áureo | 8 | 504 | 33 a 50 | 434 | 270 | Ataca primeiro | Perto | Invasão |
-| Dragão Áureo | 16 | 4.704 | 103 a 155 | 7.930 | 1.700 | Ataca primeiro | À distância (6,5) | Invasão |
+| Aranha Pequena | 1 | 31 | 7 a 11 | 11 | 10 | Passivo | Perto | X 41, Y 60<br>X 72, Y 87<br>X 74, Y 41<br>X 53, Y 41<br>X 87, Y 75<br>X 87, Y 53<br>X 40, Y 77<br>X 39, Y 41<br>X 52, Y 96 |
+| Sapo do Brejo | 3 | 53 | 12 a 19 | 20 | 20 | Passivo | Perto | X 100, Y 64<br>X 69, Y 25<br>X 93, Y 91<br>X 28, Y 47<br>X 24, Y 68<br>X 54, Y 25<br>X 80, Y 101<br>X 95, Y 36 |
+| Cobra Verde | 5 | 79 | 18 a 27 | 40 | 30 | Passivo | À distância (5,5) | X 32, Y 92<br>X 104, Y 79<br>X 104, Y 49<br>X 68, Y 107<br>X 35, Y 29<br>X 85, Y 23<br>X 43, Y 20<br>X 19, Y 83 |
+| Lobo Cinzento | 7 | 109 | 23 a 34 | 68 | 40 | Ataca primeiro | Perto | X 40, Y 107<br>X 92, Y 105<br>X 11, Y 61<br>X 55, Y 117<br>X 81, Y 115<br>X 119, Y 65<br>X 106, Y 100 |
+| Javali | 9 | 143 | 28 a 42 | 107 | 50 | Passivo | Perto | X 69, Y 120<br>X 111, Y 33<br>X 50, Y 9<br>X 26, Y 21<br>X 7, Y 76<br>X 101, Y 18<br>X 7, Y 47 |
+| Onça-Pintada | 11 | 181 | 33 a 50 | 155 | 60 | Ataca primeiro | Perto | X 121, Y 47<br>X 119, Y 87<br>X 16, Y 28<br>X 22, Y 107<br>X 43, Y 121<br>X 89, Y 8 |
+| Leão | 13 | 223 | 39 a 58 | 212 | 70 | Ataca primeiro | Perto | X 10, Y 94<br>X 94, Y 120<br>X 30, Y 10<br>X 30, Y 121<br>X 107, Y 116<br>X 121, Y 25 |
+| Urso Pardo | 15 | 269 | 44 a 66 | 280 | 80 | Ataca primeiro | Perto | X 114, Y 14<br>X 120, Y 109<br>X 16, Y 120<br>X 7, Y 112<br>X 10, Y 11 |
+| Mamute Ancestral | 15 | 5.929 | 97 a 146 | 7.000 | 1.600 | Ataca primeiro | Perto | X 64, Y 12 |
+| Lobo Dourado | 8 | 504 | 33 a 50 | 434 | 270 | Ataca primeiro | Perto | Invasão |
+| Urso Dourado | 16 | 4.704 | 103 a 155 | 7.930 | 1.700 | Ataca primeiro | Perto | Invasão |
 
-- **Grupos:** cada ponto tem 5 monstros, que renascem ali em 9 a 14 segundos. A Caveira Ancestral volta em 90.
-- **Solitários:** 24 monstros nascem sozinhos em lugares sorteados e mudam de lugar a cada morte. Os fracos ficam perto da vila, e os fortes, longe.
-- **Hostis:** magos e caveiras veem você a 6,5 de distância; dragões, a 11. Os outros só reagem quando apanham.
-- **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 filhotes e 1 dragão, que somem em cerca de 3 minutos se não estiverem lutando.
+- **Lugares:** são 56 monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
+- **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
+- **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
 
 ## 6. Drop
 
-| Drop | Comum | Filhote Áureo | Chefe e Dragão Áureo |
+| Drop | Comum | Lobo Dourado | Mamute Ancestral e Urso Dourado |
 | --- | --- | --- | --- |
 | Moedas | 55% | 55% | 100% |
 | Equipamento | 12% | 70% | 12% + 2 garantidos, 1 deles relíquia |
@@ -143,30 +145,45 @@ O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem
 - 12% dos equipamentos são anel ou colar. A chance de sorte é 20%.
 - Nas armas e armaduras, metade vem sem refino e metade de +1 a +3, e 18% vêm com adicional.
 - O 3º abate do personagem sempre derruba um item.
-- **Vidro Negro ainda não cai**, só é vendido pela Nina. Para cair, exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço Salgado hoje só vem da Caveira Ancestral e do Dragão Áureo.
+- **Titânio ainda não cai**, só é vendido pela Nina. Para cair, exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço e Ferro hoje só vêm do Mamute Ancestral e do Urso Dourado.
 
 ## 7. Itens
 
 **Materiais**
 
-| Material | Arma | Força | Agilidade (escudo e armadura) | Cai de monstro nível |
+Armadura (elmo, peitoral, calça, luvas e botas):
+
+| Material | Força | Agilidade | Cai de monstro nível |
+| --- | --- | --- | --- |
+| Tecido | - | - | 1+ |
+| Couro | 20 | - | 3+ |
+| Bronze | 45 | 25 | 6+ |
+| Aço | 80 | 35 | 18+ |
+| Titânio | 125 | 50 | 32+ |
+
+Arma e escudo (a agilidade só vale para o escudo):
+
+| Material | Arma | Força | Agilidade | Cai de monstro nível |
 | --- | --- | --- | --- | --- |
-| Couro Curtido | Facão | 20 | sem requisito | 1+ |
-| Cobre Batido | Sabre | 45 | 25 | 6+ |
-| Aço Salgado | Montante | 80 | 35 | 18+ |
-| Vidro Negro | Lâmina | 125 | 50 | 32+ |
+| Madeira | Espada | 20 | - | 1+ |
+| Bronze | Sabre | 45 | 25 | 6+ |
+| Ferro | Montante | 80 | 35 | 18+ |
+| Titânio | Lâmina | 125 | 50 | 32+ |
 
 **Valores sem refino**
 
-| Item | Couro Curtido | Cobre Batido | Aço Salgado | Vidro Negro |
+| Defesa | Tecido | Couro | Bronze | Aço | Titânio |
+| --- | --- | --- | --- | --- | --- |
+| Elmo | 1 | 3 | 6 | 11 | 18 |
+| Peitoral | 3 | 5 | 10 | 17 | 27 |
+| Calça | 2 | 4 | 8 | 14 | 22 |
+| Luvas | 1 | 2 | 5 | 9 | 15 |
+| Botas | 1 | 2 | 5 | 9 | 15 |
+
+| Item | Madeira | Bronze | Ferro | Titânio |
 | --- | --- | --- | --- | --- |
 | Arma (dano) | 6 | 14 | 28 | 48 |
 | Escudo (defesa) | 3 | 7 | 13 | 21 |
-| Elmo (defesa) | 3 | 6 | 11 | 18 |
-| Peitoral (defesa) | 5 | 10 | 17 | 27 |
-| Calça (defesa) | 4 | 8 | 14 | 22 |
-| Luvas (defesa) | 2 | 5 | 9 | 15 |
-| Botas (defesa) | 2 | 5 | 9 | 15 |
 
 **Valor com refino:** base + pontos × (1 + base × 0,075). Os pontos são o nível do refino, mais 0,8 por nível acima do +6 e mais 1,5 por nível acima do +9.
 
@@ -216,73 +233,82 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 
 | Posição | Arma | Dano | Pede força |
 | --- | --- | --- | --- |
-| 1 | Facão de Couro Curtido | 6 | 20 |
-| 2 | Sabre de Cobre Batido | 14 | 45 |
-| 3 | Facão de Couro Curtido +6 | 15 | 20 |
-| 4 | Facão de Couro Curtido +9 | 23 | 20 |
-| 5 | Sabre de Cobre Batido +6 | 26 | 45 |
-| 6 | Montante de Aço Salgado | 28 | 80 |
-| 7 | Facão de Couro Curtido +11 | 32 | 20 |
-| 8 | Sabre de Cobre Batido +9 | 37 | 45 |
-| 9 | Montante de Aço Salgado +6 | 47 | 80 |
-| 10 | Lâmina de Vidro Negro | 48 | 125 |
-| 11 | Sabre de Cobre Batido +11 | 51 | 45 |
-| 12 | Montante de Aço Salgado +9 | 63 | 80 |
-| 13 | Lâmina de Vidro Negro +6 | 76 | 125 |
-| 14 | Montante de Aço Salgado +11 | 84 | 80 |
-| 15 | Lâmina de Vidro Negro +9 | 100 | 125 |
-| 16 | Lâmina de Vidro Negro +11 | 131 | 125 |
+| 1 | Espada de Madeira | 6 | 20 |
+| 2 | Sabre de Bronze | 14 | 45 |
+| 3 | Espada de Madeira +6 | 15 | 20 |
+| 4 | Espada de Madeira +9 | 23 | 20 |
+| 5 | Sabre de Bronze +6 | 26 | 45 |
+| 6 | Montante de Ferro | 28 | 80 |
+| 7 | Espada de Madeira +11 | 32 | 20 |
+| 8 | Sabre de Bronze +9 | 37 | 45 |
+| 9 | Montante de Ferro +6 | 47 | 80 |
+| 10 | Lâmina de Titânio | 48 | 125 |
+| 11 | Sabre de Bronze +11 | 51 | 45 |
+| 12 | Montante de Ferro +9 | 63 | 80 |
+| 13 | Lâmina de Titânio +6 | 76 | 125 |
+| 14 | Montante de Ferro +11 | 84 | 80 |
+| 15 | Lâmina de Titânio +9 | 100 | 125 |
+| 16 | Lâmina de Titânio +11 | 131 | 125 |
 
-**Conjuntos completos (5 peças + escudo, já com o bônus de 12%)**
+**Conjuntos completos (5 peças, sem escudo, já com o bônus de 12%)**
 
-| Posição | Conjunto | Defesa | Dano da arma do mesmo material e refino |
-| --- | --- | --- | --- |
-| 1 | Couro Curtido | 21 | 6 |
-| 2 | Cobre Batido | 45 | 14 |
-| 3 | Couro Curtido +6 | 70 | 15 |
-| 4 | Aço Salgado | 81 | 28 |
-| 5 | Cobre Batido +6 | 107 | 26 |
-| 6 | Couro Curtido +9 | 116 | 23 |
-| 7 | Vidro Negro | 132 | 48 |
-| 8 | Aço Salgado +6 | 159 | 47 |
-| 9 | Cobre Batido +9 | 162 | 37 |
-| 10 | Couro Curtido +11 | 171 | 32 |
-| 11 | Aço Salgado +9 | 228 | 63 |
-| 12 | Cobre Batido +11 | 229 | 51 |
-| 13 | Vidro Negro +6 | 231 | 76 |
-| 14 | Aço Salgado +11 | 313 | 84 |
-| 15 | Vidro Negro +9 | 320 | 100 |
-| 16 | Vidro Negro +11 | 430 | 131 |
+| Posição | Conjunto | Defesa |
+| --- | --- | --- |
+| 1 | Tecido | 8 |
+| 2 | Couro | 17 |
+| 3 | Bronze | 38 |
+| 4 | Tecido +6 | 44 |
+| 5 | Couro +6 | 59 |
+| 6 | Aço | 67 |
+| 7 | Tecido +9 | 79 |
+| 8 | Bronze +6 | 89 |
+| 9 | Couro +9 | 97 |
+| 10 | Titânio | 108 |
+| 11 | Tecido +11 | 120 |
+| 12 | Aço +6 | 131 |
+| 13 | Bronze +9 | 135 |
+| 14 | Couro +11 | 143 |
+| 15 | Aço +9 | 188 |
+| 16 | Bronze +11 | 191 |
+| 17 | Titânio +6 | 191 |
+| 18 | Aço +11 | 258 |
+| 19 | Titânio +9 | 264 |
+| 20 | Titânio +11 | 355 |
 
 **Escudos, armaduras e manto, sem refino**
 
 | Posição | Item | Defesa | Pede força | Pede agilidade |
 | --- | --- | --- | --- | --- |
-| 1 | Luvas de Couro Curtido | 2 | 20 | - |
-| 2 | Botas de Couro Curtido | 2 | 20 | - |
-| 3 | Escudo de Couro Curtido | 3 | 20 | - |
-| 4 | Elmo de Couro Curtido | 3 | 20 | - |
-| 5 | Calça de Couro Curtido | 4 | 20 | - |
-| 6 | Peitoral de Couro Curtido | 5 | 20 | - |
-| 7 | Luvas de Cobre Batido | 5 | 45 | 25 |
-| 8 | Botas de Cobre Batido | 5 | 45 | 25 |
-| 9 | Elmo de Cobre Batido | 6 | 45 | 25 |
-| 10 | Escudo de Cobre Batido | 7 | 45 | 25 |
-| 11 | Calça de Cobre Batido | 8 | 45 | 25 |
-| 12 | Luvas de Aço Salgado | 9 | 80 | 35 |
-| 13 | Botas de Aço Salgado | 9 | 80 | 35 |
-| 14 | Peitoral de Cobre Batido | 10 | 45 | 25 |
-| 15 | Elmo de Aço Salgado | 11 | 80 | 35 |
-| 16 | Escudo de Aço Salgado | 13 | 80 | 35 |
-| 17 | Calça de Aço Salgado | 14 | 80 | 35 |
-| 18 | Manto de Urze | 14 | 60 | - |
-| 19 | Luvas de Vidro Negro | 15 | 125 | 50 |
-| 20 | Botas de Vidro Negro | 15 | 125 | 50 |
-| 21 | Peitoral de Aço Salgado | 17 | 80 | 35 |
-| 22 | Elmo de Vidro Negro | 18 | 125 | 50 |
-| 23 | Escudo de Vidro Negro | 21 | 125 | 50 |
-| 24 | Calça de Vidro Negro | 22 | 125 | 50 |
-| 25 | Peitoral de Vidro Negro | 27 | 125 | 50 |
+| 1 | Elmo de Tecido | 1 | - | - |
+| 2 | Luvas de Tecido | 1 | - | - |
+| 3 | Botas de Tecido | 1 | - | - |
+| 4 | Calça de Tecido | 2 | - | - |
+| 5 | Luvas de Couro | 2 | 20 | - |
+| 6 | Botas de Couro | 2 | 20 | - |
+| 7 | Escudo de Madeira | 3 | 20 | - |
+| 8 | Elmo de Couro | 3 | 20 | - |
+| 9 | Peitoral de Tecido | 3 | - | - |
+| 10 | Calça de Couro | 4 | 20 | - |
+| 11 | Peitoral de Couro | 5 | 20 | - |
+| 12 | Luvas de Bronze | 5 | 45 | 25 |
+| 13 | Botas de Bronze | 5 | 45 | 25 |
+| 14 | Elmo de Bronze | 6 | 45 | 25 |
+| 15 | Escudo de Bronze | 7 | 45 | 25 |
+| 16 | Calça de Bronze | 8 | 45 | 25 |
+| 17 | Luvas de Aço | 9 | 80 | 35 |
+| 18 | Botas de Aço | 9 | 80 | 35 |
+| 19 | Peitoral de Bronze | 10 | 45 | 25 |
+| 20 | Elmo de Aço | 11 | 80 | 35 |
+| 21 | Escudo de Ferro | 13 | 80 | 35 |
+| 22 | Calça de Aço | 14 | 80 | 35 |
+| 23 | Manto de Urze | 14 | 60 | - |
+| 24 | Luvas de Titânio | 15 | 125 | 50 |
+| 25 | Botas de Titânio | 15 | 125 | 50 |
+| 26 | Peitoral de Aço | 17 | 80 | 35 |
+| 27 | Elmo de Titânio | 18 | 125 | 50 |
+| 28 | Escudo de Titânio | 21 | 125 | 50 |
+| 29 | Calça de Titânio | 22 | 125 | 50 |
+| 30 | Peitoral de Titânio | 27 | 125 | 50 |
 
 **Anéis e colares**
 
@@ -333,48 +359,61 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 | Poção de mana grande | 110 |
 | Pergaminho de Retorno | 80 |
 | Pedra de Têmpera | 1.500 |
-| Facão de Couro Curtido | 400 |
-| Escudo de Couro Curtido | 200 |
-| Elmo de Couro Curtido | 200 |
-| Peitoral de Couro Curtido | 200 |
-| Calça de Couro Curtido | 200 |
-| Luvas de Couro Curtido | 200 |
-| Botas de Couro Curtido | 200 |
+| Cavalo | 5.000 |
+| Espada de Madeira | 400 |
+| Escudo de Madeira | 200 |
+| Elmo de Tecido | 80 |
+| Peitoral de Tecido | 80 |
+| Calça de Tecido | 80 |
+| Luvas de Tecido | 80 |
+| Botas de Tecido | 80 |
+| Elmo de Couro | 200 |
+| Peitoral de Couro | 200 |
+| Calça de Couro | 200 |
+| Luvas de Couro | 200 |
+| Botas de Couro | 200 |
 
-Com força 45 e agilidade 25, os equipamentos passam a ser de Cobre Batido: a arma por 2.800 e cada peça por 1.400.
+Com força 45 e agilidade 25, a arma, o escudo e as armaduras passam a ser de Bronze: a arma por 2.800 e cada peça por 1.400.
+
+**Cavalo:** compra única. H monta e desmonta (no celular, no Menu). Anda 60% mais rápido; atacar, usar habilidade ou cair desmonta.
 
 **Nina, a colecionadora** (vila, perto da saída sul): vende todos os itens, inclusive os que ainda não caem
 
 | Produto | Preço |
 | --- | --- |
-| Facão de Couro Curtido | 400 |
-| Escudo de Couro Curtido | 200 |
-| Elmo de Couro Curtido | 200 |
-| Peitoral de Couro Curtido | 200 |
-| Calça de Couro Curtido | 200 |
-| Luvas de Couro Curtido | 200 |
-| Botas de Couro Curtido | 200 |
-| Sabre de Cobre Batido | 2.800 |
-| Escudo de Cobre Batido | 1.400 |
-| Elmo de Cobre Batido | 1.400 |
-| Peitoral de Cobre Batido | 1.400 |
-| Calça de Cobre Batido | 1.400 |
-| Luvas de Cobre Batido | 1.400 |
-| Botas de Cobre Batido | 1.400 |
-| Montante de Aço Salgado | 18.000 |
-| Escudo de Aço Salgado | 9.000 |
-| Elmo de Aço Salgado | 9.000 |
-| Peitoral de Aço Salgado | 9.000 |
-| Calça de Aço Salgado | 9.000 |
-| Luvas de Aço Salgado | 9.000 |
-| Botas de Aço Salgado | 9.000 |
-| Lâmina de Vidro Negro | 80.000 |
-| Escudo de Vidro Negro | 40.000 |
-| Elmo de Vidro Negro | 40.000 |
-| Peitoral de Vidro Negro | 40.000 |
-| Calça de Vidro Negro | 40.000 |
-| Luvas de Vidro Negro | 40.000 |
-| Botas de Vidro Negro | 40.000 |
+| Espada de Madeira | 400 |
+| Sabre de Bronze | 2.800 |
+| Montante de Ferro | 18.000 |
+| Lâmina de Titânio | 80.000 |
+| Escudo de Madeira | 200 |
+| Escudo de Bronze | 1.400 |
+| Escudo de Ferro | 9.000 |
+| Escudo de Titânio | 40.000 |
+| Elmo de Tecido | 80 |
+| Peitoral de Tecido | 80 |
+| Calça de Tecido | 80 |
+| Luvas de Tecido | 80 |
+| Botas de Tecido | 80 |
+| Elmo de Couro | 200 |
+| Peitoral de Couro | 200 |
+| Calça de Couro | 200 |
+| Luvas de Couro | 200 |
+| Botas de Couro | 200 |
+| Elmo de Bronze | 1.400 |
+| Peitoral de Bronze | 1.400 |
+| Calça de Bronze | 1.400 |
+| Luvas de Bronze | 1.400 |
+| Botas de Bronze | 1.400 |
+| Elmo de Aço | 9.000 |
+| Peitoral de Aço | 9.000 |
+| Calça de Aço | 9.000 |
+| Luvas de Aço | 9.000 |
+| Botas de Aço | 9.000 |
+| Elmo de Titânio | 40.000 |
+| Peitoral de Titânio | 40.000 |
+| Calça de Titânio | 40.000 |
+| Luvas de Titânio | 40.000 |
+| Botas de Titânio | 40.000 |
 | Anel de Osso | 1.500 |
 | Anel de Âmbar | 6.000 |
 | Anel de Prata | 20.000 |
@@ -384,12 +423,13 @@ Com força 45 e agilidade 25, os equipamentos passam a ser de Cobre Batido: a ar
 | Colar de Prata | 25.000 |
 | Colar de Ametista | 75.000 |
 | Manto de Urze | 30.000 |
+| Cavalo | 5.000 |
 | Pedra de Têmpera | 1.500 |
 | Pedra Rubra | 5.000 |
 | Seiva Antiga | 8.000 |
 | Núcleo Instável | 12.000 |
 
-**Venda:** 30 × (1, 4, 7 ou 10, conforme o material) × (1 + refino × 0,6), × 4 se for relíquia e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
+**Venda:** 30 × peso do material (0,5 no Tecido; 1 no Couro e na Madeira; 4 no Bronze; 7 no Aço e no Ferro; 10 no Titânio) × (1 + refino × 0,6), × 4 se for relíquia e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
 
 **Zefa, a ferreira:** refina até o +11, faz mantos e também compra itens.
 
@@ -403,7 +443,7 @@ Com força 45 e agilidade 25, os equipamentos passam a ser de Cobre Batido: a ar
 
 - **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
 - Andar ou atacar não desliga: ele espera e retoma.
-- Usa Meia-lua, Rodopio e Brado, e nunca procura a Caveira Ancestral.
+- Usa Meia-lua, Rodopio e Brado, e nunca procura o Mamute Ancestral nem monstros mais de 4 níveis acima do seu, a não ser que eles ataquem.
 - Pega moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados.
 - Sem poção de vida, vai à vila, compra e volta, se a opção estiver ligada e houver moedas.
 
@@ -413,7 +453,8 @@ Com força 45 e agilidade 25, os equipamentos passam a ser de Cobre Batido: a ar
 | --- | --- |
 | Itens, poções e joias | `js/dados/itens.js` |
 | Monstros | `js/dados/monstros.js` |
-| Pontos de grupos e número de solitários | `js/dados/mapa1.js` |
+| Cavalo | `js/dados/itens.js` e `js/cena/montaria.js` |
+| Lugar de cada monstro | `js/dados/mapa1.js` |
 | Habilidades e experiência | `js/dados/habilidades.js` |
 | Chances de refino | `js/dados/refino.js` |
 | Preços | `js/dados/loja.js` |

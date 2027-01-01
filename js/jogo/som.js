@@ -15,3 +15,11 @@ const snd = (f, d = 0.1, t = 'square', g = 0.05, f2 = f * 0.5) => {
   o.stop(n + d);
 };
 const chord = (fs, t = 'triangle') => fs.forEach((f, i) => setTimeout(() => snd(f, 0.3, t, 0.07, f), i * 90));
+/* joia caindo: sininho agudo, duas notas que ficam soando */
+const plim = () => {
+  snd(2093, 0.5, 'sine', 0.16, 2093);
+  setTimeout(() => {
+    snd(3136, 0.9, 'sine', 0.14, 3136);
+    snd(6272, 0.35, 'sine', 0.04, 6272);
+  }, 70);
+};
