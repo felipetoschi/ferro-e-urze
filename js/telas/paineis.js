@@ -208,7 +208,7 @@ const VP = {
   },
   ficha: () => [
     'Ficha',
-    `<div class="row"><span>Pontos livres: <b class="ok">${S.pts}</b></span>${TUDO_A_1 ? [1, 10].map((n) => `<button data-lv="${n}" ${S.lvl < RESET ? '' : 'disabled'}>Teste: +${n} ${n > 1 ? 'níveis' : 'nível'}</button>`).join('') : ''}</div>` +
+    `<p>Pontos livres: <b class="ok">${S.pts}</b></p>` +
       [
         [
           'str',
@@ -231,7 +231,10 @@ const VP = {
         )
         .join('') +
       `<p class="mut">Cada nível dá 5 pontos; do 31 em diante, 6.</p><!--|-->` +
-      `<div class="det"><p>Dano: ${D.min} a ${D.max}</p><p>Precisão: ${fmt(D.acc)}</p><p>Defesa: ${D.def}${D.full ? ' (conjunto completo, +12%)' : ''}</p><p>Vida: ${D.hp}, mana: ${D.mp}</p><p>Ataques por segundo: ${D.as.toFixed(2).replace('.', ',')}</p><p>Crítico: ${Math.round(D.crit * 100)}%, esquiva: ${Math.round(D.dodge * 100)}%</p><p>Abates: ${fmt(S.kills)}</p></div><h2 style="font-size:24px">Reset</h2><p>No nível ${RESET}, você volta ao nível 1 e os atributos zeram. Fica com os itens e ganha 100 pontos permanentes por reset.</p><button data-a="reset" ${S.lvl < RESET ? 'disabled' : ''}>${msg == 'rs' ? 'Confirmar reset' : 'Resetar'}</button>`,
+      `<div class="det"><p>Dano: ${D.min} a ${D.max}</p><p>Precisão: ${fmt(D.acc)}</p><p>Defesa: ${D.def}${D.full ? ' (conjunto completo, +12%)' : ''}</p><p>Vida: ${D.hp}, mana: ${D.mp}</p><p>Ataques por segundo: ${D.as.toFixed(2).replace('.', ',')}</p><p>Crítico: ${Math.round(D.crit * 100)}%, esquiva: ${Math.round(D.dodge * 100)}%</p><p>Abates: ${fmt(S.kills)}</p></div><h2 style="font-size:24px">Reset</h2><p>No nível ${RESET}, você volta ao nível 1 e os atributos zeram. Fica com os itens e ganha 100 pontos permanentes por reset.</p><button data-a="reset" ${S.lvl < RESET ? 'disabled' : ''}>${msg == 'rs' ? 'Confirmar reset' : 'Resetar'}</button>` +
+      (TUDO_A_1
+        ? `<h2 style="font-size:24px">Teste</h2><div class="row">${[1, 10].map((n) => `<button data-lv="${n}" ${S.lvl < RESET ? '' : 'disabled'}>+${n} ${n > 1 ? 'níveis' : 'nível'}</button>`).join('')}</div>`
+        : ''),
   ],
   mochila: () => {
     const i = find(sel),
