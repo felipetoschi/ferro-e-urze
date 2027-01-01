@@ -226,6 +226,27 @@ const ok = (nome, passou, extra = '') => {
   await p.evaluate(() => __g.open('mochila'));
   ok('analógico anda', t.joy);
   ok('loja da Nina vende item e joia', t.loja);
+  if (await p.evaluate(() => TUDO_A_1)) {
+    await p.evaluate(() => {
+      __g.S.lvl = 29;
+      __g.S.pts = 0;
+      __g.open('ficha');
+    });
+    await p.click('[data-lv="1"]');
+    await p.click('[data-lv="10"]');
+    const s = await p.evaluate(() => [__g.S.lvl, __g.S.pts].join());
+    if (process.env.FICHA) await p.screenshot({ path: process.env.FICHA });
+    await p.click('[data-lv="10"]');
+    await p.click('[data-s="str"][data-n="10"]');
+    ok(
+      'botão de teste sobe nível e dá os pontos',
+      s == '40,65' &&
+        (await p.evaluate(
+          () => __g.S.lvl == 50 && __g.S.pts == 115 && document.querySelector('[data-lv]').disabled,
+        )),
+    );
+    await p.evaluate(() => __g.open('ficha'));
+  }
   await p.setViewportSize({ width: 800, height: 400 });
   ok(
     'menu lateral não entra na barra',

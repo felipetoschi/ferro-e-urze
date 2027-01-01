@@ -28,13 +28,26 @@ function kill(m) {
     chord([400, 500, 600, 800]);
   }
 }
+const pontosDoNivel = (l) => (l > 30 ? 6 : 5);
+/* modo de teste: sobe n níveis de uma vez, com os pontos que eles dariam */
+function sobeTeste(n) {
+  if (!TUDO_A_1) return;
+  for (; n > 0 && S.lvl < RESET; n--) S.pts += pontosDoNivel(++S.lvl);
+  S.xp = 0;
+  calc();
+  S.hp = D.hp;
+  S.mp = D.mp;
+  big('Nível ' + S.lvl);
+  chord([520, 660, 780]);
+  upd();
+}
 function gain(x) {
   S.xp += x;
   float(S.x, 3.4, S.z, '+' + fmt(x) + ' exp', '#8ff0de');
   while (S.lvl < RESET && S.xp >= need(S.lvl)) {
     S.xp -= need(S.lvl);
     S.lvl++;
-    S.pts += S.lvl > 30 ? 6 : 5;
+    S.pts += pontosDoNivel(S.lvl);
     calc();
     S.hp = D.hp;
     S.mp = D.mp;

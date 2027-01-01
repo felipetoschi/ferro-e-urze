@@ -208,7 +208,7 @@ const VP = {
   },
   ficha: () => [
     'Ficha',
-    `<p>Pontos livres: <b class="ok">${S.pts}</b></p>` +
+    `<div class="row"><span>Pontos livres: <b class="ok">${S.pts}</b></span>${TUDO_A_1 ? [1, 10].map((n) => `<button data-lv="${n}" ${S.lvl < RESET ? '' : 'disabled'}>Teste: +${n} ${n > 1 ? 'níveis' : 'nível'}</button>`).join('') : ''}</div>` +
       [
         [
           'str',
@@ -405,6 +405,7 @@ $('pn').onclick = (e) => {
     S.pts -= n;
     return upd();
   }
+  if (d.lv) return sobeTeste(+d.lv);
   if (d.sv) return abreSave();
   if (d.tq) {
     S.tq = !toqueLigado();
