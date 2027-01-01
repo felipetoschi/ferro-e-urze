@@ -56,7 +56,8 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/jogo/combate.js` | `kill()` e drop, `gain()`, `hurt()`, `cast()`, `pot()`, `hitP()`, `montar()`, `veloc()`, WASD, Shift |
 | `js/jogo/passo.js` | `step(dt)`, inteligência dos monstros, `invade()` |
 | `js/jogo/automatico.js` | `autoStep()`, compra de poção, `travel()`, `recall()`, `grab()` |
-| `js/cena/desenho.js` | `draw(dt)`: animações, câmera, etiquetas |
+| `js/cena/animacao.js` | poses-chave `GOLPES` e `HABIL`, `animaJogador()`, `animaMonstro()` (passo e bote de cada bicho), `animaMorador()` |
+| `js/cena/desenho.js` | `draw(dt)`: câmera, efeitos, etiquetas |
 | `js/telas/hud.js` | barra de baixo, `ui()`, minimapa |
 | `js/telas/mapa.js` | mapa grande com coordenadas |
 | `js/telas/paineis.js` | `VP` (ficha, mochila, loja, forja, baú, ajustes, mover), cliques, refino |
@@ -81,7 +82,9 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 `path` caminho; `tgt` alvo; `npc` `pick` destino; `act` ação em curso (`k` 0 a 4); `cd` recargas; `buff` Brado; `dead` tempo caído; `auto` automático ligado; `man` comando manual em curso; `trip` `'go'` ou `'back'`; `ax` `az` ponto de caça; `useSk` habilidade do botão direito; `hl` cura pendente; `mont` montado.
 
-**Monstro:** `t` dados em `MOB`, `g` modelo, `hp` `max`, `hx` `hz` casa, `ag` bravo, `dead` tempo para renascer, `el` dourado pequeno, `tmp` tempo da invasão, `gone` remover.
+**Monstro:** `t` dados em `MOB`, `g` modelo, `hp` `max`, `hx` `hz` casa, `ag` bravo, `dead` tempo para renascer, `el` dourado pequeno, `tmp` tempo da invasão, `gone` remover; `sw` tempo do bote, `gp` dano ainda por sair, `rc` tranco ao apanhar.
+
+**Peças que se movem nos modelos** (`userData` de `part()`): `pe` pata 0 a 3 (2 e 3 na frente), `jo` joelho da pata, `cab` cabeça com a inclinação de repouso, `tl` rabo, `sn` gomo de cobra, `y` pata de aranha.
 
 **`MOB`:** `n` nome, `l` nível, `s` tamanho, `k` modelo, `c` cor, `v` variação, `ag` ataca primeiro, `rg` alcance, `sc` cor do tiro, `boss`, `gd` dourado da invasão (1 pequeno, 2 grande).
 
@@ -99,7 +102,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 - **Monstro:** entrada no fim de `MOB` (a posição na lista é usada pelo mapa, pela invasão e pelo menu Mover) e pontos em `SPOT`. Modelo novo: medidas em `QUAD` se tiver quatro patas, ou um bloco `if (t.k == '...')` em `model()`.
 - **Item ou material:** `itens.js`. Material novo entra no fim de `TIER` ou `TARMA` e precisa de valor nos `v` de `SLOT` (e em `SW`, se for arma). No meio da lista, muda os saves: suba `v` e trate em `migraSave()`.
-- **Habilidade:** `SK`, efeito em `cast()`, animação em `draw()`, ícone em `hud.js`.
+- **Habilidade:** `SK`, efeito em `cast()`, poses em `HABIL`, ícone em `hud.js`.
 - **Painel:** função em `VP` que devolve `[título, html]`. `<!--|-->` separa as duas colunas. Os botões usam `data-*`, tratados no `onclick` de `#pn`.
 - **Mapa 2:** ainda não há troca de mapa. Hoje `SPOT`, o cenário e a grade de colisão são criados uma vez ao carregar. O primeiro passo é transformar isso em `carregaMapa(id)`.
 
@@ -119,7 +122,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro. Em celular, o padrão é Médio.
 - Medida em celular, Médio, com monstros na tela: cerca de 540 chamadas e 750 mil triângulos no quadro com sombra. Evite passar disso.
 
-## Situação atual (v1.4)
+## Situação atual (v1.5)
 
 Pronto: 1 classe, 1 mapa (níveis 1 a 15), 8 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, mapa com coordenadas, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina com todos os itens.
 

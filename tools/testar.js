@@ -204,7 +204,7 @@ const ok = (nome, passou, extra = '') => {
     r.cavalo = g.S.cav && g.S.gold == 6000 - preco(CAVALO.c) && acavalo > ape * 1.4 && limpaSave(g.S).cav;
     montar();
     draw(0.01);
-    r.maos = H.sw.parent == H.ar && H.sh.parent == H.al;
+    r.maos = H.sw.parent == H.fr && H.sh.parent == H.fl;
     g.S.x = 0;
     g.S.z = 8;
     draw(0.01);

@@ -77,7 +77,8 @@ function hurt(m, k) {
       ),
     );
   m.hp -= d;
-  m.hit = 0.12;
+  m.hit = 0.07;
+  m.rc = 0.28;
   float(m.x, 2.2 * m.t.s + 0.4, m.z, fmt(d), x ? '#7dffb0' : c ? '#ffd76b' : '#fff');
   spark(m.x, 1, m.z, 0xffe0b0, 3);
   if (m.hp <= 0) kill(m);
@@ -177,6 +178,7 @@ function hitP(m) {
     ),
   );
   S.hp -= d;
+  P.dor = 0.25;
   float(S.x, 2.8, S.z, '-' + d, '#ff8a7a');
   snd(110, 0.08, 'square', 0.03, 60);
   if (S.hp <= 0) {

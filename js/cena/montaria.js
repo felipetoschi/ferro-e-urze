@@ -8,16 +8,16 @@ function montaria(run) {
   const y = brY(S.x, S.z),
     pulo = run * Math.abs(Math.sin(P.ph * 0.5)) * 0.12;
   CAV.g.position.set(S.x, y + pulo, S.z);
-  CAV.g.rotation.y = P.rot;
-  CAV.L.forEach((l, i) => {
-    if (l.userData.tl) l.rotation.set(run * 0.5, Math.sin(tm * 2.2) * 0.2, 0);
-    else l.rotation.x = run * Math.sin(P.ph * 0.5 + (i % 2) * 3.14 + (i > 1 ? 0.5 : 0)) * 0.75;
-  });
+  CAV.g.rotation.set(run * Math.sin(P.ph * 0.5) * 0.05, H.g.rotation.y, 0);
+  CAV.L.forEach((l) => passoBicho(l, P.ph * 0.5, run * 0.75, true));
   /* cavaleiro sentado, com as mãos nas rédeas */
   H.g.position.y = y + pulo + 0.95;
-  H.b.rotation.x = run * 0.15;
-  H.lr.rotation.set(-0.75, 0, -0.5);
-  H.ll.rotation.set(-0.75, 0, 0.5);
-  H.ar.rotation.set(-0.75, 0, 0.1);
-  H.al.rotation.set(-0.75, 0, -0.1);
+  H.b.rotation.set(run * 0.18 + pulo, 0, 0);
+  H.lr.rotation.set(-1, 0, -0.5);
+  H.ll.rotation.set(-1, 0, 0.5);
+  H.kr.rotation.x = H.kl.rotation.x = 0.85;
+  H.ar.rotation.set(-0.45, 0, 0.1);
+  H.al.rotation.set(-0.45, 0, -0.1);
+  H.fr.rotation.set(-0.7 + pulo, 0, 0);
+  H.fl.rotation.set(-0.7 + pulo, 0, 0);
 }

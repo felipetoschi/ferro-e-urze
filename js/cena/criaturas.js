@@ -166,7 +166,7 @@ function model(t) {
       add(g, 'o', eb(0x0d0806, 1), s * 0.34, 1.04, 0.65, 0.14, 0.07, 0.06);
     }
     for (const s of S2) {
-      const l = part(g, s * 0.42, 0.42, -0.35);
+      const l = part(g, s * 0.42, 0.42, -0.35, { pe: s < 0 ? 0 : 1 });
       add(l, 's', m, s * 0.12, 0, 0.08, 0.42, 0.44, 0.8, 0.3);
       tube(
         l,
@@ -185,7 +185,7 @@ function model(t) {
         add(l, 'o', d, s * 0.3 + k * 0.1, -0.37, 0.36, 0.09, 0.06, 0.32, 0, k * 0.4);
     }
     for (const s of S2) {
-      const l = part(g, s * 0.4, 0.45, 0.35);
+      const l = part(g, s * 0.4, 0.45, 0.35, { pe: s < 0 ? 3 : 2 });
       tube(
         l,
         m,
@@ -206,7 +206,7 @@ function model(t) {
   if (t.k == 'snake') {
     /* corrente de gomos: cada um gira um pouco e o corpo ondula */
     const be = M(0xd8cf8a),
-      cb = grp(g, 0, 0.2, 0.75);
+      cb = part(g, 0, 0.2, 0.75, { cab: 0 });
     tube(
       cb,
       m,
@@ -288,9 +288,8 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
     10,
   );
   /* cabeça */
-  const hd = grp(g, 0, cy, cz);
-  if (k == 'horse') hd.rotation.x = 0.6;
-  if (k == 'boar') hd.rotation.x = 0.25;
+  const hd = part(g, 0, cy, cz, { cab: k == 'horse' ? 0.6 : k == 'boar' ? 0.25 : 0 });
+  hd.rotation.x = hd.userData.cab;
   add(hd, 's', m, 0, 0, 0, hr, hr * 0.92, hr);
   add(
     hd,
@@ -369,14 +368,17 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
       add(hd, 'k', mf, s * f[0] * 0.34, -hr * 0.14 - f[1] * 0.55, nz - 0.07, 0.045, 0.13, 0.045, 3.14);
   }
   /* pernas: 2 de trás e 2 da frente, para o golpe levantar as da frente */
-  for (const [x, z] of [
+  [
     [-1, -1],
     [1, -1],
     [1, 1],
     [-1, 1],
-  ]) {
+  ].forEach(([x, z], pe) => {
     const y = h - b * 0.12,
-      l = part(g, x * w * 0.3, y, z * c * 0.36),
+      l = part(g, x * w * 0.3, y, z * c * 0.36, { pe }),
+      jy = y * 0.52,
+      jz = z < 0 ? -0.07 : 0.02,
+      j = part(l, 0, -jy, jz, { jo: pe }),
       cs = k == 'horse';
     add(l, 's', m, x * 0.02, -0.02, 0, p * 3.3, b * 0.78, p * 4);
     tube(
@@ -384,20 +386,36 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
       m,
       [
         [0, -b * 0.15, 0],
-        [0, -y * 0.52, z < 0 ? -0.07 : 0.02],
-        [0, -y + 0.1, 0],
+        [0, (-b * 0.15 - jy) / 2, jz / 2],
+        [0, -jy, jz],
       ],
       p * 1.25,
-      p * 0.8,
-      7,
+      p * 1.02,
+      5,
       8,
     );
-    if (k == 'mammoth' || cs || k == 'boar') add(l, 't', pt, 0, -y + 0.07, 0.01, p * 2.3, 0.15, p * 2.4);
+    add(j, 's', m, 0, 0, 0, p * 2.06);
+    tube(
+      j,
+      m,
+      [
+        [0, 0, 0],
+        [0, (jy - y) / 2, -jz / 2],
+        [0, jy - y + 0.1, -jz],
+      ],
+      p * 1.02,
+      p * 0.8,
+      5,
+      8,
+    );
+    if (k == 'mammoth' || cs || k == 'boar')
+      add(j, 't', pt, 0, jy - y + 0.07, 0.01 - jz, p * 2.3, 0.15, p * 2.4);
     else {
-      add(l, 's', m, 0, -y + 0.07, p * 0.6, p * 2.1, 0.17, p * 3);
-      for (const i of [-1, 0, 1]) add(l, 'k', pt, i * p * 0.55, -y + 0.05, p * 2.05, 0.04, 0.12, 0.04, 1.7);
+      add(j, 's', m, 0, jy - y + 0.07, p * 0.6 - jz, p * 2.1, 0.17, p * 3);
+      for (const i of [-1, 0, 1])
+        add(j, 'k', pt, i * p * 0.55, jy - y + 0.05, p * 2.05 - jz, 0.04, 0.12, 0.04, 1.7);
     }
-  }
+  });
   /* rabo */
   {
     const l = part(g, 0, h + b * 0.22, -c * 0.52, { tl: 1 });

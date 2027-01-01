@@ -207,16 +207,17 @@ function human(cs) {
           -s * (0.35 + i * 0.12),
         );
       add(q, 'k', goldM, s * 0.17, 0.24, 0, 0.1, 0.26, 0.1, 0, 0, -s * 0.7);
-      const L = mt.luvas;
+      const L = mt.luvas,
+        f = (a.userData.f = grp(a, 0, -0.4, 0));
       lathe(
-        a,
+        f,
         L,
         [
-          [0.09, -0.72],
-          [0.12, -0.6],
-          [0.135, -0.44],
-          [0.16, -0.38],
-          [0.12, -0.36],
+          [0.09, -0.32],
+          [0.12, -0.2],
+          [0.135, -0.04],
+          [0.16, 0.02],
+          [0.12, 0.04],
         ],
         s * 0.02,
         0,
@@ -226,8 +227,8 @@ function human(cs) {
         1,
         14,
       );
-      add(a, 'b', L, s * 0.02, -0.76, 0.05, 0.17, 0.18, 0.19);
-      add(a, 's', L, s * 0.05, -0.4, -0.02, 0.19, 0.17, 0.19);
+      add(f, 'b', L, s * 0.02, -0.36, 0.05, 0.17, 0.18, 0.19);
+      add(f, 's', L, s * 0.05, 0, -0.02, 0.19, 0.17, 0.19);
       return a;
     },
     ar = arm(-1),
@@ -251,16 +252,17 @@ function human(cs) {
       );
       add(l, 's', A, 0, -0.47, 0.06, 0.25, 0.24, 0.22);
       add(l, 'k', goldM, 0, -0.47, 0.18, 0.09, 0.09, 0.07, 1.57);
+      const c = (l.userData.c = grp(l, 0, -0.47, 0));
       lathe(
-        l,
+        c,
         B,
         [
-          [0.09, -0.92],
-          [0.105, -0.8],
-          [0.14, -0.62],
-          [0.15, -0.54],
-          [0.17, -0.5],
-          [0.13, -0.5],
+          [0.09, -0.45],
+          [0.105, -0.33],
+          [0.14, -0.15],
+          [0.15, -0.07],
+          [0.17, -0.03],
+          [0.13, -0.03],
         ],
         0,
         0,
@@ -270,13 +272,18 @@ function human(cs) {
         1,
         14,
       );
-      add(l, 'b', B, 0, -0.93, 0.08, 0.21, 0.15, 0.4);
-      add(l, 'b', B, 0, -0.66, 0.11, 0.1, 0.3, 0.06);
+      add(c, 'b', B, 0, -0.46, 0.08, 0.21, 0.15, 0.4);
+      add(c, 'b', B, 0, -0.19, 0.11, 0.1, 0.3, 0.06);
       return l;
     },
     lr = leg(-1),
     ll = leg(1);
-  const sw = grp(ar, 0, -0.76, 0.07);
+  const fr = ar.userData.f,
+    fl = al.userData.f,
+    kr = lr.userData.c,
+    kl = ll.userData.c;
+  for (const o of [ar, al, lr, ll]) o.userData = {};
+  const sw = grp(fr, 0, -0.36, 0.07);
   {
     const s = new T.Shape();
     s.moveTo(-0.085, 0);
@@ -300,7 +307,7 @@ function human(cs) {
     add(sw, 's', goldM, 0, 0, -0.15, 0.12);
     add(sw, 'd', eb(0xff4a4a, 1.6), 0, 0, 0.17, 0.12, 0.1, 0.12);
   }
-  const sh = grp(al, 0.2, -0.4, 0.08);
+  const sh = grp(fl, 0.2, 0, 0.08);
   {
     const s = new T.Shape();
     s.moveTo(-0.4, 0.42);
@@ -328,13 +335,13 @@ function human(cs) {
   for (const s of [-1, 1]) add(cp, 's', goldM, s * 0.31, 0.02, 0.14, 0.13);
   bake(g);
   sc.add(g);
-  return { g, b, hd, hel, ch, hr, ar, al, lr, ll, sw, sh, cp, mt, pd };
+  return { g, b, hd, hel, ch, hr, ar, al, lr, ll, fr, fl, kr, kl, sw, sh, cp, mt, pd };
 }
 /* na vila a espada e o escudo vão para as costas; fora dela voltam para as mãos */
 function guarda(h, sim) {
   h.gd = sim;
-  (sim ? h.b : h.ar).add(h.sw);
-  (sim ? h.b : h.al).add(h.sh);
+  (sim ? h.b : h.fr).add(h.sw);
+  (sim ? h.b : h.fl).add(h.sh);
   if (sim) {
     h.sw.position.set(-0.42, 1.12, -0.36);
     h.sw.quaternion.setFromUnitVectors(V(0, 0, 1), V(0.5, -1, -0.04).normalize());
@@ -342,9 +349,9 @@ function guarda(h, sim) {
     h.sh.position.set(0.02, 0.42, -0.46);
     h.sh.rotation.set(0, 1.571, 0);
   } else {
-    h.sw.position.set(0, -0.76, 0.07);
+    h.sw.position.set(0, -0.36, 0.07);
     h.sw.rotation.set(0.35, 0, 0);
-    h.sh.position.set(0.2, -0.4, 0.08);
+    h.sh.position.set(0.2, 0, 0.08);
     h.sh.rotation.set(0, 0, 0);
   }
 }
@@ -397,6 +404,8 @@ function prev() {
   H2.g.rotation.y = prot;
   H2.ar.rotation.set(-0.25, 0, -0.18);
   H2.al.rotation.set(-0.3, 0, 0.16);
+  H2.fr.rotation.x = -0.35;
+  H2.fl.rotation.x = -0.45;
   H2.sw.rotation.x = 0.9;
   H2.cp.rotation.x = 0.1;
   H2.b.position.y = 1.05 + Math.sin(tm * 2) * 0.015;
@@ -497,7 +506,7 @@ NPC.forEach((n, i) => {
     const a = grp(h.b, 0, 0, 0);
     add(a, 'b', M(0x6b4428), 0, 0.1, 0.24, 0.5, 0.95, 0.06);
     bake(a);
-    const m = grp(h.ar, 0, -0.78, 0.1);
+    const m = grp(h.fr, 0, -0.38, 0.1);
     add(m, 'c', M(0x7a5232), 0, 0, 0.2, 0.06, 0.7, 0.06, 1.571);
     add(m, 'b', ironM, 0, 0, 0.52, 0.2, 0.36, 0.2);
     bake(m);

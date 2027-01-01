@@ -151,7 +151,9 @@ function paint(dt) {
   }
 }
 /* rastro da espada */
-const TN = 16,
+const TR = 12,
+  TS = 3,
+  TN = (TR - 1) * TS + 1,
   trP = new Float32Array(TN * 6),
   trK = new Float32Array(TN * 6),
   trG = new T.BufferGeometry();
@@ -175,22 +177,36 @@ const trail = new T.Mesh(
 trail.frustumCulled = false;
 sc.add(trail);
 let trA = [];
+/* curva que passa pelos pontos guardados, para o arco sair liso mesmo com poucos quadros */
+const curva = (L, n, i, t) => {
+  const p = [-1, 0, 1, 2].map((k) => L[cl(i + k, 0, L.length - 1)][n]),
+    c = (e) => {
+      const [a, b, d, f] = p.map((v) => v[e]);
+      return b + 0.5 * t * (d - a + t * (2 * a - 5 * b + 4 * d - f + t * (3 * (b - d) + f - a)));
+    };
+  return [c('x'), c('y'), c('z')];
+};
 function trailUp() {
-  const on = P.act && P.act.k < 4 && S.eq.arma && !P.dead,
+  const A = P.act,
+    p = A ? A.t / A.d : 0,
+    on = A && A.k < 4 && S.eq.arma && !P.dead && (A.k ? p > 0.1 : p > 0.26 && p < 0.72),
     a = V(0, 0, 0.6),
     b = V(0, 0, 2.05);
   H.sw.updateWorldMatrix(true, false);
   a.applyMatrix4(H.sw.matrixWorld);
   b.applyMatrix4(H.sw.matrixWorld);
   trA.unshift([a, b, on ? 1 : 0]);
-  if (trA.length > TN) trA.pop();
+  if (trA.length > TR) trA.pop();
   const g = S.eq.arma ? H.mt.arma.userData.g : [0, 0],
     c = g && g[1] ? C(g[0]).multiplyScalar(2.2) : new T.Color(0.9, 1.05, 1.3);
-  trA.forEach(([a, b, o], i) => {
-    const k = o * Math.pow(1 - i / TN, 1.6);
-    trP.set([a.x, a.y, a.z, b.x, b.y, b.z], i * 6);
-    trK.set([0, 0, 0, c.r * k, c.g * k, c.b * k], i * 6);
-  });
+  for (let n = 0; n < TN; n++) {
+    const i = Math.min(Math.floor(n / TS), trA.length - 1),
+      t = n / TS - Math.floor(n / TS),
+      o = trA[i][2] * (1 - t) + (trA[i + 1] ? trA[i + 1][2] : 0) * t,
+      k = o * Math.pow(1 - n / TN, 1.6);
+    trP.set([...curva(trA, 0, i, t), ...curva(trA, 1, i, t)], n * 6);
+    trK.set([0, 0, 0, c.r * k, c.g * k, c.b * k], n * 6);
+  }
   trG.attributes.position.needsUpdate = trG.attributes.color.needsUpdate = true;
 }
 const mobs = [];
@@ -222,6 +238,8 @@ function revive(m) {
   m.ph = R() * 6;
   m.hit = 0;
   m.sw = 0;
+  m.gp = false;
+  m.rc = 0;
   m.g.visible = true;
   m.g.scale.setScalar(m.t.s * (m.el ? 1.45 : 1));
   m.g.rotation.set(0, R() * 6, 0);

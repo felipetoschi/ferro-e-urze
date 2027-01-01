@@ -1,6 +1,8 @@
 /* passo */
 let hold = -1,
   rh = false;
+/* duração do bote dos monstros */
+const GOLPE = 0.5;
 const turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 let rp = 0,
   evT = 240;
@@ -108,7 +110,7 @@ function step(dt) {
           if (P.at <= 0) {
             P.at = 1 / D.as;
             P.act = { k: 0, t: 0, d: Math.min(0.5, 0.8 / D.as), m };
-            P.fl = !P.fl;
+            P.gp = ((P.gp || 0) + 1) % 3;
           }
         } else {
           goTo(m.x, m.z, dt);
@@ -160,7 +162,7 @@ function step(dt) {
     if (m.dead) {
       m.dt += dt;
       if (m.t.gd) {
-        if (m.dt > 1.1) m.gone = 1;
+        if (m.dt > 1.5) m.gone = 1;
         continue;
       }
       if ((m.dead -= dt) <= 0) {
@@ -176,6 +178,11 @@ function step(dt) {
       hd = hy(m.x - m.hx, m.z - m.hz),
       safe = inTown(S.x, S.z) || P.dead;
     m.mv = false;
+    /* o dano sai no meio do bote, não no começo */
+    if (m.gp && m.sw < GOLPE * 0.52) {
+      m.gp = false;
+      if (!safe) m.t.rg ? fx.length < 140 && fx.push(shot(m)) : hitP(m);
+    }
     if (m.t.ag && !m.ag && !safe && d < (m.t.gd ? 11 : 6.5)) m.ag = true;
     if (m.ag && (safe || hd > 17)) {
       m.ag = false;
@@ -193,9 +200,8 @@ function step(dt) {
         m.fr = Math.atan2(S.x - m.x, S.z - m.z);
         if (m.at <= 0) {
           m.at = m.t.boss ? 1.3 : 1.7;
-          m.sw = 0.35;
-          if (m.t.rg) fx.length < 140 && fx.push(shot(m));
-          else hitP(m);
+          m.sw = GOLPE;
+          m.gp = true;
         }
       } else {
         m.tx = S.x;
