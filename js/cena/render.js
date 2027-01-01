@@ -52,7 +52,7 @@ function setQ(n) {
   pl1.visible = pl2.visible = beamM.visible = n == 2;
   for (const m of mobs) for (const o of m.g.userData.ms) o.castShadow = n == 2;
   manchas.visible = n < 2;
-  pol.visible = n > 0;
+  pol.visible = n > 0 && !emCav;
   comp = null;
   const pp = n == 2 && T.EffectComposer && T.UnrealBloomPass && ren.capabilities.isWebGL2;
   if (pp) {
@@ -120,6 +120,7 @@ function paint(dt) {
     }
   pl1.intensity = 2.6 + Math.sin(tm * 11) * 0.6 + Math.sin(tm * 17) * 0.5;
   pl2.intensity = 4 + Math.sin(tm * 13) * 0.7;
+  if (emCav) luzCaverna();
   v3.set(S.x, 1.2, S.z).applyMatrix4(cam.matrixWorldInverse);
   const dz = -v3.z;
   v3.applyMatrix4(cam.projectionMatrix);
@@ -210,8 +211,9 @@ function trailUp() {
   trG.attributes.position.needsUpdate = trG.attributes.color.needsUpdate = true;
 }
 const mobs = [];
-const spawn = (ti, hx, hz) => {
-  const t = MOB[ti],
+/* l: nível diferente do normal (na caverna ele sobe conforme entra) */
+const spawn = (ti, hx, hz, l) => {
+  const t = l ? { ...MOB[ti], l } : MOB[ti],
     b = beast(t),
     m = { t, ...b, hx, hz, el: false };
   mobs.push(m);

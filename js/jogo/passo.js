@@ -14,7 +14,7 @@ function invade() {
     [, x, z] = L[ri(0, L.length - 1)];
   for (let i = 0; i < 6; i++) spawn(9, x, z).tmp = 200;
   spawn(10, x, z).tmp = 200;
-  const w = 'X ' + cx(x) + ', Y ' + cx(z);
+  const w = onde(x, z);
   if (!fast) big('Animais dourados em ' + w + '!');
   log('Invasão dourada em ' + w + '. Eles somem em 3 minutos.', '#ffd24a');
   chord([300, 300, 450, 600]);
@@ -158,6 +158,8 @@ function step(dt) {
       } else P.rt = 0;
     }
   }
+  portas();
+  zonas(dt);
   if ((evT -= dt) < 0) invade();
   for (const m of mobs) {
     if (m.t.gd && (m.tmp -= dt) < 0 && !m.ag) m.gone = 1;
@@ -167,9 +169,17 @@ function step(dt) {
         if (m.dt > 1.5) m.gone = 1;
         continue;
       }
-      if ((m.dead -= dt) <= 0) {
+      /* o chefe da caverna volta pela hora do relógio, para recarregar a página não adiantar */
+      if (m.t.boss && m.t.cav) m.dead = esperaVerme();
+      else m.dead -= dt;
+      if (m.dead <= 0) {
+        m.dead = 0;
         revive(m);
-        if (m.t.boss) log('O Mamute Ancestral voltou ao norte.', '#ffb35a');
+        if (m.t.boss)
+          log(
+            m.t.cav ? 'O Verme de Pedra voltou ao covil.' : 'O Mamute Ancestral voltou ao norte.',
+            '#ffb35a',
+          );
       }
       continue;
     }
@@ -186,7 +196,7 @@ function step(dt) {
       if (!safe) m.t.rg ? fx.length < 140 && fx.push(shot(m)) : hitP(m);
     }
     if (m.t.ag && !m.ag && !safe && d < (m.t.gd ? 11 : 6.5)) m.ag = true;
-    if (m.ag && (safe || hd > 17)) {
+    if (m.ag && (safe || hd > (m.t.boss && m.t.cav ? 24 : 17))) {
       m.ag = false;
       m.tx = m.hx;
       m.tz = m.hz;
@@ -194,6 +204,7 @@ function step(dt) {
       m.hp = m.max;
     }
     let sp = 1.3;
+    if (m.ag && m.t.boss && m.t.cav && !safe) tremor(m, dt);
     if (m.ag) {
       const rg = m.t.rg || 1.5 + m.t.s * 0.7;
       if (d < rg) {

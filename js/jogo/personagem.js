@@ -38,6 +38,7 @@ let S = {
   kills: 0,
   ms: null,
   atl: [null, null, null],
+  cb: 0,
 };
 /* cópia do começo, para zerar o jogo */
 const INICIAL = JSON.stringify(S);

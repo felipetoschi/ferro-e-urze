@@ -4,11 +4,11 @@ const path = require('path');
 const vm = require('vm');
 
 const raiz = path.join(__dirname, '..');
-const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/missoes', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
+const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/missoes', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false').replace('MELHORA_100 = true', 'MELHORA_100 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, MAMUTE, MISSOES, REFMIS, nivelMissao, POTV, BOTA_CORRE, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, trecho, mdn, MAMUTE, MISSOES, REFMIS, nivelMissao, POTV, BOTA_CORRE, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const refino100 = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('MELHORA_100 = true');
@@ -30,16 +30,17 @@ const joia = (s) => TARMA.map((_, t) => item(s, t));
 /* monstros */
 const chefe = (m) => m.boss || m.gd == 2;
 const dano = (m) => {
-  const b = (6 + m.l * 3.3) * (chefe(m) ? 2.2 : m.gd == 1 ? 1.3 : 1);
+  const b = (6 + m.l * 3.3) * (m.gd == 1 ? 1.3 : J.mdn(m));
   return `${n(b * 0.8)} a ${n(b * 1.2)}`;
 };
+const nivCav = (i) => { const l = J.SPOTC.filter((s) => s[0] == i).map((s) => s[3]); return `${Math.min(...l)} a ${Math.max(...l)}`; };
 const mobs = MOB.map((m, i) => [
-  m.n, m.l, n(J.mhp(m) * (m.gd == 1 ? 4 : 1)), dano(m),
+  m.n, m.cav && !m.boss ? nivCav(i) : m.l, n(J.mhp(m) * (m.gd == 1 ? 4 : 1)), dano(m),
   n(J.mxp(m.l) * (chefe(m) ? 25 : m.gd == 1 ? 5 : 1)),
   n((5 + m.l * 5) * (chefe(m) ? 20 : m.gd == 1 ? 6 : 1)),
   m.ag ? 'Ataca primeiro' : 'Passivo',
   m.rg ? `À distância (${v(m.rg)})` : 'Perto',
-  m.gd ? 'Invasão' : m.boss ? xy(...J.MAMUTE) : SPOT.filter((s) => s[0] == i).map((s) => xy(s[1], s[2])).join('<br>'),
+  m.gd ? 'Invasão' : m.cav ? 'Caverna, ' + J.TRECHO[i == J.VERME.m ? 3 : i - 11][0].toLowerCase() : m.boss ? xy(...J.MAMUTE) : SPOT.filter((s) => s[0] == i).map((s) => xy(s[1], s[2])).join('<br>'),
 ]);
 
 /* rankings: do mais fraco ao mais forte */
@@ -156,7 +157,7 @@ A recarga da Meia-lua e do Rodopio diminui com a velocidade de ataque.
 
 ## 5. Monstros
 
-O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem.
+O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são os do nível do meio da sala (22, 28 e 35). Moedas são a média de cada vez que caem.
 
 ${tab(['Monstro', 'Nível', 'Vida', 'Dano', 'Exp', 'Moedas', 'Atitude', 'Alcance', 'Lugares'], mobs)}
 
@@ -167,15 +168,15 @@ ${tab(['Monstro', 'Nível', 'Vida', 'Dano', 'Exp', 'Moedas', 'Atitude', 'Alcance
 
 ## 6. Drop
 
-${tab(['Drop', 'Comum', 'Lobo Dourado', 'Mamute Ancestral e Urso Dourado'], [
-  ['Moedas', '55%', '55%', '100%'],
-  ['Equipamento', '12%', '70%', '12% + 2 garantidos, 1 deles relíquia'],
-  ['Chance de o equipamento ser relíquia', '2,5%', '20%', '1 garantida'],
-  ['Poção (1 a 3)', '7%', '7%', '7%'],
-  [GEM.t.n, '3,5%', '40%', '3,5% + 1 garantida'],
-  [`${GEM.r.n} (monstro nível 5+)`, '2,2%', '30%', '2,2% + 1 garantida'],
-  [`${GEM.s.n} (monstro nível 7+)`, '1,2%', '20%', '1,2% + 1 garantida'],
-  [`${GEM.n.n} (monstro nível 10+)`, '1,3%', 'não cai', '1,3% + 1 garantida'],
+${tab(['Drop', 'Comum', 'Lobo Dourado', 'Mamute Ancestral e Urso Dourado', 'Verme de Pedra'], [
+  ['Moedas', '55%', '55%', '100%', '100%'],
+  ['Equipamento', '12%', '70%', '12% + 2 garantidos, 1 deles relíquia', '12% + 2 garantidos de Titânio, 1 deles relíquia'],
+  ['Chance de o equipamento ser relíquia', '2,5%', '20%', '1 garantida', '1 garantida'],
+  ['Poção (1 a 3)', '7%', '7%', '7%', '7%'],
+  [GEM.t.n, '3,5%', '40%', '3,5% + 1 garantida', '3,5% + 1 garantida'],
+  [`${GEM.r.n} (monstro nível 5+)`, '2,2% (Escorpião 4,4%, Aranha-Rainha 6,6%)', '30%', '2,2% + 1 garantida', '2,2% + 1 garantida'],
+  [`${GEM.s.n} (monstro nível 7+)`, '1,2% (Escorpião 2,4%, Aranha-Rainha 3,6%)', '20%', '1,2% + 1 garantida', '1,2% + 1 garantida'],
+  [`${GEM.n.n} (monstro nível 10+)`, '1,3%', 'não cai', '1,3% + 1 garantida', '1,3% + 3 garantidas'],
 ])}
 
 - O equipamento vem do melhor material liberado para o nível do monstro, com 45% de chance de vir um abaixo.
@@ -183,7 +184,7 @@ ${tab(['Drop', 'Comum', 'Lobo Dourado', 'Mamute Ancestral e Urso Dourado'], [
 - Tudo que cai de monstro vem **+0**. Item já refinado, até +6, só como recompensa de [missão](#14-missões). 18% das armas e armaduras vêm com adicional.
 - A cura que cai é maçã até o monstro de nível 4, e poção de vida do 5 em diante.
 - O 3º abate do personagem sempre derruba um item.
-- **Titânio ainda não cai**, só é vendido pela Nina. Para cair, exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço e Ferro hoje só vêm do Mamute Ancestral e do Urso Dourado.
+- **Titânio** só cai na sala 3 da caverna e no Verme de Pedra (exige monstro de nível 32 ou mais). **Aço e Ferro** caem em toda a caverna, no Mamute Ancestral e no Urso Dourado.
 
 ## 7. Itens
 
@@ -301,7 +302,8 @@ ${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto
 
 - **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
 - Andar ou atacar não desliga: ele espera e retoma.
-- Usa Meia-lua, Rodopio e Brado, e nunca procura o Mamute Ancestral nem monstros mais de 4 níveis acima do seu, a não ser que eles ataquem.
+- Usa Meia-lua, Rodopio e Brado, e nunca procura os chefes nem monstros mais de 4 níveis acima do seu, a não ser que eles ataquem.
+- **Caverna:** se o ponto de caça for lá dentro, ele entra e sai pela porta sozinho. Ele não desvia do tremor do chefe: perto do covil, morre.
 - Pega moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados.
 - Sem poção de vida, vai à vila, compra e volta, se a opção estiver ligada e houver moedas.
 
@@ -318,6 +320,7 @@ ${tab(['Quero mudar', 'Arquivo'], [
   ['Fórmulas do personagem', '`js/jogo/personagem.js`'],
   ['Combate e chances de drop', '`js/jogo/combate.js`'],
   ['Automático', '`js/jogo/automatico.js`'],
+  ['Caverna: salas, monstros, portas e chefe', '`js/dados/caverna.js`, `js/jogo/caverna.js` e `js/cena/caverna.js`'],
   ['Missões', '`js/dados/missoes.js` e `js/jogo/missoes.js`'],
   ['Cenário', '`js/cena/mapa1.js`'],
   ['Modelos dos monstros', '`js/cena/criaturas.js`'],
@@ -333,9 +336,25 @@ O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de
 
 ${tab(['Abater', 'Quantidade', 'Pede nível', 'Moedas', 'Joias'], J.MISSOES.map((q) => [MOB[q.m].n, q.q, J.nivelMissao(q), n(q.o), Object.keys(q.g).map((k) => `${q.g[k]}× ${GEM[k].n}`).join(', ')]))}
 
-Toda missão dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20), com esta chance de refino:
+Toda missão dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino:
 
 ${tab(J.REFMIS.map((_, i) => '+' + i), [J.REFMIS.map(pct)])}
+
+O painel do Bento tem duas abas: Floresta e Caverna.
+
+## 15. Caverna
+
+A entrada fica na borda norte, em ${xy(...J.BOCA.p)}, e pede nível ${J.CAVN}. Pise na boca para entrar e na luz do dia para sair. O **Mover (M)** leva até a porta. O pergaminho funciona lá dentro.
+
+${tab(['Trecho', 'Monstro', 'Nível', 'Quantos', 'O que cai'], [
+  ...[11, 12, 13].map((i) => [J.TRECHO[i - 11][0], MOB[i].n, nivCav(i), J.SPOTC.filter((s) => s[0] == i).length, ['Aço e Ferro', 'Aço e Ferro, com o dobro de Soul e Life', 'Titânio, com o triplo de Soul e Life'][i - 11]]),
+  [J.TRECHO[3][0], MOB[J.VERME.m].n, MOB[J.VERME.m].l, 1, 'Titânio e relíquia garantidos, 3 Chaos'],
+])}
+
+- **Risco:** tudo ataca primeiro. Os monstros comuns têm ${v(J.CAVF.vida)} vez a vida e ${v(J.CAVF.dano)} vez o dano de um monstro normal do mesmo nível. Não há área segura.
+- **Verme de Pedra:** anda por baixo da terra e sai para morder. A cada ${J.TREMOR.cada} segundos marca um círculo vermelho onde você está; ${v(J.TREMOR.aviso)} segundo depois o chão treme e tira ${pct(J.TREMOR.dano)} da sua vida máxima, sem contar defesa nem esquiva. Saia do círculo. Com menos da metade da vida, ele marca 3 círculos de uma vez.
+- **Volta do chefe:** ${J.VERME.min} minutos no relógio, mesmo com o jogo fechado. O tempo aparece no canto, na sala 3 e no covil.
+- Morrer na caverna leva de volta à vila.
 `;
 fs.mkdirSync(path.join(raiz, 'docs'), { recursive: true });
 fs.writeFileSync(path.join(raiz, 'docs', 'JOGO.md'), md);

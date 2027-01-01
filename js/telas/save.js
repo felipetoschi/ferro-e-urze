@@ -82,13 +82,20 @@ function limpaSave(o) {
     const m = typeof k == 'string' && /^(poh|pom|tel)(\d)$/.exec(k);
     return m && +m[2] < (m[1] == 'tel' ? 1 : pots(m[1]).length) ? k : null;
   });
+  n.cb = int(o.cb, 0, Date.now() + VERME.min * 6e4, 0);
   n.gem = {};
   for (const k in GEM) n.gem[k] = int(o.gem?.[k], 0, 1e6, 0);
   const A = o.au || {};
   n.au = { hp: int(A.hp, 1, 99, 50), mp: int(A.mp, 1, 99, 25), r: int(A.r, 5, 40, 15) };
   for (const k of ['s1', 's2', 's4', 'stock', 'back']) n.au[k] = A[k] !== false;
   for (const k of ['all', 'sell', 'fix']) n.au[k] = A[k] === true;
-  if (Array.isArray(o.fx) && o.fx.length == 2 && o.fx.every((p) => Number.isFinite(p) && Math.abs(p) < HALF))
+  if (
+    Array.isArray(o.fx) &&
+    o.fx.length == 2 &&
+    o.fx.every((p) => Number.isFinite(p)) &&
+    Math.abs(o.fx[0] - desl(o.fx[0])) < HALF &&
+    Math.abs(o.fx[1]) < HALF
+  )
     n.fx = [...o.fx];
   n.inv = lista(o.inv);
   n.bau = [0, 1, 2].map((p) => lista(o.bau?.[p]));
@@ -132,6 +139,7 @@ function aplicaSave(novo) {
   P.mont = false;
   clr();
   sel = fsel = ssel = null;
+  arrumaVerme();
   upd();
   aplicaToque();
   save();

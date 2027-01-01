@@ -354,7 +354,8 @@ const mossM = () => {
     Math.abs(z) > 4.5 &&
     SPOT.every((s) => hy(s[1] - x, s[2] - z) > r) &&
     POND.every((s) => hy(s[0] - x, s[1] - z) > s[2] + 1.5) &&
-    hy(x - MAMUTE[0], z - MAMUTE[1]) > 11;
+    hy(x - MAMUTE[0], z - MAMUTE[1]) > 11 &&
+    hy(x - BOCA.p[0], z - BOCA.p[1]) > 13;
   /* a quantidade acompanha o tamanho do mapa */
   const LD = HALF * 2 - 4,
     AREA = (HALF / 64) ** 2,

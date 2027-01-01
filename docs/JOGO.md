@@ -109,7 +109,7 @@ A recarga da Meia-lua e do Rodopio diminui com a velocidade de ataque.
 
 ## 5. Monstros
 
-O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem.
+O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são os do nível do meio da sala (22, 28 e 35). Moedas são a média de cada vez que caem.
 
 | Monstro | Nível | Vida | Dano | Exp | Moedas | Atitude | Alcance | Lugares |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -124,6 +124,10 @@ O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem
 | Mamute Ancestral | 15 | 5.929 | 97 a 146 | 7.000 | 1.600 | Ataca primeiro | Perto | X 80, Y 14 |
 | Lobo Dourado | 8 | 504 | 33 a 50 | 434 | 270 | Ataca primeiro | Perto | Invasão |
 | Urso Dourado | 16 | 4.704 | 103 a 155 | 7.930 | 1.700 | Ataca primeiro | Perto | Invasão |
+| Morcego Gigante | 20 a 25 | 739 | 119 a 179 | 590 | 115 | Ataca primeiro | Perto | Caverna, sala 1 |
+| Escorpião | 26 a 31 | 1.065 | 149 a 224 | 950 | 145 | Ataca primeiro | Perto | Caverna, sala 2 |
+| Aranha-Rainha | 32 a 38 | 1.519 | 184 a 277 | 1.480 | 180 | Ataca primeiro | À distância (5,5) | Caverna, sala 3 |
+| Verme de Pedra | 40 | 26.004 | 242 a 364 | 48.250 | 4.100 | Ataca primeiro | Perto | Caverna, covil do verme |
 
 - **Lugares:** são 85 monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
 - **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
@@ -132,23 +136,23 @@ O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem
 
 ## 6. Drop
 
-| Drop | Comum | Lobo Dourado | Mamute Ancestral e Urso Dourado |
-| --- | --- | --- | --- |
-| Moedas | 55% | 55% | 100% |
-| Equipamento | 12% | 70% | 12% + 2 garantidos, 1 deles relíquia |
-| Chance de o equipamento ser relíquia | 2,5% | 20% | 1 garantida |
-| Poção (1 a 3) | 7% | 7% | 7% |
-| Bless | 3,5% | 40% | 3,5% + 1 garantida |
-| Soul (monstro nível 5+) | 2,2% | 30% | 2,2% + 1 garantida |
-| Life (monstro nível 7+) | 1,2% | 20% | 1,2% + 1 garantida |
-| Chaos (monstro nível 10+) | 1,3% | não cai | 1,3% + 1 garantida |
+| Drop | Comum | Lobo Dourado | Mamute Ancestral e Urso Dourado | Verme de Pedra |
+| --- | --- | --- | --- | --- |
+| Moedas | 55% | 55% | 100% | 100% |
+| Equipamento | 12% | 70% | 12% + 2 garantidos, 1 deles relíquia | 12% + 2 garantidos de Titânio, 1 deles relíquia |
+| Chance de o equipamento ser relíquia | 2,5% | 20% | 1 garantida | 1 garantida |
+| Poção (1 a 3) | 7% | 7% | 7% | 7% |
+| Bless | 3,5% | 40% | 3,5% + 1 garantida | 3,5% + 1 garantida |
+| Soul (monstro nível 5+) | 2,2% (Escorpião 4,4%, Aranha-Rainha 6,6%) | 30% | 2,2% + 1 garantida | 2,2% + 1 garantida |
+| Life (monstro nível 7+) | 1,2% (Escorpião 2,4%, Aranha-Rainha 3,6%) | 20% | 1,2% + 1 garantida | 1,2% + 1 garantida |
+| Chaos (monstro nível 10+) | 1,3% | não cai | 1,3% + 1 garantida | 1,3% + 3 garantidas |
 
 - O equipamento vem do melhor material liberado para o nível do monstro, com 45% de chance de vir um abaixo.
 - 12% dos equipamentos são anel ou colar. A chance de sorte é 20%.
 - Tudo que cai de monstro vem **+0**. Item já refinado, até +6, só como recompensa de [missão](#14-missões). 18% das armas e armaduras vêm com adicional.
 - A cura que cai é maçã até o monstro de nível 4, e poção de vida do 5 em diante.
 - O 3º abate do personagem sempre derruba um item.
-- **Titânio ainda não cai**, só é vendido pela Nina. Para cair, exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço e Ferro hoje só vêm do Mamute Ancestral e do Urso Dourado.
+- **Titânio** só cai na sala 3 da caverna e no Verme de Pedra (exige monstro de nível 32 ou mais). **Aço e Ferro** caem em toda a caverna, no Mamute Ancestral e no Urso Dourado.
 
 ## 7. Itens
 
@@ -454,7 +458,8 @@ Com força 45 e agilidade 25, a arma, o escudo e as armaduras passam a ser de Br
 
 - **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
 - Andar ou atacar não desliga: ele espera e retoma.
-- Usa Meia-lua, Rodopio e Brado, e nunca procura o Mamute Ancestral nem monstros mais de 4 níveis acima do seu, a não ser que eles ataquem.
+- Usa Meia-lua, Rodopio e Brado, e nunca procura os chefes nem monstros mais de 4 níveis acima do seu, a não ser que eles ataquem.
+- **Caverna:** se o ponto de caça for lá dentro, ele entra e sai pela porta sozinho. Ele não desvia do tremor do chefe: perto do covil, morre.
 - Pega moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados.
 - Sem poção de vida, vai à vila, compra e volta, se a opção estiver ligada e houver moedas.
 
@@ -472,6 +477,7 @@ Com força 45 e agilidade 25, a arma, o escudo e as armaduras passam a ser de Br
 | Fórmulas do personagem | `js/jogo/personagem.js` |
 | Combate e chances de drop | `js/jogo/combate.js` |
 | Automático | `js/jogo/automatico.js` |
+| Caverna: salas, monstros, portas e chefe | `js/dados/caverna.js`, `js/jogo/caverna.js` e `js/cena/caverna.js` |
 | Missões | `js/dados/missoes.js` e `js/jogo/missoes.js` |
 | Cenário | `js/cena/mapa1.js` |
 | Modelos dos monstros | `js/cena/criaturas.js` |
@@ -495,9 +501,31 @@ O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de
 | Leão | 18 | 10 | 2.500 | 3× Soul, 1× Life |
 | Urso Pardo | 20 | 12 | 3.200 | 3× Soul, 1× Life, 1× Chaos |
 | Mamute Ancestral | 1 | 12 | 4.000 | 3× Bless, 3× Soul, 2× Life, 2× Chaos |
+| Morcego Gigante | 20 | 20 | 6.000 | 3× Bless, 3× Soul, 1× Life, 1× Chaos |
+| Escorpião | 20 | 25 | 8.000 | 4× Soul, 2× Life, 1× Chaos |
+| Aranha-Rainha | 20 | 32 | 11.000 | 5× Soul, 3× Life, 2× Chaos |
+| Verme de Pedra | 1 | 37 | 20.000 | 5× Soul, 4× Life, 4× Chaos |
 
-Toda missão dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20), com esta chance de refino:
+Toda missão dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino:
 
 | +0 | +1 | +2 | +3 | +4 | +5 | +6 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 25% | 20% | 17% | 14% | 11% | 8% | 5% |
+
+O painel do Bento tem duas abas: Floresta e Caverna.
+
+## 15. Caverna
+
+A entrada fica na borda norte, em X 98, Y 6, e pede nível 20. Pise na boca para entrar e na luz do dia para sair. O **Mover (M)** leva até a porta. O pergaminho funciona lá dentro.
+
+| Trecho | Monstro | Nível | Quantos | O que cai |
+| --- | --- | --- | --- | --- |
+| Sala 1 | Morcego Gigante | 20 a 25 | 9 | Aço e Ferro |
+| Sala 2 | Escorpião | 26 a 31 | 10 | Aço e Ferro, com o dobro de Soul e Life |
+| Sala 3 | Aranha-Rainha | 32 a 38 | 10 | Titânio, com o triplo de Soul e Life |
+| Covil do Verme | Verme de Pedra | 40 | 1 | Titânio e relíquia garantidos, 3 Chaos |
+
+- **Risco:** tudo ataca primeiro. Os monstros comuns têm 1,6 vez a vida e 1,9 vez o dano de um monstro normal do mesmo nível. Não há área segura.
+- **Verme de Pedra:** anda por baixo da terra e sai para morder. A cada 6 segundos marca um círculo vermelho onde você está; 1,5 segundo depois o chão treme e tira 80% da sua vida máxima, sem contar defesa nem esquiva. Saia do círculo. Com menos da metade da vida, ele marca 3 círculos de uma vez.
+- **Volta do chefe:** 10 minutos no relógio, mesmo com o jogo fechado. O tempo aparece no canto, na sala 3 e no covil.
+- Morrer na caverna leva de volta à vila.

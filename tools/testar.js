@@ -231,6 +231,168 @@ async function novos(p) {
       })),
   );
 }
+/* caverna (v1.8), em uma terceira página */
+async function caverna(p) {
+  const r = await p.evaluate(() => {
+    const g = __g,
+      r = {},
+      S0 = () => g.S,
+      anda = (s, f) => {
+        for (let i = 0; i < s * 20 && !f?.(); i++) {
+          g.tm += 0.05;
+          g.step(0.05);
+        }
+      };
+    g.fast = true;
+    /* só o que está sendo testado age */
+    for (const m of g.mobs) if (!m.t.cav) m.dead = 1e9;
+    const todos = [...SPOTC.map((s) => [s[1], s[2]]), [VERME.x, VERME.z]];
+    r.preso = todos
+      .filter(([x, z]) => blk(x + CAVX, z) || !g.path(SAIDA.s[0] + CAVX, SAIDA.s[1], x + CAVX, z).length)
+      .map(String);
+    r.porta = g.path(0, 6, ...BOCA.p).length > 0 && !blk(...BOCA.s) && !blk(SAIDA.s[0] + CAVX, SAIDA.s[1]);
+    r.fora = [
+      [CAVX + 30, 0],
+      [CAVX - 79, 0],
+      [CAVX, 79],
+    ].every(([x, z]) => blk(x, z));
+    r.dados =
+      SPOTC.every(([t, , z, l]) => {
+        const s = trecho(z);
+        return MOB[t].ag && MOB[t].cav && t == 11 + s && l >= [20, 26, 32][s] && l <= [25, 31, 38][s];
+      }) && MOB[VERME.m].l == 40;
+    /* nível baixo não entra */
+    g.S.lvl = 19;
+    [g.S.x, g.S.z] = BOCA.s;
+    g.P.path = g.path(g.S.x, g.S.z, ...BOCA.p);
+    anda(4);
+    r.nivel = !naCav(g.S.x);
+    g.S.lvl = 20;
+    g.upd();
+    [g.S.x, g.S.z] = BOCA.s;
+    g.P.path = g.path(g.S.x, g.S.z, ...BOCA.p);
+    anda(6, () => naCav(g.S.x));
+    r.entra = naCav(g.S.x) && g.cx(g.S.x) == 80;
+    draw(0.01);
+    ui();
+    r.luz = emCav && cvg.visible && document.getElementById('zone').textContent == 'Caverna: Sala 1';
+    r.cena = g.mobs.every((m) => !!m.g.parent == naCav(m.hx));
+    /* caminho até a vila sai pela porta */
+    for (const m of g.mobs) m.dead = 1e9;
+    g.P.path = g.path(g.S.x, g.S.z, 0, 6);
+    anda(8, () => !naCav(g.S.x));
+    draw(0.01);
+    r.sai = !naCav(g.S.x) && !emCav && sc.fog.far == 82 && g.mobs.every((m) => !!m.g.parent != naCav(m.hx));
+    /* automático fixo lá dentro: volta sozinho; depois do reset não tenta */
+    const dentro = [CAVX - 2, -43];
+    g.S.fx = [...dentro];
+    g.S.au.fix = true;
+    r.fx = JSON.stringify(limpaSave(JSON.parse(JSON.stringify(g.S))).fx) == JSON.stringify(dentro);
+    [g.S.x, g.S.z] = BOCA.s;
+    if (!g.P.auto) g.setAuto();
+    anda(40, () => !g.P.trip);
+    r.volta = hy(g.S.x - dentro[0], g.S.z - dentro[1]) < 4;
+    g.S.lvl = 1;
+    r.reset = !anchor();
+    g.setAuto();
+    g.S.au.fix = false;
+    g.S.lvl = 40;
+    /* chefe: some por 10 minutos no relógio, mesmo recarregando */
+    const v = verme();
+    v.dead = 0;
+    revive(v);
+    g.S.x = v.x + 3;
+    g.S.z = v.z;
+    drops.slice().forEach(rmDrop);
+    kill(v);
+    const it = drops.filter((d) => d.it).map((d) => d.it);
+    r.drop =
+      it.filter((i) => i.rel).length >= 1 &&
+      it.filter((i) => mats(i.s)[i.t].n == 'Titânio').length >= 2 &&
+      it.every((i) => !i.l) &&
+      drops.filter((d) => d.gem == 'n').length >= 3;
+    const falta = esperaVerme();
+    g.step(0.05);
+    const cb = limpaSave(JSON.parse(JSON.stringify(g.S))).cb;
+    r.hora = falta > 595 && falta <= 600 && v.dead > 590 && cb == g.S.cb;
+    r.cbRuim = limpaSave({ v: 3, cb: 1e15 }).cb <= Date.now() + 6e5 && limpaSave({ v: 3, cb: 'x' }).cb === 0;
+    g.S.cb = Date.now() - 1;
+    g.step(0.05);
+    r.hora = r.hora && !v.dead;
+    /* tremor: parado apanha, quem sai do círculo não */
+    const bate = (foge) => {
+      v.ag = false;
+      v.hx = v.x = CAVX + 4;
+      v.hz = v.z = 62;
+      g.S.x = CAVX + 10;
+      g.S.z = 62;
+      g.P.dead = 0;
+      calc();
+      g.S.hp = g.D.hp;
+      v.tr = 99;
+      v.at = 99;
+      zona(g.S.x, g.S.z, v);
+      if (foge) g.S.z += 5;
+      anda(TREMOR.aviso + 0.2);
+      return g.S.hp / g.D.hp;
+    };
+    r.fuga = bate(true) > 0.95;
+    r.parado = bate(false) < 0.25;
+    r.zonas = !ZON.length;
+    /* missão conta monstro de qualquer nível da sala */
+    g.P.dead = 0;
+    g.S.ms = null;
+    aceitaMissao(9);
+    for (const m of g.mobs.filter((m) => m.t.n == MOB[11].n).slice(0, 5)) kill(m);
+    r.missao = g.S.ms.n == 5 && g.mobs.filter((m) => m.t.n == MOB[11].n).length == 9;
+    g.S.ms = null;
+    /* posição salva dentro da caverna continua valendo ao abrir */
+    g.S.x = 2;
+    g.S.z = 5;
+    g.S.gold = 1e6;
+    return r;
+  });
+  ok('caverna: salas, chefe e portas alcançáveis', r.porta && r.fora && !r.preso.length, r.preso.join(' | '));
+  ok('caverna: tudo ataca primeiro e o nível sobe por sala', r.dados);
+  ok('caverna: pede nível 20 e a porta leva para dentro', r.nivel && r.entra);
+  ok('caverna: luz, nome da sala e só os bichos do lado certo', r.luz && r.cena);
+  ok('caverna: o caminho para a vila sai pela porta', r.sai);
+  ok('caverna: automático fixo volta para dentro, menos abaixo do nível', r.fx && r.volta && r.reset);
+  ok('chefe da caverna: Titânio, relíquia e Chaos, tudo +0', r.drop);
+  ok('chefe da caverna: volta em 10 minutos no relógio', r.hora && r.cbRuim);
+  ok('tremor: tira 80% de quem fica e nada de quem sai', r.fuga && r.parado && r.zonas);
+  ok('missão da caverna conta todos os níveis', r.missao);
+  await p.evaluate(() => {
+    __g.fast = false;
+    for (const m of __g.mobs) m.dead = 1e9;
+    __g.open('missao');
+  });
+  const cabe = () =>
+    p.evaluate(() => {
+      const e = document.getElementById('pn');
+      return (
+        e.getBoundingClientRect().bottom <= document.getElementById('hud').getBoundingClientRect().top + 1 &&
+        e.scrollHeight <= e.clientHeight + 1
+      );
+    });
+  const c0 = await cabe();
+  await p.click('[data-ma="1"]');
+  if (process.env.BENTO) await p.screenshot({ path: process.env.BENTO });
+  const c1 = (await cabe()) && (await p.locator('#pn [data-ms]').count()) == 4;
+  await p.click('#pn [data-ms="12"]');
+  ok(
+    'Bento: abas Floresta e Caverna cabem e aceitam',
+    c0 && c1 && (await p.evaluate(() => __g.S.ms.i == 12)),
+  );
+  await p.evaluate(() => __g.open('viajar'));
+  if (process.env.MOVER) await p.screenshot({ path: process.env.MOVER });
+  const c2 = await cabe();
+  await p.click('[data-w="-2"]');
+  ok(
+    'Mover leva até a porta da caverna',
+    c2 && (await p.evaluate(() => __g.cx(__g.S.x) == 98 && !naCav(__g.S.x))),
+  );
+}
 (async () => {
   const nav = await chromium.launch({
     executablePath: process.env.CHROME,
@@ -256,7 +418,7 @@ async function novos(p) {
       const f = path.join(raiz, u.pathname == '/' ? 'index.html' : u.pathname);
       return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' });
     });
-    await p.goto('http://jogo/');
+    await p.goto('http://jogo/', { waitUntil: 'commit' });
     await p.waitForFunction(() => window.__g && !document.getElementById('load'), null, { timeout: 90000 });
     await p.evaluate(() => {
       __g.setQ(0);
@@ -264,8 +426,8 @@ async function novos(p) {
     });
     return p;
   };
-  const [p, p2] = await Promise.all([abre(), abre()]);
-  const outra = novos(p2);
+  const [p, p2, p3] = await Promise.all([abre(), abre(), abre()]);
+  const outra = Promise.all([novos(p2), caverna(p3)]);
   const r = await p.evaluate(() => {
     const g = __g,
       r = {};

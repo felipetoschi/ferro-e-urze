@@ -1,6 +1,7 @@
 /* painéis */
 let ssel = null;
-let aba2 = 0;
+let aba2 = 0,
+  msAba = 0;
 const emLoja = () => pan == 'loja' || pan == 'tudo',
   produtos = () => (pan == 'tudo' ? LOJA2(aba2) : SHOP());
 function buy(n) {
@@ -272,7 +273,7 @@ const VP = {
       pc = (x) => x + '%';
     return [
       'Ajustes',
-      `<p>Gráficos</p><div class="row">${['Leve', 'Médio', 'Bonito'].map((n, i) => `<button data-q="${i}" class="${Qv == i ? 'on' : ''}">${n}</button>`).join('')}<button data-sv="1">Exportar / importar save</button></div><div class="row"><span>Analógico e botões na tela</span><button data-tq="1" class="${toqueLigado() ? 'on' : ''}">${toqueLigado() ? 'Sim' : 'Não'}</button></div><h2 style="font-size:24px">Automático</h2><p>Posição</p><div class="row"><button data-f="0" class="${A.fix ? '' : 'on'}">Livre</button><button data-f="1" class="${A.fix ? 'on' : ''}">Fixa</button><button data-f="2">Salvar aqui (P)</button></div><p class="mut">${A.fix ? (S.fx ? 'Fixa em X ' + cx(S.fx[0]) + ', Y ' + cx(S.fx[1]) + ': você pode andar, e depois ele volta para lá.' : 'Nenhuma posição salva ainda. Vá até o ponto e clique em Salvar aqui.') : 'Livre: ande quanto quiser, ele caça onde você parar e não volta.'}</p>` +
+      `<p>Gráficos</p><div class="row">${['Leve', 'Médio', 'Bonito'].map((n, i) => `<button data-q="${i}" class="${Qv == i ? 'on' : ''}">${n}</button>`).join('')}<button data-sv="1">Exportar / importar save</button></div><div class="row"><span>Analógico e botões na tela</span><button data-tq="1" class="${toqueLigado() ? 'on' : ''}">${toqueLigado() ? 'Sim' : 'Não'}</button></div><h2 style="font-size:24px">Automático</h2><p>Posição</p><div class="row"><button data-f="0" class="${A.fix ? '' : 'on'}">Livre</button><button data-f="1" class="${A.fix ? 'on' : ''}">Fixa</button><button data-f="2">Salvar aqui (P)</button></div><p class="mut">${A.fix ? (S.fx ? 'Fixa em ' + onde(...S.fx) + ': você pode andar, e depois ele volta para lá.' : 'Nenhuma posição salva ainda. Vá até o ponto e clique em Salvar aqui.') : 'Livre: ande quanto quiser, ele caça onde você parar e não volta.'}</p>` +
         op('hp', 'Tomar poção de vida abaixo de', [30, 50, 70], pc) +
         op('mp', 'Tomar poção de mana abaixo de', [15, 25, 50], pc) +
         '<!--|-->' +
@@ -290,25 +291,27 @@ const VP = {
   viajar: () => [
     'Mover',
     `<p><b>${fmt(S.gold)}</b> moedas</p><div class="row"><span>Vila</span><button data-w="-1">Ir de graça</button></div>` +
-      MOB.filter((m) => !m.boss && !m.gd)
+      MOB.filter((m) => !m.boss && !m.gd && !m.cav)
         .map(
           (m, t) =>
             `<div class="row"><span>${m.n}<br><small class="mut">nível ${m.l}, ${m.ag ? 'ataca primeiro' : 'passivo'}, pede nível ${Math.max(1, m.l - 3)}<br>X ${cx(SPOT.find((s) => s[0] == t)[1])}, Y ${cx(SPOT.find((s) => s[0] == t)[2])}</small></span><button data-w="${t}" ${S.gold < preco(m.l * 15) || S.lvl < m.l - 3 ? 'disabled' : ''}>${preco(m.l * 15)}</button></div>${t == 3 ? '<!--|-->' : ''}`,
         )
-        .join(''),
+        .join('') +
+      `<div class="row"><span>Caverna<br><small class="mut">nível ${CAVN} a 40, ataca primeiro, pede nível ${CAVN}<br>X ${cx(BOCA.p[0])}, Y ${cx(BOCA.p[1])}</small></span><button data-w="-2" ${S.gold < preco(CAVN * 15) || S.lvl < CAVN ? 'disabled' : ''}>${preco(CAVN * 15)}</button></div>`,
   ],
   missao: () => {
-    const a = missao();
+    const a = missao(),
+      L = MISSOES.map((q, i) => [q, i]).filter(([q]) => !!MOB[q.m].cav == !!msAba);
     return [
       'Bento, o caçador',
       (a
-        ? `<div class="det"><p><b>${MOB[a.m].n}: ${S.ms.n} de ${a.q}</b></p><p class="mut">${missaoPronta() ? 'Missão cumprida.' : 'Ficam em ' + ondeMob(a.m) + '.'}</p><div class="row"><button data-ms="ok" ${missaoPronta() ? '' : 'disabled'}>Receber recompensa</button>${missaoPronta() ? '' : '<button data-ms="no">Desistir</button>'}</div></div>`
+        ? `<div class="det"><p><b>${MOB[a.m].n}: ${S.ms.n} de ${a.q}</b></p><p class="mut">${missaoPronta() ? 'Missão cumprida.' : 'Fica ' + ondeMob(a.m) + '.'}</p><div class="row"><button data-ms="ok" ${missaoPronta() ? '' : 'disabled'}>Receber recompensa</button>${missaoPronta() ? '' : '<button data-ms="no">Desistir</button>'}</div></div>`
         : '<p>Escolha uma missão. Dá para repetir quantas vezes quiser.</p>') +
         msg +
-        '<p class="mut">Toda missão dá também um item de +0 a +6.</p>' +
-        MISSOES.map(
-          (q, i) =>
-            `<div class="row"><span><b>${MOB[q.m].n}: abater ${q.q}</b><br><small class="mut">pede nível ${nivelMissao(q)}, ${ondeMob(q.m)}<br>${fmt(q.o)} moedas, ${joiasMissao(q)}</small></span><button data-ms="${i}" class="${S.ms?.i == i ? 'on' : ''}" ${S.ms || S.lvl < nivelMissao(q) ? 'disabled' : ''}>${S.ms?.i == i ? 'Ativa' : 'Aceitar'}</button></div>${i == 3 ? '<!--|-->' : ''}`,
+        `<div class="row abas">${['Floresta', 'Caverna'].map((n, i) => `<button data-ma="${i}" class="${msAba == i ? 'on' : ''}">${n}</button>`).join('')}<small class="mut">Toda missão dá também um item de +0 a +6.</small></div>` +
+        L.map(
+          ([q, i], n) =>
+            `<div class="row"><span><b>${MOB[q.m].n}: abater ${q.q}</b><br><small class="mut">pede nível ${nivelMissao(q)}, ${ondeMob(q.m)}<br>${fmt(q.o)} moedas, ${joiasMissao(q)}</small></span><button data-ms="${i}" class="${S.ms?.i == i ? 'on' : ''}" ${S.ms || S.lvl < nivelMissao(q) ? 'disabled' : ''}>${S.ms?.i == i ? 'Ativa' : 'Aceitar'}</button></div>${n == (msAba ? 1 : 3) ? '<!--|-->' : ''}`,
         ).join(''),
     ];
   },
@@ -474,6 +477,10 @@ $('pn').onclick = (e) => {
     return show();
   }
   if (d.w) return travel(+d.w);
+  if (d.ma) {
+    msAba = +d.ma;
+    return show();
+  }
   if (d.h) {
     ssel = +d.h;
     sel = null;

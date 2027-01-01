@@ -1,10 +1,14 @@
 /* colisão + caminho */
 const N = HALF * 2 + 1,
-  GRD = new Uint8Array(N * N);
+  GRD = new Uint8Array(N * N),
+  /* a caverna tem a própria grade; desl() é o quanto ela está deslocada no mundo */
+  GRC = new Uint8Array(N * N),
+  desl = (x) => (naCav(x) ? CAVX : 0);
 const blk = (x, z) => {
-  const i = Math.round(x) + HALF,
+  const o = desl(x),
+    i = Math.round(x - o) + HALF,
     j = Math.round(z) + HALF;
-  return i < 1 || j < 1 || i > N - 2 || j > N - 2 || GRD[j * N + i];
+  return i < 1 || j < 1 || i > N - 2 || j > N - 2 || (o ? GRC : GRD)[j * N + i];
 };
 for (const [x, z, r] of OB)
   for (let i = -6; i < 7; i++)
@@ -19,6 +23,8 @@ for (let x = -HALF; x <= HALF; x++)
     const d = rvD(x, z);
     if (d > 1.8 && d < 6.4 && brL(x, z)[1] > 2.05) GRD[(z + HALF) * N + x + HALF] = 1;
   }
+for (let x = -HALF; x <= HALF; x++)
+  for (let z = -HALF; z <= HALF; z++) if (cavD(x, z) > -0.5) GRC[(z + HALF) * N + x + HALF] = 1;
 const los = (x, z, a, b) => {
   const d = hy(a - x, b - z),
     n = Math.ceil(d * 2);
@@ -29,6 +35,10 @@ const pv = new Int32Array(N * N),
   qu = new Int32Array(N * N),
   D8 = [1, -1, N, -N, N + 1, N - 1, -N + 1, -N - 1];
 function path(x, z, a, b) {
+  const o = desl(x),
+    gr = o ? GRC : GRD;
+  /* destino do outro lado: vai até a porta */
+  if (desl(a) != o) [a, b] = o ? [SAIDA.p[0] + CAVX, SAIDA.p[1]] : BOCA.p;
   if (blk(a, b)) {
     let f = null;
     for (let r = 1; r < 7 && !f; r++)
@@ -42,7 +52,7 @@ function path(x, z, a, b) {
   }
   if (los(x, z, a, b)) return [[a, b]];
   pv.fill(-1);
-  const id = (x, z) => (Math.round(z) + HALF) * N + Math.round(x) + HALF,
+  const id = (x, z) => (Math.round(z) + HALF) * N + Math.round(x - o) + HALF,
     s = id(x, z),
     e = id(a, b);
   let h = 0,
@@ -54,7 +64,7 @@ function path(x, z, a, b) {
     if (c == s) break;
     for (const d of D8) {
       const n = c + d;
-      if (n > 0 && n < N * N && pv[n] < 0 && (!GRD[n] || n == s) && n % N > 0 && n % N < N - 1) {
+      if (n > 0 && n < N * N && pv[n] < 0 && (!gr[n] || n == s) && n % N > 0 && n % N < N - 1) {
         pv[n] = c;
         qu[t++] = n;
       }
@@ -65,18 +75,18 @@ function path(x, z, a, b) {
   let c = s;
   while (c != e) {
     c = pv[c];
-    w.push([(c % N) - HALF, ((c / N) | 0) - HALF]);
+    w.push([(c % N) - HALF + o, ((c / N) | 0) - HALF]);
   }
   w.push([a, b]);
-  const o = [];
+  const r = [];
   let p = [x, z],
     i = 0;
   while (i < w.length) {
     let j = Math.min(w.length - 1, i + 30);
     while (j > i && !los(p[0], p[1], w[j][0], w[j][1])) j--;
-    o.push((p = w[j]));
+    r.push((p = w[j]));
     i = j + 1;
   }
-  return o;
+  return r;
 }
 const inTown = (x, z) => Math.abs(x) < TOWN + 1 && Math.abs(z) < TOWN + 1;

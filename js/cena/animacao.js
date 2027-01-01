@@ -652,7 +652,8 @@ function passoBicho(l, fase, amp, galope) {
   } else if (u.tl) l.rotation.set(-amp * 0.35, Math.sin(tm * 2.2 + fase * 0.3) * 0.3, 0);
   else if (u.cab !== undefined) l.rotation.set(u.cab + Math.sin(fase) * amp * 0.16, 0, 0);
 }
-const PESADO = { bear: 1, mammoth: 1 };
+const PESADO = { bear: 1, mammoth: 1 },
+  CAVE = { bat: 1, scorpion: 1, worm: 1 };
 function animaMonstro(m, dt) {
   const g = m.g,
     K = m.t.k,
@@ -665,13 +666,13 @@ function animaMonstro(m, dt) {
     if (!g.visible) return;
     const q = Math.min(1, t / 0.38),
       tomba = q * q + (t > 0.38 ? Math.sin(Math.min(1, (t - 0.38) / 0.22) * 3.14) * -0.1 : 0),
-      vira = K == 'spider' ? 3.05 : 1.5;
+      vira = K == 'spider' ? 3.05 : K == 'worm' ? 1.1 : 1.5;
     g.rotation.x *= 1 - mola(12, dt);
     g.rotation.z = tomba * vira;
     g.position.y =
       brY(m.x, m.z) +
       Math.sin(q * 3.14) * 0.35 * es +
-      (K == 'spider' ? q * 1.1 : PESADO[K] ? q * 0.5 : q * 0.25) * es -
+      (K == 'spider' ? q * 1.1 : K == 'bat' ? -q * 1.1 : PESADO[K] ? q * 0.5 : q * 0.25) * es -
       Math.max(0, t - 0.8) * 3.2 * es;
     for (const l of m.L) {
       const u = l.userData;
@@ -698,7 +699,7 @@ function animaMonstro(m, dt) {
     /* tranco para trás ao apanhar */
     tr = m.rc > 0 ? Math.sin((m.rc / 0.28) * 3.14) : 0,
     an = m.an,
-    galope = m.ag && !PESADO[K] && K != 'frog',
+    galope = m.ag && !PESADO[K] && !CAVE[K] && K != 'frog',
     pes = PESADO[K],
     fr = m.fr || 0;
   let frente = bo * 0.85 - pre * 0.3,
@@ -715,6 +716,17 @@ function animaMonstro(m, dt) {
     frente = bo * 1.05 - pre * 0.4;
   } else if (K == 'snake') {
     frente = bo * 0.15;
+  } else if (K == 'bat') {
+    /* paira, sobe um pouco e mergulha */
+    alto = Math.sin(tm * 3 + m.hx) * 0.14 + pre * 0.5 - bo * 0.5;
+    inc = an * 0.25 - pre * 0.5 + bo * 0.5;
+  } else if (K == 'scorpion') {
+    frente = bo * 0.35 - pre * 0.2;
+  } else if (K == 'worm') {
+    /* anda por baixo da terra e sai quando para */
+    alto = -an * 4.4 * es;
+    frente = 0;
+    if (an > 0.3 && R() < dt * 14) spark(m.x + (R() - 0.5) * 2, 0.2, m.z + (R() - 0.5) * 2, 0x9a8468, 2);
   } else if (K == 'spider') {
     inc = -pre * 0.4 + bo * 0.18;
     alto = bo * (1 - bo) * 0.8;
@@ -760,6 +772,40 @@ function animaMonstro(m, dt) {
         -d * (pre * 1.1 - bo * 0.5),
         Math.sin(f) * 0.4 * an,
         lado * (Math.max(0, Math.cos(f)) * 0.3 * an + d * pre * 0.4),
+      );
+      return;
+    }
+    if (u.as) {
+      const f = tm * (an > 0.5 ? 15 : 11) + m.hx;
+      l.rotation.set(0, 0, u.as * (Math.sin(f) * (0.65 - pre * 0.35) + 0.12 + pre * 0.5));
+      return;
+    }
+    if (u.pz) {
+      l.rotation.set(
+        -pre * 0.5 + bo * 0.1,
+        u.pz * (0.12 * Math.sin(tm * 1.7 + m.hx) + pre * 0.55 - bo * 0.5),
+        0,
+      );
+      return;
+    }
+    if (u.cd) {
+      /* cauda: curvada por cima; recua e espeta */
+      l.rotation.set(
+        (u.cd == 1 ? 0.75 : 0.5) +
+          Math.sin(tm * 1.6 + u.cd * 0.5) * 0.04 -
+          pre * 0.12 +
+          bo * (u.cd < 4 ? 0.2 : -0.12),
+        Math.sin(tm * 1.3 + m.hx) * 0.05,
+        0,
+      );
+      return;
+    }
+    if (u.vm) {
+      const k = u.vm / 7;
+      l.rotation.set(
+        Math.sin(tm * 1.3 + u.vm * 0.6) * 0.04 + k * 0.05 - pre * 0.12 + bo * 0.2,
+        0,
+        Math.sin(tm * 0.9 + u.vm * 0.5) * 0.07 * (1 - pre - bo),
       );
       return;
     }

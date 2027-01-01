@@ -1,6 +1,7 @@
 /* desenho */
 function draw(dt) {
   tm += dt;
+  if (emCav != naCav(S.x)) trocaMundo();
   animaJogador(dt);
   for (const k in H.mt) {
     const m = H.mt[k],
@@ -50,6 +51,7 @@ function draw(dt) {
     }
   }
   for (const d of drops) d.m.rotation.y += dt * 2;
+  desenhaZonas();
   const k = (innerWidth < innerHeight ? 44 : 34) * zoom;
   cam.position.set(S.x + k * 0.5, k * 0.78, S.z + k * 0.5);
   cam.lookAt(S.x, 1, S.z);

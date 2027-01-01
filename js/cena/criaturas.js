@@ -67,6 +67,25 @@ function model(t) {
       (x, y) => y > 0.6,
       0.7,
     );
+    /* a rainha tem coroa de espinhos e o abdome maior */
+    if (t.v) {
+      add(g, 's', d, 0, 0.9, -0.85, 1.4, 1.2, 1.5);
+      for (let i = 0; i < 7; i++)
+        add(
+          g,
+          'k',
+          M(0xe0b860, { roughness: 0.4 }),
+          (i - 3) * 0.09,
+          0.88 - Math.abs(i - 3) * 0.035,
+          0.34,
+          0.07,
+          0.42 - Math.abs(i - 3) * 0.05,
+          0.07,
+          -0.25,
+          0,
+          (3 - i) * 0.16,
+        );
+    }
     for (let i = 0; i < 4; i++)
       add(
         g,
@@ -242,6 +261,305 @@ function model(t) {
       add(l, 'd', d, 0, r * 1.72 - 0.2, -c / 2, r * 1.3, r * 0.5, c * 0.9);
       q = l;
     }
+  }
+  if (t.k == 'bat') {
+    /* fica no ar: o corpo já nasce alto e as asas são peças que batem */
+    const y = 1.5,
+      pele = M(dk(0.45), { roughness: 0.9 }),
+      os = M(dk(0.8));
+    add(g, 's', m, 0, y, 0, 0.5, 0.56, 0.7);
+    fur(g, d, 46, [0, y, 0], [0.24, 0.26, 0.33], 0.16, 0.08, () => 1, 0.8);
+    fur(g, lt, 20, [0, y + 0.02, 0.22], [0.2, 0.2, 0.14], 0.14, 0.08, (x, yy, z) => z > 0, 0);
+    const hd = part(g, 0, y + 0.2, 0.42, { cab: 0 });
+    add(hd, 's', m, 0, 0, 0, 0.42, 0.4, 0.4);
+    add(hd, 's', lt, 0, -0.06, 0.2, 0.2, 0.15, 0.16);
+    add(hd, 'o', d, 0, 0, 0.27, 0.1, 0.1, 0.05);
+    for (const s of S2) {
+      add(hd, 'k', m, s * 0.16, 0.34, -0.04, 0.24, 0.56, 0.1, -0.15, 0, -s * 0.28);
+      add(hd, 'k', M(0xb0707a), s * 0.16, 0.31, 0.005, 0.15, 0.42, 0.07, -0.15, 0, -s * 0.28);
+      add(hd, 'o', eb(0xff4a2a, 2.4), s * 0.12, 0.06, 0.17, 0.09);
+      add(hd, 'k', M(0xf6ecd2), s * 0.05, -0.15, 0.25, 0.04, 0.13, 0.04, 3.14);
+      tube(
+        g,
+        d,
+        [
+          [s * 0.1, y - 0.22, -0.12],
+          [s * 0.12, y - 0.45, -0.16],
+        ],
+        0.05,
+        0.03,
+        3,
+        5,
+      );
+      /* asa: braço, três dedos e a pele recortada entre eles */
+      const a = part(g, s * 0.2, y + 0.1, 0.1, { as: s }),
+        D3 = [
+          [1.75, 0.1, 0.25],
+          [1.6, -0.05, -0.55],
+          [0.95, -0.05, -0.95],
+          [0.05, -0.05, -0.55],
+        ];
+      tube(
+        a,
+        os,
+        [
+          [0, 0, 0],
+          [s * 0.45, 0.22, 0.2],
+          [s * 0.8, 0.2, 0.3],
+        ],
+        0.06,
+        0.045,
+        6,
+        6,
+      );
+      for (const [x, yy, z] of D3.slice(0, 3))
+        tube(
+          a,
+          os,
+          [
+            [s * 0.8, 0.2, 0.3],
+            [s * (0.8 + x) * 0.52, 0.18, (0.3 + z) * 0.55],
+            [s * x, yy, z],
+          ],
+          0.035,
+          0.014,
+          6,
+          5,
+        );
+      add(a, 'k', M(0xf6ecd2), s * 0.84, 0.3, 0.36, 0.06, 0.16, 0.06);
+      const P = [],
+        o = [s * 0.8, 0.19, 0.3],
+        L = [[0, 0, 0.1], o];
+      for (let i = 0; i < 3; i++) {
+        const [b, c] = [D3[i], D3[i + 1]],
+          k = [(b[0] + c[0]) * 0.46, (b[1] + c[1]) / 2 + 0.03, ((b[2] + c[2]) / 2) * 0.82];
+        for (const t3 of [
+          [o, [s * b[0], b[1], b[2]], [s * k[0], k[1], k[2]]],
+          [o, [s * k[0], k[1], k[2]], [s * c[0], c[1], c[2]]],
+        ])
+          P.push(t3);
+      }
+      P.push([L[0], L[1], [s * D3[3][0], D3[3][1], D3[3][2]]]);
+      const v = P.flatMap((q) => (s > 0 ? q : [q[0], q[2], q[1]])).flat(),
+        q = new T.BufferGeometry();
+      /* duas faces, para aparecer por cima e por baixo */
+      const w = [];
+      for (let i = 0; i < v.length; i += 9)
+        w.push(...v.slice(i, i + 3), ...v.slice(i + 6, i + 9), ...v.slice(i + 3, i + 6));
+      q.setAttribute('position', new T.Float32BufferAttribute([...v, ...w], 3));
+      q.computeVertexNormals();
+      q.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(((v.length * 2) / 3) * 2), 2));
+      add(a, q, pele, 0, 0, 0);
+    }
+  }
+  if (t.k == 'scorpion') {
+    const casca = M(t.c, { roughness: 0.35 }),
+      esc = M(dk(0.5), { roughness: 0.35 }),
+      fer = M(0x1c1210, { roughness: 0.25 });
+    add(g, 's', casca, 0, 0.42, 0.42, 0.86, 0.42, 0.8);
+    add(g, 's', esc, 0, 0.56, 0.44, 0.5, 0.2, 0.5);
+    for (let i = 0; i < 6; i++) {
+      const w = 0.92 - Math.abs(i - 1.5) * 0.09;
+      add(g, 's', i % 2 ? casca : esc, 0, 0.43, 0.14 - i * 0.2, w, 0.4, 0.3);
+    }
+    for (const s of S2) {
+      add(g, 'o', eb(0xffc832, 2), s * 0.1, 0.63, 0.66, 0.09);
+      add(g, 'o', eb(0xffc832, 2), s * 0.26, 0.55, 0.72, 0.06);
+      add(g, 'k', fer, s * 0.1, 0.36, 0.86, 0.12, 0.2, 0.12, 1.9);
+      for (let i = 0; i < 4; i++) {
+        const l = part(g, s * 0.34, 0.42, 0.42 - i * 0.24, { y: 1 }),
+          z = (1.3 - i) * 0.34;
+        tube(
+          l,
+          esc,
+          [
+            [0, 0, 0],
+            [s * 0.36, 0.34, z * 0.5],
+            [s * 0.6, 0.24, z * 0.85],
+          ],
+          0.07,
+          0.05,
+          6,
+          6,
+        );
+        tube(
+          l,
+          casca,
+          [
+            [s * 0.58, 0.26, z * 0.83],
+            [s * 0.82, -0.08, z * 1.1],
+            [s * 0.92, -0.42, z * 1.2],
+          ],
+          0.055,
+          0.014,
+          6,
+          6,
+        );
+      }
+      /* pinça */
+      const p = part(g, s * 0.34, 0.45, 0.68, { pz: s });
+      tube(
+        p,
+        casca,
+        [
+          [0, 0, 0],
+          [s * 0.34, 0.1, 0.16],
+          [s * 0.42, 0.06, 0.46],
+        ],
+        0.09,
+        0.08,
+        7,
+        7,
+      );
+      add(p, 's', casca, s * 0.38, 0.07, 0.68, 0.34, 0.26, 0.5, 0, -s * 0.15);
+      tube(
+        p,
+        esc,
+        [
+          [s * 0.5, 0.07, 0.84],
+          [s * 0.56, 0.07, 1.1],
+          [s * 0.38, 0.07, 1.3],
+        ],
+        0.085,
+        0.018,
+        7,
+        6,
+      );
+      tube(
+        p,
+        esc,
+        [
+          [s * 0.27, 0.07, 0.84],
+          [s * 0.2, 0.07, 1.05],
+          [s * 0.3, 0.07, 1.22],
+        ],
+        0.07,
+        0.016,
+        7,
+        6,
+      );
+    }
+    /* cauda em gomos: sobe e curva por cima do corpo */
+    let q = g;
+    for (let i = 0; i < 6; i++) {
+      const l = part(q, 0, i ? 0 : 0.45, i ? -0.34 : -0.9, { cd: i + 1 });
+      add(l, 's', i % 2 ? esc : casca, 0, 0, -0.17, 0.34 - i * 0.025, 0.32 - i * 0.02, 0.44);
+      q = l;
+    }
+    add(q, 's', casca, 0, 0, -0.42, 0.3, 0.3, 0.34);
+    tube(
+      q,
+      fer,
+      [
+        [0, 0, -0.52],
+        [0, 0.1, -0.72],
+        [0, 0.02, -0.92],
+      ],
+      0.09,
+      0.012,
+      7,
+      7,
+    );
+    add(q, 'o', eb(0x9aff5a, 1.6), 0, 0.02, -0.92, 0.07);
+  }
+  if (t.k == 'worm') {
+    /* coluna de gomos de pedra saindo do chão; a boca fica no alto */
+    const pd = M(t.c, { roughness: 0.95 }),
+      pe = M(dk(0.6), { roughness: 0.95 }),
+      car = M(0x8a2a22, { roughness: 0.4 }),
+      br = eb(0xff6a2a, 1.8);
+    let q = g;
+    const n = 7,
+      c = 0.5;
+    for (let i = 0; i < n; i++) {
+      const l = part(q, 0, i ? c : -0.5, 0, { vm: i + 1 }),
+        r = 0.72 - i * 0.035;
+      add(l, 's', car, 0, c / 2, 0, r * 1.75, c * 1.5, r * 1.75);
+      for (let k = 0; k < 9; k++) {
+        const a = k * 0.698 + i * 0.35;
+        add(
+          l,
+          k % 2 ? 'r' : 'r2',
+          k % 3 ? pd : pe,
+          Math.sin(a) * r * 0.86,
+          c * 0.5,
+          Math.cos(a) * r * 0.86,
+          r * 0.78,
+          c * 1.12,
+          r * 0.62,
+          0,
+          a,
+        );
+      }
+      for (const a of [0.5, 2.6, 4.7])
+        add(l, 'd', br, Math.sin(a + i) * r * 1.02, c * 0.95, Math.cos(a + i) * r * 1.02, 0.13, 0.24, 0.13);
+      if (i % 2)
+        for (let k = 0; k < 5; k++)
+          add(
+            l,
+            'k',
+            pe,
+            Math.sin(k * 1.257) * r * 1.1,
+            c * 0.6,
+            Math.cos(k * 1.257) * r * 1.1,
+            0.2,
+            0.5,
+            0.2,
+            Math.cos(k * 1.257) * 0.9,
+            0,
+            -Math.sin(k * 1.257) * 0.9,
+          );
+      q = l;
+    }
+    const hd = part(q, 0, c, 0, { cab: 0.5 });
+    add(hd, 's', pd, 0, 0.1, 0, 1.3, 0.6, 1.3);
+    for (let k = 0; k < 10; k++) {
+      const a = k * 0.628;
+      add(
+        hd,
+        k % 2 ? 'r' : 'r2',
+        k % 2 ? pd : pe,
+        Math.sin(a) * 0.56,
+        0.3,
+        Math.cos(a) * 0.56,
+        0.5,
+        0.75,
+        0.4,
+        0,
+        a,
+      );
+      /* dentes em duas voltas, virados para dentro */
+      add(
+        hd,
+        'k',
+        M(0xe8dcc0),
+        Math.sin(a) * 0.45,
+        0.72,
+        Math.cos(a) * 0.45,
+        0.13,
+        0.5,
+        0.13,
+        -Math.cos(a) * 0.5,
+        0,
+        Math.sin(a) * 0.5,
+      );
+      add(
+        hd,
+        'k',
+        M(0xe8dcc0),
+        Math.sin(a + 0.3) * 0.3,
+        0.6,
+        Math.cos(a + 0.3) * 0.3,
+        0.09,
+        0.34,
+        0.09,
+        -Math.cos(a + 0.3) * 0.6,
+        0,
+        Math.sin(a + 0.3) * 0.6,
+      );
+    }
+    add(hd, 's', car, 0, 0.42, 0, 1, 0.5, 1);
+    add(hd, 's', br, 0, 0.6, 0, 0.42, 0.24, 0.42);
   }
   if (['wolf', 'boar', 'cat', 'bear', 'mammoth', 'horse'].includes(t.k))
     quadrupede(g, t, { m, d, lt, part, S2 });

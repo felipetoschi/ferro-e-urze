@@ -10,7 +10,11 @@ const MISSOES = [
   { m: 6, q: 18, o: 2500, g: { r: 3, s: 1 } },
   { m: 7, q: 20, o: 3200, g: { r: 3, s: 1, n: 1 } },
   { m: 8, q: 1, o: 4000, g: { t: 3, r: 3, s: 2, n: 2 } },
+  { m: 11, q: 20, o: 6000, g: { t: 3, r: 3, s: 1, n: 1 } },
+  { m: 12, q: 20, o: 8000, g: { r: 4, s: 2, n: 1 } },
+  { m: 13, q: 20, o: 11000, g: { r: 5, s: 3, n: 2 } },
+  { m: 14, q: 1, o: 20000, g: { r: 5, s: 4, n: 4 } },
 ];
 /* chance de cada refino do item da missão, do +0 ao +6 (soma 1) */
 const REFMIS = [0.25, 0.2, 0.17, 0.14, 0.11, 0.08, 0.05];
-const nivelMissao = (q) => Math.max(1, MOB[q.m].l - 3);
+const nivelMissao = (q) => Math.max(MOB[q.m].cav ? CAVN : 1, MOB[q.m].l - 3);

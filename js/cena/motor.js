@@ -12,7 +12,8 @@ const cam = new T.PerspectiveCamera(34, 1, 1, 140);
 /* câmera sempre perto: do mais perto ao limite são 3 voltas da roda do mouse */
 const ZOOM = [0.55, 0.55 * 1.1 ** 3];
 let zoom = ZOOM[1];
-sc.add(new T.HemisphereLight(C(0xd6e8ff), C(0x55602f), 0.85));
+const hemi = new T.HemisphereLight(C(0xd6e8ff), C(0x55602f), 0.85);
+sc.add(hemi);
 const sun = new T.DirectionalLight(C(0xffdca6), 3);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -20,7 +21,7 @@ Object.assign(sun.shadow.camera, { left: -27, right: 27, top: 27, bottom: -27, n
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.035;
 sc.add(sun, sun.target);
-const envOf = (r) => {
+const envOf = (r, k = 1) => {
   const s = new T.Scene(),
     g = new T.SphereGeometry(10, 24, 16),
     p = g.attributes.position,
@@ -32,13 +33,13 @@ const envOf = (r) => {
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i) / 10;
     y > 0 ? o.copy(b).lerp(a, Math.min(1, y * 1.6)) : o.copy(b).lerp(d, Math.min(1, -y * 4));
-    c.push(o.r, o.g, o.b);
+    c.push(o.r * k, o.g * k, o.b * k);
   }
   g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
   s.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: 1 })));
   const l = new T.Mesh(
     new T.SphereGeometry(1.6, 12, 8),
-    new T.MeshBasicMaterial({ color: new T.Color(9, 7.5, 5) }),
+    new T.MeshBasicMaterial({ color: new T.Color(9 * k, 7.5 * k, 5 * k) }),
   );
   l.position.set(-5, 6, 3);
   s.add(l);
@@ -47,7 +48,10 @@ const envOf = (r) => {
   q.dispose();
   return t;
 };
-sc.environment = envOf(ren);
+/* reflexo da floresta e, mais escuro, o da caverna */
+const envF = envOf(ren),
+  envC = envOf(ren, 0.22);
+sc.environment = envF;
 let sd = 7;
 const sr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 /* texturas pintadas em código */

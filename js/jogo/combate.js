@@ -1,11 +1,13 @@
 /* combate */
 function kill(m) {
+  if (m.t.boss && m.t.cav) S.cb = Date.now() + VERME.min * 6e4;
   m.dead = m.t.boss ? 90 : 9 + R() * 5;
   m.dt = 0;
   S.kills++;
   contaMissao(m);
   if (P.tgt == m) P.tgt = null;
   const l = m.t.l,
+    jo = m.t.jo || 1,
     b = m.t.boss || m.t.gd == 2;
   gain(Math.floor(mxp(l) * (b ? 25 : m.el ? 5 : 1)));
   if (D.vamp) S.hp = Math.min(D.hp, S.hp + D.hp * D.vamp);
@@ -22,14 +24,16 @@ function kill(m) {
       it: R() < 0.65 ? mk('poh', l < 5 ? 0 : t + 1, 0, { q: ri(1, 3) }) : mk('pom', t, 0, { q: ri(1, 3) }),
     });
   }
-  if (l > 6 && R() < (m.el ? 0.2 : 0.012)) drop(m.x, m.z, { gem: 's' });
+  if (l > 6 && R() < (m.el ? 0.2 : 0.012 * jo)) drop(m.x, m.z, { gem: 's' });
   if (R() < (m.el ? 0.4 : 0.035)) drop(m.x, m.z, { gem: 't' });
-  if (l > 4 && R() < (m.el ? 0.3 : 0.022)) drop(m.x, m.z, { gem: 'r' });
+  if (l > 4 && R() < (m.el ? 0.3 : 0.022 * jo)) drop(m.x, m.z, { gem: 'r' });
   if (l > 9 && R() < (m.el ? 0.2 : 0.013)) drop(m.x, m.z, { gem: 'n' });
   if (b) {
-    drop(m.x, m.z, { it: rndItem(20, true) });
-    drop(m.x, m.z, { it: rndItem(l) });
-    for (const g of 'trns') drop(m.x, m.z, { gem: g });
+    /* o chefe da caverna garante o melhor material e mais 2 joias de Chaos */
+    const c = m.t.cav;
+    drop(m.x, m.z, { it: rndItem(c ? l : 20, true, false, c) });
+    drop(m.x, m.z, { it: rndItem(l, false, false, c) });
+    for (const g of c ? 'trnsnn' : 'trns') drop(m.x, m.z, { gem: g });
     big('Derrotou: ' + m.t.n + '!');
     chord([400, 500, 600, 800]);
   }
@@ -179,11 +183,13 @@ function hitP(m) {
   if (R() < D.dodge) return float(S.x, 3, S.z, 'esquivou', '#8ff0de');
   const d = Math.max(
     1,
-    Math.floor(
-      ((6 + m.t.l * 3.3) * (m.t.boss || m.t.gd == 2 ? 2.2 : m.el ? 1.3 : 1) * (0.8 + R() * 0.4) * 100) /
-        (100 + D.def * 1.5),
-    ),
+    Math.floor(((6 + m.t.l * 3.3) * (m.el ? 1.3 : mdn(m.t)) * (0.8 + R() * 0.4) * 100) / (100 + D.def * 1.5)),
   );
+  fere(d);
+}
+/* tira d de vida do jogador */
+function fere(d) {
+  if (P.dead) return;
   S.hp -= d;
   P.dor = 0.25;
   float(S.x, 2.8, S.z, '-' + d, '#ff8a7a');
@@ -204,7 +210,9 @@ function hitP(m) {
   }
   ui();
 }
-const cx = (v) => Math.round(v + HALF),
+/* coordenada que aparece na tela, e o texto de um lugar */
+const cx = (v) => Math.round(v - desl(v) + HALF),
+  onde = (x, z) => 'X ' + cx(x) + ', Y ' + cx(z) + (naCav(x) ? ' da caverna' : ''),
   KD = {},
   JOY = { x: 0, y: 0 },
   wk = () => KD.w || KD.a || KD.s || KD.d || JOY.x || JOY.y;
@@ -256,7 +264,8 @@ function wasd(dt) {
   return true;
 }
 const anchor = () => {
-  if (!S.au.fix || !S.fx) return false;
+  /* depois de um reset, a posição dentro da caverna espera o nível voltar */
+  if (!S.au.fix || !S.fx || (naCav(S.fx[0]) && S.lvl < CAVN)) return false;
   [P.ax, P.az] = S.fx;
   P.an = true;
   return true;
@@ -266,7 +275,7 @@ function savePos() {
   S.fx = [S.x, S.z];
   S.au.fix = true;
   anchor();
-  log('Posição salva: X ' + cx(S.x) + ', Y ' + cx(S.z) + '. O automático volta para cá.', '#5fd3c0');
+  log('Posição salva: ' + onde(S.x, S.z) + '. O automático volta para cá.', '#5fd3c0');
   ui();
   show();
 }

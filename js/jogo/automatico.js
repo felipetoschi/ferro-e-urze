@@ -82,6 +82,11 @@ function autoStep() {
     return;
   }
   if (P.trip == 'back') {
+    if (naCav(P.ax) && !naCav(S.x) && S.lvl < CAVN) {
+      P.trip = null;
+      P.an = false;
+      return;
+    }
     if (far(P.ax, P.az) < 3) {
       P.trip = null;
       P.path = [];
@@ -146,7 +151,7 @@ const setAuto = () => {
       t = inTown(S.x, S.z);
     if (f) {
       if (hy(S.x - P.ax, S.z - P.az) > 3) P.trip = 'back';
-      log('Automático fixo em X ' + cx(P.ax) + ', Y ' + cx(P.az) + '.', '#5fd3c0');
+      log('Automático fixo em ' + onde(P.ax, P.az) + '.', '#5fd3c0');
     } else if (t) log('Automático livre ligado. Ande até os monstros e ele começa sozinho.', '#5fd3c0');
     else {
       P.ax = S.x;
@@ -175,17 +180,21 @@ function grab() {
     take(d);
   }
 }
+/* t: posição em MOB, -1 vila, -2 porta da caverna */
 function travel(t) {
   const sp = SPOT.find((s) => s[0] == t),
-    l = t < 0 ? 0 : MOB[t].l,
+    l = t == -2 ? CAVN : t < 0 ? 0 : MOB[t].l,
     c = l && preco(l * 15);
-  if (P.dead || S.gold < c || S.lvl < l - 3) return;
+  if (P.dead || S.gold < c || S.lvl < (t == -2 ? l : l - 3)) return;
   S.gold -= c;
   clr();
   P.trip = null;
   P.man = false;
   P.act = null;
-  if (t < 0) {
+  if (t == -2) {
+    [S.x, S.z] = BOCA.s;
+    P.man = P.auto;
+  } else if (t < 0) {
     S.x = 0;
     S.z = 6;
   } else {

@@ -53,6 +53,9 @@ function start(d) {
   setQ(S.q === undefined ? (matchMedia('(pointer:coarse)').matches ? 1 : 2) : S.q);
   for (const [t, x, z] of SPOT) spawn(t, x, z);
   spawn(8, ...MAMUTE);
+  for (const [t, x, z, l] of SPOTC) spawn(t, x + CAVX, z, l);
+  spawn(VERME.m, VERME.x + CAVX, VERME.z);
+  arrumaVerme();
   relevo();
   aplicaToque();
   calc();

@@ -146,16 +146,16 @@ function take(d) {
   rmDrop(d);
   upd();
 }
-/* q: recompensa de missão, sempre do melhor material e de +0 a +6. Monstro derruba só +0 */
-function rndItem(l, rel, q) {
+/* top: sempre o melhor material (chefe da caverna). q: recompensa de missão, sempre do melhor material e de +0 a +6. Monstro derruba só +0 */
+function rndItem(l, rel, q, top) {
   let ref = 0;
   if (q) for (let r = R(); ref < 6 && (r -= REFMIS[ref]) >= 0;) ref++;
   const grau = (L) => {
     let t = 0;
     L.forEach((m, i) => l >= m.lv - 4 && (t = i));
-    return !q && t && R() < 0.45 ? t - 1 : t;
+    return !q && !top && t && R() < 0.45 ? t - 1 : t;
   };
-  if (R() < 0.12)
+  if (!top && R() < 0.12)
     return mk(R() < 0.6 ? 'anel' : 'colar', grau(TARMA), ref, {
       luck: R() < 0.2,
       rel: rel ? 'dano' : null,
