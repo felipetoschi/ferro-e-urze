@@ -17,6 +17,8 @@ RPG de ação 3D para um jogador, no navegador, com câmera de cima. Um cavaleir
 3. **Nunca quebrar saves.** Campo novo em `S` precisa de valor padrão e de entrada em `limpaSave()`.
 4. **Sem barra de rolagem** nos painéis: tudo cabe na tela.
 5. **Atualizar tudo junto:** código, `docs/JOGO.md`, este arquivo, GitHub e, se usado, o artefato.
+6. **Publicar sempre, sem perguntar.** Ordem permanente do dono: terminada a mudança e com os testes em "ok", enviar para a `main` (que atualiza o jogo online) e conferir se a publicação deu certo. Nunca forçar o push.
+7. **Pedido permanente do dono vira regra aqui**, porque uma sessão nova não vê as conversas anteriores.
 
 ## Rotina de cada mudança
 
