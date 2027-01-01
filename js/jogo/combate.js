@@ -3,6 +3,7 @@ function kill(m) {
   m.dead = m.t.boss ? 90 : 9 + R() * 5;
   m.dt = 0;
   S.kills++;
+  contaMissao(m);
   if (P.tgt == m) P.tgt = null;
   const l = m.t.l,
     b = m.t.boss || m.t.gd == 2;
@@ -14,8 +15,13 @@ function kill(m) {
     drop(m.x, m.z, { gold: Math.floor((5 + l * 5) * (0.7 + R() * 0.6) * (b ? 20 : m.el ? 6 : 1) * D.gold) });
   if (R() < (m.el ? 0.7 : 0.12) || S.kills == 3)
     drop(m.x, m.z, { it: rndItem(l, R() < (m.el ? 0.2 : 0.025)) });
-  if (R() < 0.07)
-    drop(m.x, m.z, { it: mk(R() < 0.65 ? 'poh' : 'pom', l < 7 ? 0 : l < 14 ? 1 : 2, 0, { q: ri(1, 3) }) });
+  if (R() < 0.07) {
+    const t = l < 7 ? 0 : l < 14 ? 1 : 2;
+    /* até o nível 4 a cura que cai é maçã */
+    drop(m.x, m.z, {
+      it: R() < 0.65 ? mk('poh', l < 5 ? 0 : t + 1, 0, { q: ri(1, 3) }) : mk('pom', t, 0, { q: ri(1, 3) }),
+    });
+  }
   if (l > 6 && R() < (m.el ? 0.2 : 0.012)) drop(m.x, m.z, { gem: 's' });
   if (R() < (m.el ? 0.4 : 0.035)) drop(m.x, m.z, { gem: 't' });
   if (l > 4 && R() < (m.el ? 0.3 : 0.022)) drop(m.x, m.z, { gem: 'r' });
@@ -161,7 +167,7 @@ function pot(k) {
   if (h ? S.hp >= D.hp : S.mp >= D.mp) return;
   if (!--i.q) S.inv.splice(S.inv.indexOf(i), 1);
   P.pc = 0.5;
-  const t = POT[i.t];
+  const t = pots(k)[i.t];
   P.hl[k] += h ? t.f + D.hp * t.p : t.f * 0.5 + D.mp * (t.p + 0.1);
   snd(h ? 300 : 380, 0.18, 'sine', 0.09, 620);
   ui();
@@ -197,7 +203,7 @@ function hitP(m) {
   }
   ui();
 }
-const cx = (v) => Math.round(v + 64),
+const cx = (v) => Math.round(v + HALF),
   KD = {},
   JOY = { x: 0, y: 0 },
   wk = () => KD.w || KD.a || KD.s || KD.d || JOY.x || JOY.y;
@@ -216,7 +222,7 @@ function shAtk() {
   return true;
 }
 /* montaria: atacar ou cair desmonta */
-const veloc = () => D.spd * (P.mont ? CAVALO.vel : 1);
+const veloc = () => D.spd * (P.mont ? CAVALO.vel : D.run ? 1 : 0.5);
 function montar() {
   if (P.dead) return;
   if (!S.cav) return log('Você não tem cavalo. O Tonho vende, na vila.', '#ff9a8d');

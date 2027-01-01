@@ -507,7 +507,9 @@ function animaJogador(dt) {
   const run = P.mv ? 1 : 0,
     gd = inTown(S.x, S.z),
     a = P.act;
-  P.ph += dt * veloc() * 1.75 * run;
+  /* sem bota +5 ele anda: passo mais curto e mais calmo */
+  const am = D.run || P.mont ? 1 : 0.6;
+  P.ph += ((dt * veloc() * 1.75) / (am < 1 ? 0.75 : 1)) * run;
   P.dor = Math.max(0, (P.dor || 0) - dt);
   P.luta = a || P.tgt ? 2.5 : Math.max(0, (P.luta || 0) - dt);
   if (gd != !!H.gd) guarda(H, gd);
@@ -556,8 +558,8 @@ function animaJogador(dt) {
     vel = 48;
     if (a.k == 2) roda = suave(p) * 12.566;
   } else if (run) {
-    const s = Math.sin(P.ph),
-      c = Math.cos(P.ph);
+    const s = Math.sin(P.ph) * am,
+      c = Math.cos(P.ph) * am;
     alvo = {
       lrx: s * 0.78 - 0.12,
       llx: -s * 0.78 - 0.12,
@@ -567,10 +569,10 @@ function animaJogador(dt) {
       alx: s * 0.6 - 0.1,
       arz: -0.1,
       alz: 0.1,
-      frx: -0.75 - Math.max(0, s) * 0.35,
-      flx: -0.75 - Math.max(0, -s) * 0.35,
+      frx: -0.75 * am - Math.max(0, s) * 0.35,
+      flx: -0.75 * am - Math.max(0, -s) * 0.35,
       sw: 0.5,
-      bx: 0.17,
+      bx: am < 1 ? 0.04 : 0.17,
       by: s * 0.2,
       bz: c * 0.03,
       hy: -s * 0.16,

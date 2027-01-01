@@ -10,6 +10,165 @@ const ok = (nome, passou, extra = '') => {
   if (!passou) falhas++;
   console.log(passou ? 'ok    ' : 'FALHOU', nome, extra);
 };
+/* mudanças da v1.6, em outra página para rodar ao mesmo tempo */
+async function novos(p) {
+  const r = await p.evaluate(() => {
+    const g = __g,
+      r = {};
+    const roda = (k, n) => {
+      for (let i = 0; i < n; i++)
+        document
+          .getElementById('c')
+          .dispatchEvent(new WheelEvent('wheel', { deltaY: k * 100, cancelable: true }));
+    };
+    roda(-1, 20);
+    const perto = zoom;
+    roda(1, 3);
+    const tres = zoom;
+    roda(1, 10);
+    r.zoom = perto == 0.55 && Math.abs(tres - zoom) < 1e-9 && zoom < 0.74;
+    r.mapa =
+      !document.querySelector('#mm, #bm, #bN') &&
+      /^X \d+ +Y \d+$/.test(document.getElementById('xy').textContent);
+    /* sempre o pior sorteio: nada pode falhar com a melhora em 100% */
+    const rnd = Math.random,
+      it = g.mk('arma', 0);
+    Math.random = () => 0.999999;
+    g.S.gem = { t: 99, r: 99, n: 99, s: 99 };
+    g.S.gold = 1e6;
+    g.S.inv = [];
+    g.store(it);
+    for (let i = 0; i < 11; i++) refine(it);
+    for (let i = 0; i < 4; i++) sap(it);
+    r.melhora = !MELHORA_100 || (it.l == 11 && it.o == 4 && mch(it) == 100);
+    Math.random = rnd;
+    g.S.inv = [];
+    const loja = SHOP();
+    r.maca = nm(loja[0].i) == 'Maçã' && nm(loja[1].i) == 'Poção de vida pequena';
+    const v2 = limpaSave({
+      v: 2,
+      inv: [
+        { s: 'poh', t: 0, q: 5, gx: 0, gy: 0 },
+        { s: 'peito', t: 3, gx: 2, gy: 0 },
+      ],
+    });
+    r.maca = r.maca && nm(v2.inv[0]) == 'Poção de vida pequena' && v2.inv[1].t == 3 && v2.v == 3;
+    g.addPot('poh', 0, 1);
+    g.S.hp = 10;
+    g.P.pc = 0;
+    pot('poh');
+    r.maca = r.maca && g.P.hl.poh > 20 && !g.count('poh');
+    const anda = () => {
+      g.S.x = -1;
+      g.S.z = 26;
+      g.P.rt = 0;
+      JOY.y = 1;
+      for (let i = 0; i < 20; i++) g.step(0.05);
+      soltaJoy();
+      return g.S.z - 26;
+    };
+    g.S.eq.botas = g.mk('botas', 0, 4);
+    g.upd();
+    const lento = anda();
+    g.S.eq.botas.l = 5;
+    g.upd();
+    const normal = anda();
+    r.vel = lento > 1 && Math.abs(normal / lento - 2) < 0.1;
+    r.velT = lento.toFixed(1) + ' e ' + normal.toFixed(1) + ' em 1 s';
+    /* drops e prêmios */
+    const ms = Array.from({ length: 4000 }, () => rndItem(20, false)),
+      qs = Array.from({ length: 4000 }, () => rndItem(20, false, true));
+    r.drop =
+      ms.every((i) => i.l === 0) &&
+      [0, 1, 2, 3, 4, 5, 6].every((l) => qs.some((i) => i.l == l)) &&
+      qs.every((i) => i.l <= 6);
+    /* missão do começo ao fim, abatendo de verdade */
+    g.S.lvl = 1;
+    g.S.ms = null;
+    g.S.gold = 0;
+    g.S.gem.t = 0;
+    aceitaMissao(7);
+    const travada = !g.S.ms;
+    aceitaMissao(0);
+    const ar = g.mobs.filter((m) => m.t == MOB[0] && !m.dead),
+      sapo = g.mobs.find((m) => m.t == MOB[1]);
+    kill(sapo);
+    const errado = g.S.ms.n;
+    recebeMissao();
+    for (let i = 0; i < 10; i++) kill(ar[i]);
+    const salvo = limpaSave(JSON.parse(JSON.stringify(g.S))).ms;
+    g.S.inv = [];
+    g.S.gold = g.S.gem.t = 0;
+    recebeMissao();
+    r.missao =
+      travada &&
+      errado === 0 &&
+      salvo.n == 10 &&
+      !g.S.ms &&
+      g.S.gold == 200 &&
+      g.S.gem.t == 1 &&
+      g.S.inv.length == 1;
+    r.msRuim = [{ i: 99, n: 1 }, { i: '__proto__' }, 5].every((ms) => limpaSave({ v: 3, ms }).ms === null);
+    /* mapa maior: agressivos do meio para a borda, tudo alcançável a pé */
+    const longe = (x, z) => Math.max(Math.abs(x), Math.abs(z));
+    r.agr = SPOT.every(([t, x, z]) => !MOB[t].ag || longe(x, z) >= 50) && longe(...MAMUTE) >= 50;
+    for (let i = 0; i < 8; i++) {
+      g.invade();
+      const d = g.mobs.filter((m) => m.t.gd);
+      r.agr = r.agr && d.length == 7 && d.every((m) => longe(m.hx, m.hz) >= 50);
+      d.forEach((m) => (m.gone = 1));
+      g.step(0.01);
+    }
+    r.preso = [...SPOT, [8, ...MAMUTE]]
+      .filter(([, x, z]) => blk(x, z) || !g.path(0, 6, x, z).length)
+      .map(String);
+    r.npc = NPC.filter((n) => !g.path(0, 6, n.x, n.z).length).map((n) => n.n);
+    return r;
+  });
+  ok('câmera para na terceira rolada', r.zoom);
+  ok('sem mapa, só coordenadas', r.mapa);
+  ok('melhoria em 100%', r.melhora);
+  ok('maçã antes da poção pequena, e save antigo mantém as poções', r.maca);
+  ok('metade da velocidade até a bota +5', r.vel, r.velT);
+  ok('monstro derruba só +0 e missão dá até +6', r.drop);
+  ok('missão: aceita, conta, salva e paga', r.missao);
+  ok('missão estragada no save é ignorada', r.msRuim);
+  ok('agressivos e invasão só do meio do mapa para a borda', r.agr);
+  ok(
+    'todos os pontos de monstro e moradores são alcançáveis',
+    !r.preso.length && !r.npc.length,
+    [...r.preso, ...r.npc].join(' | '),
+  );
+  await p.evaluate(() => {
+    localStorage.setItem('ferro-e-urze-antes', 'x');
+    __g.S.lvl = 30;
+    __g.S.res = 2;
+    __g.S.bau[0].push(__g.mk('elmo', 1));
+    __g.open('auto');
+  });
+  await p.click('[data-a="zero"]');
+  const antes = await p.evaluate(() => __g.S.lvl);
+  await p.click('[data-a="zero"]');
+  ok(
+    'zerar o jogo pede confirmação e apaga tudo',
+    antes == 30 &&
+      (await p.evaluate(() => {
+        const s = JSON.parse(localStorage.getItem('ferro-e-urze'));
+        return (
+          s.lvl == 1 &&
+          s.res == 0 &&
+          s.gold == 300 &&
+          !s.bau.flat().length &&
+          !s.ms &&
+          s.str == 28 &&
+          Object.keys(s.eq).join() == 'arma' &&
+          s.inv.some((i) => i.s == 'poh' && i.q == 20) &&
+          __g.S.hp == __g.D.hp &&
+          localStorage.getItem('ferro-e-urze-antes') === null
+        );
+      })),
+  );
+}
 (async () => {
   const nav = await chromium.launch({
     executablePath: process.env.CHROME,
@@ -20,26 +179,31 @@ const ok = (nome, passou, extra = '') => {
       '--ignore-gpu-blocklist',
     ],
   });
-  const p = await (await nav.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
   const erros = [];
-  p.on('pageerror', (e) => erros.push(e.message));
-  await p.route('**/*', (r) => {
-    const u = new URL(r.request().url());
-    if (u.protocol == 'blob:') return r.continue();
-    if (u.pathname.endsWith('three.min.js'))
-      return r.fulfill({ path: path.join(three, 'build/three.min.js') });
-    const ex = u.pathname.match(/examples\/js\/.*/);
-    if (ex) return r.fulfill({ path: path.join(three, ex[0]) });
-    if (u.host != 'jogo') return r.abort();
-    const f = path.join(raiz, u.pathname == '/' ? 'index.html' : u.pathname);
-    return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' });
-  });
-  await p.goto('http://jogo/');
-  await p.waitForFunction(() => window.__g && !document.getElementById('load'), null, { timeout: 90000 });
-  await p.evaluate(() => {
-    __g.setQ(0);
-    __g.ren.render = () => {};
-  });
+  const abre = async () => {
+    const p = await (await nav.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+    p.on('pageerror', (e) => erros.push(e.message));
+    await p.route('**/*', (r) => {
+      const u = new URL(r.request().url());
+      if (u.protocol == 'blob:') return r.continue();
+      if (u.pathname.endsWith('three.min.js'))
+        return r.fulfill({ path: path.join(three, 'build/three.min.js') });
+      const ex = u.pathname.match(/examples\/js\/.*/);
+      if (ex) return r.fulfill({ path: path.join(three, ex[0]) });
+      if (u.host != 'jogo') return r.abort();
+      const f = path.join(raiz, u.pathname == '/' ? 'index.html' : u.pathname);
+      return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' });
+    });
+    await p.goto('http://jogo/');
+    await p.waitForFunction(() => window.__g && !document.getElementById('load'), null, { timeout: 90000 });
+    await p.evaluate(() => {
+      __g.setQ(0);
+      __g.ren.render = () => {};
+    });
+    return p;
+  };
+  const [p, p2] = await Promise.all([abre(), abre()]);
+  const outra = novos(p2);
   const r = await p.evaluate(() => {
     const g = __g,
       r = {};
@@ -198,6 +362,8 @@ const ok = (nome, passou, extra = '') => {
       soltaJoy();
       return g.S.z - 26;
     };
+    g.S.eq.botas = g.mk('botas', 0, 5);
+    g.upd();
     const ape = anda();
     montar();
     const acavalo = anda();
@@ -247,6 +413,7 @@ const ok = (nome, passou, extra = '') => {
     );
     await p.evaluate(() => __g.open('ficha'));
   }
+  await outra;
   await p.setViewportSize({ width: 800, height: 400 });
   ok(
     'menu lateral não entra na barra',

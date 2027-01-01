@@ -6,7 +6,7 @@ const BT_TOQUE = [
     n: 'Atacar',
   },
   ...[1, 2, 3, 4].map((i) => ({ c: 'h' + i, k: i, s: SI[i], n: SK[i].n })),
-  { c: 'vid', p: 'poh', s: potI({ s: 'poh', t: 1 }), n: 'Poção de vida' },
+  { c: 'vid', p: 'poh', s: potI({ s: 'poh', t: 2 }), n: 'Poção de vida' },
   { c: 'man', p: 'pom', s: potI({ s: 'pom', t: 1 }), n: 'Poção de mana' },
   {
     c: 'peg',

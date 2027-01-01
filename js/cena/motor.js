@@ -9,7 +9,9 @@ const sc = new T.Scene();
 sc.background = C(0x9db98a);
 sc.fog = new T.Fog(C(0x9db98a), 40, 82);
 const cam = new T.PerspectiveCamera(34, 1, 1, 140);
-let zoom = 1;
+/* câmera sempre perto: do mais perto ao limite são 3 voltas da roda do mouse */
+const ZOOM = [0.55, 0.55 * 1.1 ** 3];
+let zoom = ZOOM[1];
 sc.add(new T.HemisphereLight(C(0xd6e8ff), C(0x55602f), 0.85));
 const sun = new T.DirectionalLight(C(0xffdca6), 3);
 sun.castShadow = true;

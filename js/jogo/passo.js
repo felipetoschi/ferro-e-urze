@@ -9,7 +9,9 @@ let rp = 0,
 function invade() {
   evT = 300;
   if (mobs.some((m) => m.t.gd)) return;
-  const [, x, z] = SPOT[ri(0, SPOT.length - 1)];
+  /* só onde já vivem os agressivos, longe da vila */
+  const L = SPOT.filter((s) => MOB[s[0]].ag),
+    [, x, z] = L[ri(0, L.length - 1)];
   for (let i = 0; i < 6; i++) spawn(9, x, z).tmp = 200;
   spawn(10, x, z).tmp = 200;
   const w = 'X ' + cx(x) + ', Y ' + cx(z);

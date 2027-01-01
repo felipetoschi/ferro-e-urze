@@ -9,13 +9,14 @@ function exportaSave() {
   return PREFIXO + btoa(t);
 }
 
-/* versão 2: entrou o Tecido antes do Couro, então cada peça de armadura antiga sobe uma posição e mantém a força */
+/* versão 2: entrou o Tecido antes do Couro, então cada peça de armadura antiga sobe uma posição e mantém a força.
+   versão 3: entrou a maçã antes da poção de vida pequena, então cada poção de vida sobe uma posição */
 function migraSave(o) {
-  if (!o || !(o.v < 2)) return o;
+  if (!o || !(o.v < 3)) return o;
   const lista = (l) => (Array.isArray(l) ? l : []);
   for (const i of [...lista(o.inv), ...lista(o.bau).flatMap(lista), ...Object.values(o.eq || {})])
-    if (i && PECAS.includes(i.s) && Number.isFinite(i.t)) i.t++;
-  o.v = 2;
+    if (i && Number.isFinite(i.t) && (i.s == 'poh' || (o.v < 2 && PECAS.includes(i.s)))) i.t++;
+  o.v = 3;
   return o;
 }
 
@@ -28,7 +29,7 @@ function limpaSave(o) {
   const item = (i) => {
     if (!i || typeof i != 'object' || !Object.hasOwn(SLOT, i.s)) return null;
     const pilha = ['poh', 'pom', 'tel'].includes(i.s),
-      n = mk(i.s, int(i.t, 0, i.s == 'tel' ? 0 : pilha ? 2 : mats(i.s).length - 1, 0));
+      n = mk(i.s, int(i.t, 0, i.s == 'tel' ? 0 : pilha ? pots(i.s).length - 1 : mats(i.s).length - 1, 0));
     if (pilha) {
       n.q = int(i.q, 0, 100, 0);
       if (!n.q) return null;
@@ -56,7 +57,7 @@ function limpaSave(o) {
     }
     return r;
   };
-  const n = { v: 2, tl: 1, cav: o.cav === true, x: 0, z: 6, mute: o.mute === true, an: null };
+  const n = { v: 3, tl: 1, cav: o.cav === true, x: 0, z: 6, mute: o.mute === true, an: null };
   n.lvl = int(o.lvl, 1, RESET, 1);
   n.xp = int(o.xp, 0, need(n.lvl), 0);
   for (const [k, padrao] of [
@@ -71,6 +72,10 @@ function limpaSave(o) {
   n.sk = int(o.sk, 1, 4, 1);
   if ([0, 1, 2].includes(o.q)) n.q = o.q;
   if (typeof o.tq == 'boolean') n.tq = o.tq;
+  n.ms =
+    Number.isInteger(o.ms?.i) && MISSOES[o.ms.i]
+      ? { i: o.ms.i, n: int(o.ms.n, 0, MISSOES[o.ms.i].q, 0) }
+      : null;
   n.gem = {};
   for (const k in GEM) n.gem[k] = int(o.gem?.[k], 0, 1e6, 0);
   const A = o.au || {};
@@ -124,6 +129,33 @@ function aplicaSave(novo) {
   upd();
   aplicaToque();
   save();
+}
+
+/* apaga o personagem e a cópia anterior e começa de novo. Ficam só gráficos, toque e som, que são do aparelho */
+function zeraJogo() {
+  const { q, tq, mute } = S;
+  for (const d of [...drops]) rmDrop(d);
+  for (const m of mobs) {
+    m.ag = false;
+    m.hp = m.max;
+  }
+  P.cd = [0, 0, 0, 0, 0];
+  P.an = false;
+  pan = null;
+  msg = '';
+  S = { ...JSON.parse(INICIAL), mute };
+  if (q !== undefined) S.q = q;
+  if (tq !== undefined) S.tq = tq;
+  kitInicial();
+  aplicaSave(S);
+  S.hp = D.hp;
+  S.mp = D.mp;
+  S.ag = D.ag;
+  save();
+  try {
+    localStorage.removeItem(ANTES);
+  } catch (_) {}
+  big('Novo começo');
 }
 
 /* janela */

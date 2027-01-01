@@ -10,6 +10,15 @@ addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', save);
 const rs = sizeR;
 addEventListener('resize', rs);
+/* o que um personagem novo recebe */
+function kitInicial() {
+  addPot('poh', 0, 20);
+  addPot('pom', 0, 10);
+  S.eq.arma = mk('arma', 0);
+  store(mk('escudo', 0));
+  S.tl = 1;
+  addPot('tel', 0, 3);
+}
 function start(d) {
   let o = d && d.v ? d : null;
   if (!o)
@@ -25,14 +34,11 @@ function start(d) {
       const q = S.pot;
       delete S.pot;
       for (const i of S.inv) uid = Math.max(uid, i.id + 1);
-      addPot('poh', 0, q.h);
+      addPot('poh', 1, q.h);
       addPot('pom', 0, q.m);
     }
   } else {
-    addPot('poh', 0, 20);
-    addPot('pom', 0, 10);
-    S.eq.arma = mk('arma', 0);
-    store(mk('escudo', 0));
+    kitInicial();
   }
   if (!Array.isArray(S.bau) || S.bau.length < 3) S.bau = [[], [], []];
   for (const i of all()) uid = Math.max(uid, i.id + 1);
@@ -46,7 +52,7 @@ function start(d) {
   }
   setQ(S.q === undefined ? (matchMedia('(pointer:coarse)').matches ? 1 : 2) : S.q);
   for (const [t, x, z] of SPOT) spawn(t, x, z);
-  spawn(8, 0, -52);
+  spawn(8, ...MAMUTE);
   relevo();
   aplicaToque();
   calc();
@@ -61,8 +67,7 @@ function start(d) {
     log('Abra a mochila (V) e arraste o escudo para o personagem.');
   }
   let l = performance.now(),
-    u = 0,
-    mi = 0;
+    u = 0;
   const loop = (n) => {
     const dt = cl((n - l) / 1000, 0, 0.05);
     l = n;
@@ -77,11 +82,6 @@ function start(d) {
       u = 0;
       atualizaCursor();
       ui();
-    }
-    if ((mi += dt) > 0.25) {
-      mi = 0;
-      mini();
-      bmap();
     }
     requestAnimationFrame(loop);
   };
@@ -130,7 +130,6 @@ function start(d) {
 window.__g = {
   invade,
   savePos,
-  mapT,
   KD,
   cx,
   setQ,

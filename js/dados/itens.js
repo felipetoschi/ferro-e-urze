@@ -39,6 +39,9 @@ const POT = [
     { n: 'média', f: 80, p: 0.24, c: 40 },
     { n: 'grande', f: 150, p: 0.38, c: 110 },
   ],
+  /* a vida tem um item a mais, a maçã, antes da poção pequena */
+  POTV = [{ n: 'Maçã', f: 20, p: 0.08, c: 5 }, ...POT],
+  pots = (s) => (s == 'poh' ? POTV : POT),
   ACC = ['#c9865a', '#e6a04a', '#d5e4ee', '#b48cff'];
 const ICON = {
   arma: '<path d="M9 2h6l-1 40h-4z"/><path d="M4 42h16v4H4zM10 46h4v12h-4z" fill="#3a2230"/>',
@@ -56,7 +59,9 @@ const ICON = {
 const potI = (i) => {
   if (i.s == 'tel')
     return '<path d="M9 8h22v24H9z" fill="#f3e3b8"/><path d="M6 5h28v6H6zM6 29h28v6H6z" fill="#d8bd84"/><path d="M20 13l6 7h-4v6h-4v-6h-4z" fill="#8d5bd0"/>';
-  const k = 0.72 + i.t * 0.14;
+  if (i.s == 'poh' && !i.t)
+    return '<path d="M20 13q-5-4-10-1-6 4-4 13 3 11 10 11 2 0 4-1 2 1 4 1 7 0 10-11 2-9-4-13-5-3-10 1z" fill="#d8303c"/><path d="M20 14q-1-6 2-10" stroke="#6b4428" stroke-width="2.500" fill="none"/><path d="M22 9q3-6 10-5-2 6-10 5z" fill="#6fb04a"/><path d="M11 17q-2 4 0 8" stroke="#fff8" stroke-width="2.500" fill="none"/>';
+  const k = 0.72 + (i.t - (i.s == 'poh' ? 1 : 0)) * 0.14;
   return `<g transform="translate(20 38) scale(${k}) translate(-20 -38)"><path d="M16 4h8v9q10 5 10 14 0 11-14 11T6 27q0-9 10-14z" fill="#f7ead955"/><path d="M8 24h24q3 13-12 13T8 24z" fill="${i.s == 'poh' ? '#e8404f' : '#4a86ee'}"/><path d="M15 2h10v5H15z" fill="#a8713f"/></g>`;
 };
 const RELS = {

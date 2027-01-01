@@ -16,10 +16,10 @@ Abra o `index.html` no navegador. Precisa de internet, porque o Three.js e as fo
 | H | Montar e desmontar do cavalo |
 | Z, P | Ligar o automático, salvar a posição dele |
 | C, V, X | Ficha, mochila, ajustes |
-| M, Tab | Mover para uma área, mapa com coordenadas |
+| M | Mover para uma área |
 | N, F | Som, tela cheia |
 
-Na vila ficam a ferreira (refino), o mercador (compra e venda) e o baú, que guarda itens em 3 páginas.
+Na vila ficam a ferreira (refino), o mercador (compra e venda), o Bento (missões de caça) e o baú, que guarda itens em 3 páginas.
 
 Jogue em https://felipetoschi.github.io/ferro-e-urze/
 
@@ -36,10 +36,10 @@ O progresso fica salvo no navegador (`localStorage`). Para levar a outro aparelh
 ```
 index.html        página e ordem dos arquivos
 css/estilo.css    visual dos menus
-js/dados/         números: itens, monstros, mapa, habilidades, refino, loja
+js/dados/         números: itens, monstros, mapa, missões, habilidades, refino, loja
 js/cena/          3D: cenário, cavaleiro, criaturas, luz
 js/jogo/          regras: fórmulas, combate, automático, controles
-js/telas/         barra, mapa, mochila, loja, forja, baú, cursores
+js/telas/         barra, mochila, loja, forja, baú, cursores
 js/main.js        salvar e iniciar
 docs/JOGO.md      tudo sobre o jogo
 CLAUDE.md         lógica e contexto para continuar o projeto

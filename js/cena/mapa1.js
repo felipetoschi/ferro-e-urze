@@ -30,7 +30,7 @@ const POND = [
   [-37, 16, 3],
 ];
 {
-  const g = new T.PlaneGeometry(190, 190, 1, 1);
+  const g = new T.PlaneGeometry(HALF * 3, HALF * 3, 1, 1);
   g.rotateX(-1.5708);
   const m = new T.MeshStandardMaterial({ map: grassT, roughness: 0.95, envMapIntensity: 0.25 });
   m.onBeforeCompile = (s) => {
@@ -354,13 +354,18 @@ const mossM = () => {
     Math.abs(z) > 4.5 &&
     SPOT.every((s) => hy(s[1] - x, s[2] - z) > r) &&
     POND.every((s) => hy(s[0] - x, s[1] - z) > s[2] + 1.5) &&
-    hy(x, z + 52) > 11;
-  while (n < 330) {
-    const e = n < 130,
+    hy(x - MAMUTE[0], z - MAMUTE[1]) > 11;
+  /* a quantidade acompanha o tamanho do mapa */
+  const LD = HALF * 2 - 4,
+    AREA = (HALF / 64) ** 2,
+    BORDA = Math.round((130 * HALF) / 64),
+    ARV = BORDA + Math.round(200 * AREA);
+  while (n < ARV) {
+    const e = n < BORDA,
       a = sr() * 6.283,
-      x = e ? Math.cos(a) * (HALF + sr() * 12) * 1.12 : (sr() - 0.5) * 124,
-      z = e ? Math.sin(a) * (HALF + sr() * 12) * 1.12 : (sr() - 0.5) * 124;
-    if (!e && !free(x, z, 3.2)) continue;
+      x = e ? Math.cos(a) * (HALF + sr() * 12) * 1.12 : (sr() - 0.5) * LD,
+      z = e ? Math.sin(a) * (HALF + sr() * 12) * 1.12 : (sr() - 0.5) * LD;
+    if (e ? SPOT.some((s) => hy(s[1] - x, s[2] - z) < 4.5) : !free(x, z, 3.2)) continue;
     n++;
     const s = 0.8 + sr() * 0.6,
       k = sr(),
@@ -376,16 +381,16 @@ const mossM = () => {
     (k < 0.36 ? P1 : k < 0.55 ? P2 : k < 0.8 ? A : B).push([x, 0, z, s, s * (0.9 + sr() * 0.25), s, t]);
     if (sr() < 0.5) bu.push([x + (sr() - 0.5) * 3, 0.1, z + (sr() - 0.5) * 3, s * 0.8, s * 0.7, s * 0.8, t]);
   }
-  for (let i = 0; i < 90; i++) {
-    const x = (sr() - 0.5) * 124,
-      z = (sr() - 0.5) * 124;
+  for (let i = 0; i < 90 * AREA; i++) {
+    const x = (sr() - 0.5) * LD,
+      z = (sr() - 0.5) * LD;
     if (free(x, z, 2) && pathD(x, z) > 3.4)
       (i % 2 ? bu : fe).push([x, 0.05, z, 0.8 + sr() * 0.5, 0.7 + sr() * 0.4, 0.8 + sr() * 0.5, sr() * 6]);
   }
   let j = 0;
-  while (gs.length < 15000 && j++ < 60000) {
-    const x = (sr() - 0.5) * 136,
-      z = (sr() - 0.5) * 136,
+  while (gs.length < 15000 * AREA && j++ < 60000 * AREA) {
+    const x = (sr() - 0.5) * (LD + 12),
+      z = (sr() - 0.5) * (LD + 12),
       b = Math.max(Math.abs(x), Math.abs(z));
     if (
       b < TOWN + 0.9 ||

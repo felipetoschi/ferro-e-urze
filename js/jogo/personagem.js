@@ -1,6 +1,6 @@
 /* ===== estado ===== */
 let S = {
-  v: 2,
+  v: 3,
   lvl: 1,
   xp: 0,
   pts: 0,
@@ -36,7 +36,10 @@ let S = {
   mute: false,
   cav: false,
   kills: 0,
+  ms: null,
 };
+/* cópia do começo, para zerar o jogo */
+const INICIAL = JSON.stringify(S);
 let uid = 1;
 const mk = (s, t, l = 0, o = {}) => ({ id: uid++, s, t, l, luck: false, rel: null, ...o });
 const isP = (i) => i.q > 0,
@@ -46,7 +49,9 @@ const nm = (i) =>
   i.s == 'tel'
     ? SLOT.tel.n
     : isP(i)
-      ? SLOT[i.s].n + ' ' + POT[i.t].n
+      ? i.s == 'poh' && !i.t
+        ? POTV[0].n
+        : SLOT[i.s].n + ' ' + pots(i.s)[i.t].n
       : acc(i)
         ? SLOT[i.s].n + ' de ' + ['Osso', 'Âmbar', 'Prata', 'Ametista'][i.t] + (i.l ? ' +' + i.l : '')
         : (i.s == 'arma'
@@ -62,10 +67,11 @@ const val = (i) => {
 };
 const price = (i) =>
   isP(i)
-    ? Math.floor((i.s == 'tel' ? TELC : POT[i.t].c) * i.q * 0.3)
+    ? Math.floor((i.s == 'tel' ? TELC : pots(i.s)[i.t].c) * i.q * 0.3)
     : Math.floor(30 * mat(i).pv * (1 + i.l * 0.6) * (i.rel ? 4 : 1) * (i.luck ? 1.5 : 1));
 const reqA = (i) => (i.s == 'arma' || i.s == 'manto' || acc(i) ? 0 : mat(i).ag),
   reqS = (i) => (i.s == 'manto' ? 60 : acc(i) ? 0 : mat(i).st);
+const BOTA_CORRE = 5;
 let D = {};
 function calc() {
   const e = Object.values(S.eq),
@@ -101,6 +107,8 @@ function calc() {
     skm: 1 + S.ene / 350,
     ag: Math.floor(40 + S.lvl + (S.ene + S.vit + S.agi + S.str) / 12),
     ex: 0.05 * e.filter((i) => i.rel).length,
+    /* corre só com bota +5 ou mais; sem ela anda na metade da velocidade */
+    run: !!S.eq.botas && S.eq.botas.l >= BOTA_CORRE,
     spd: 6.2 + (S.eq.botas ? S.eq.botas.l * 0.08 : 0) + (man ? 1.3 : 0),
     vamp: 0.03 * rel('vamp'),
     gold: 1 + 0.3 * rel('ouro'),

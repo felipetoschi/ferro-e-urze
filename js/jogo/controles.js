@@ -90,7 +90,7 @@ cv.onpointermove = (e) => {
   if (pts.size == 2) {
     const [a, b] = [...pts.values()],
       d = hy(a[0] - b[0], a[1] - b[1]);
-    if (pin) zoom = cl((zoom * pin) / d, 0.55, 1.4);
+    if (pin) zoom = cl((zoom * pin) / d, ...ZOOM);
     pin = d;
     hold = -1;
   } else atualizaCursor();
@@ -104,7 +104,7 @@ cv.addEventListener(
   'wheel',
   (e) => {
     e.preventDefault();
-    zoom = cl(zoom * (1 + e.deltaY * 0.001), 0.55, 1.4);
+    zoom = cl(zoom * (1 + e.deltaY * 0.001), ...ZOOM);
   },
   { passive: false },
 );
@@ -129,7 +129,6 @@ addEventListener('keydown', (e) => {
   }
   if (k == 'q') return pot('poh');
   if (k == 'r') return pot('pom');
-  if (k == 'tab') e.preventDefault();
   if (e.repeat) return;
   if (k >= '1' && k <= '4') {
     S.sk = +k;
@@ -138,7 +137,6 @@ addEventListener('keydown', (e) => {
   } else if (k == 't') recall();
   else if (k == 'h') montar();
   else if (k == 'm') open('viajar');
-  else if (k == 'tab') mapT();
   else if (k == 'p') savePos();
   else if (k == 'x') open('auto');
   else if (k == 'c') open('ficha');
@@ -148,7 +146,6 @@ addEventListener('keydown', (e) => {
   else if (k == 'f') telaCheia();
   else if (k == 'escape') {
     if (!$('sv').hidden) $('sv').hidden = true;
-    else if (!$('bm').hidden) mapT();
     else if (pan) open(pan);
   }
 });
@@ -171,9 +168,6 @@ $('bG').onclick = grab;
 $('bH').onclick = montar;
 $('bX').onclick = () => open('auto');
 $('bT').onclick = () => open('viajar');
-$('bN').onclick = mapT;
-$('mm').onclick = mapT;
-$('bmx').onclick = mapT;
 $('bM').onclick = () => {
   S.mute = !S.mute;
   ui();

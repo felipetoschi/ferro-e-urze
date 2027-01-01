@@ -1,0 +1,16 @@
+/* missões do Bento: m índice em MOB, q quantos abater, o moedas, g joias. Uma por vez, e pode repetir.
+   Todas dão também um item do melhor material do monstro, de +0 a +6 */
+const MISSOES = [
+  { m: 0, q: 10, o: 200, g: { t: 1 } },
+  { m: 1, q: 12, o: 480, g: { t: 2 } },
+  { m: 2, q: 12, o: 720, g: { t: 2 } },
+  { m: 3, q: 15, o: 1200, g: { t: 2, r: 1 } },
+  { m: 4, q: 15, o: 1500, g: { t: 3, r: 1 } },
+  { m: 5, q: 15, o: 1800, g: { t: 3, r: 2 } },
+  { m: 6, q: 18, o: 2500, g: { r: 3, s: 1 } },
+  { m: 7, q: 20, o: 3200, g: { r: 3, s: 1, n: 1 } },
+  { m: 8, q: 1, o: 4000, g: { t: 3, r: 3, s: 2, n: 2 } },
+];
+/* chance de cada refino do item da missão, do +0 ao +6 (soma 1) */
+const REFMIS = [0.25, 0.2, 0.17, 0.14, 0.11, 0.08, 0.05];
+const nivelMissao = (q) => Math.max(1, MOB[q.m].l - 3);

@@ -4,13 +4,15 @@ const path = require('path');
 const vm = require('vm');
 
 const raiz = path.join(__dirname, '..');
-const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
-const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false'); // a doc mostra os preços normais
+const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/missoes', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
+const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false').replace('MELHORA_100 = true', 'MELHORA_100 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, MAMUTE, MISSOES, REFMIS, nivelMissao, POTV, BOTA_CORRE, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
+const refino100 = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('MELHORA_100 = true');
+const xy = (x, z) => `X ${x + J.HALF}, Y ${z + J.HALF}`;
 const emTeste = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('TUDO_A_1 = true');
 const n = (x) => Math.floor(x).toLocaleString('pt-BR');
 const v = (x) => String(x).replace('.', ',');
@@ -37,7 +39,7 @@ const mobs = MOB.map((m, i) => [
   n((5 + m.l * 5) * (chefe(m) ? 20 : m.gd == 1 ? 6 : 1)),
   m.ag ? 'Ataca primeiro' : 'Passivo',
   m.rg ? `À distância (${v(m.rg)})` : 'Perto',
-  m.gd ? 'Invasão' : m.boss ? 'X 64, Y 12' : SPOT.filter((s) => s[0] == i).map((s) => `X ${s[1] + 64}, Y ${s[2] + 64}`).join('<br>'),
+  m.gd ? 'Invasão' : m.boss ? xy(...J.MAMUTE) : SPOT.filter((s) => s[0] == i).map((s) => xy(s[1], s[2])).join('<br>'),
 ]);
 
 /* rankings: do mais fraco ao mais forte */
@@ -72,6 +74,7 @@ const md = `# Ferro e Urze: tudo sobre o jogo
 11. [Mapa](#11-mapa)
 12. [Automático](#12-automático)
 13. [Como expandir](#13-como-expandir)
+14. [Missões](#14-missões)
 
 ## 1. Resumo
 
@@ -93,8 +96,8 @@ ${tab(['Tecla', 'Ação'], [
   ['H', 'Montar e desmontar do cavalo'],
   ['Z / P', 'Ligar o automático / salvar a posição dele'],
   ['C / V / X', 'Ficha / mochila / ajustes'],
-  ['M / Tab / N / F', 'Mover para uma área / mapa / som / tela cheia'],
-  ['Roda do mouse', 'Zoom'],
+  ['M / N / F', 'Mover para uma área / som / tela cheia'],
+  ['Roda do mouse', 'Zoom, sempre perto: 3 voltas do mais perto ao limite'],
 ])}
 
 **No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
@@ -120,7 +123,7 @@ ${tab(['Valor', 'Fórmula'], [
   ['Crítico', '4% + 5% por item com sorte equipado'],
   ['Golpe perfeito', '5% por relíquia equipada'],
   ['Força das habilidades', '1 + energia ÷ 350'],
-  ['Velocidade ao andar', '6,2 + 0,08 por nível de refino da bota + 1,3 com manto; a cavalo, × ' + v(CAVALO.vel)],
+  ['Velocidade ao andar', `6,2 + 0,08 por nível de refino da bota + 1,3 com manto. Sem bota +${J.BOTA_CORRE} ou mais, metade disso; a cavalo, × ${v(CAVALO.vel)} com qualquer bota`],
 ])}
 
 Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (30%), multiplicados entre si.
@@ -158,6 +161,7 @@ O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem
 ${tab(['Monstro', 'Nível', 'Vida', 'Dano', 'Exp', 'Moedas', 'Atitude', 'Alcance', 'Lugares'], mobs)}
 
 - **Lugares:** são ${SPOT.length} monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
+- **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
 - **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
 - **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
 
@@ -176,7 +180,8 @@ ${tab(['Drop', 'Comum', 'Lobo Dourado', 'Mamute Ancestral e Urso Dourado'], [
 
 - O equipamento vem do melhor material liberado para o nível do monstro, com 45% de chance de vir um abaixo.
 - 12% dos equipamentos são anel ou colar. A chance de sorte é 20%.
-- Nas armas e armaduras, metade vem sem refino e metade de +1 a +3, e 18% vêm com adicional.
+- Tudo que cai de monstro vem **+0**. Item já refinado, até +6, só como recompensa de [missão](#14-missões). 18% das armas e armaduras vêm com adicional.
+- A cura que cai é maçã até o monstro de nível 4, e poção de vida do 5 em diante.
 - O 3º abate do personagem sempre derruba um item.
 - **Titânio ainda não cai**, só é vendido pela Nina. Para cair, exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço e Ferro hoje só vêm do Mamute Ancestral e do Urso Dourado.
 
@@ -220,7 +225,7 @@ ${tab(['Bônus', 'Efeito'], [
 
 **Poções**
 
-${tab(['Poção', 'Vida', 'Mana', 'Preço da vida ou da mana'], POT.map((p) => [p.n, `${p.f} + ${pct(p.p)}`, `${v(p.f / 2)} + ${pct(p.p + 0.1)}`, p.c]))}
+${tab(['Item', 'Vida', 'Mana', 'Preço da vida ou da mana'], J.POTV.map((p, i) => [i ? 'Poção ' + p.n : p.n, `${p.f} + ${pct(p.p)}`, i ? `${v(p.f / 2)} + ${pct(p.p + 0.1)}` : '-', p.c]))}
 
 Até 100 por espaço. O Q e o R usam sempre a maior que você tiver, com intervalo de meio segundo.
 
@@ -245,7 +250,7 @@ ${tab(['Posição', 'Item', 'Defesa', 'Pede força', 'Pede agilidade'], rank(def
 ${tab(['Posição', 'Anel', 'Vida', 'Colar', 'Dano'], rank(TARMA.map((_, t) => [nome(item('anel', t)), `+${J.val(item('anel', t))}%`, nome(item('colar', t)), `+${J.val(item('colar', t))}%`])))}
 
 ## 9. Joias e refino
-
+${refino100 ? '\n> **Modo de teste ligado:** no jogo, refino, adicional e manto dão certo sempre (100%). Abaixo estão as chances normais.\n' : ''}
 ${tab(['Joia', 'Uso'], [
   [GEM.t.n, 'Refino do +1 ao +6'],
   [GEM.r.n, 'Refino do +7 ao +9'],
@@ -286,7 +291,7 @@ ${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto
 
 ## 11. Mapa
 
-- As coordenadas X e Y vão de 0 a 128, e a vila fica no centro (64, 64).
+- As coordenadas X e Y vão de 0 a ${J.HALF * 2}, e a vila fica no centro (${J.HALF}, ${J.HALF}). Não há mapa na tela: só as coordenadas, no canto de cima.
 - A vila é área segura e recupera vida e mana. O rio só se atravessa pelas 4 pontes.
 - **Mover (M):** ir para a vila é grátis. Ir a uma área custa nível do monstro × 15 moedas e pede até 3 níveis abaixo dele.
 
@@ -311,6 +316,7 @@ ${tab(['Quero mudar', 'Arquivo'], [
   ['Fórmulas do personagem', '`js/jogo/personagem.js`'],
   ['Combate e chances de drop', '`js/jogo/combate.js`'],
   ['Automático', '`js/jogo/automatico.js`'],
+  ['Missões', '`js/dados/missoes.js` e `js/jogo/missoes.js`'],
   ['Cenário', '`js/cena/mapa1.js`'],
   ['Modelos dos monstros', '`js/cena/criaturas.js`'],
   ['Cavaleiro e moradores', '`js/cena/personagens.js`'],
@@ -318,6 +324,16 @@ ${tab(['Quero mudar', 'Arquivo'], [
 ])}
 
 Os arquivos são carregados em ordem pelo \`index.html\` e compartilham as mesmas variáveis: um arquivo novo precisa entrar na lista de lá. Monstro novo vai no fim de \`MOB\`, porque o mapa e a invasão usam a posição na lista.
+
+## 14. Missões
+
+O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de avisos (${xy(-6, 3)}). Uma missão por vez; dá para desistir e para repetir quantas vezes quiser. O andamento aparece no canto de cima.
+
+${tab(['Abater', 'Quantidade', 'Pede nível', 'Moedas', 'Joias'], J.MISSOES.map((q) => [MOB[q.m].n, q.q, J.nivelMissao(q), n(q.o), Object.keys(q.g).map((k) => `${q.g[k]}× ${GEM[k].n}`).join(', ')]))}
+
+Toda missão dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20), com esta chance de refino:
+
+${tab(J.REFMIS.map((_, i) => '+' + i), [J.REFMIS.map(pct)])}
 `;
 fs.mkdirSync(path.join(raiz, 'docs'), { recursive: true });
 fs.writeFileSync(path.join(raiz, 'docs', 'JOGO.md'), md);

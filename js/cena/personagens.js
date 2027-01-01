@@ -653,6 +653,45 @@ const NINA = { n: 'Nina, a colecionadora', k: 'tudo', x: 4.2, z: 9.4 };
   }
   OB.push([NINA.x - 1.5, NINA.z + 0.2, 0.8]);
 }
+/* Bento, o caçador: dá as missões, ao lado do quadro de avisos */
+const BENTO = { n: 'Bento, o caçador', k: 'missao', x: -6.4, z: 3.2 };
+{
+  const h = human({ peito: 0x4f6b35, calca: 0x4b3a2b, luvas: 0x5a3b26, botas: 0x3b2a20 });
+  h.hel.visible = h.sw.visible = h.sh.visible = h.cp.visible = false;
+  h.pd.forEach((p) => (p.visible = false));
+  const c = grp(h.hd, 0, 0, 0),
+    feltro = M(0x3f5a2c);
+  add(c, 'c', feltro, 0, 0.18, 0, 0.72, 0.05, 0.8);
+  add(c, 't', feltro, 0, 0.31, 0, 0.44, 0.26, 0.46);
+  add(c, 'b', M(0xc23a2a), 0.24, 0.42, -0.05, 0.03, 0.34, 0.1, -0.4);
+  add(c, 's', hair, 0, -0.17, 0.12, 0.3, 0.26, 0.24);
+  bake(c);
+  h.g.position.set(BENTO.x, 0, BENTO.z);
+  BENTO.h = h;
+  /* exclamação: aparece quando há missão para pegar ou recompensa para receber */
+  const a = (BENTO.av = grp(h.g, 0, 2.75, 0)),
+    luz = eb(0xffc83a, 1.6);
+  add(a, 'b', luz, 0, 0.3, 0, 0.14, 0.42, 0.14);
+  add(a, 'b', luz, 0, -0.04, 0, 0.14, 0.14, 0.14);
+  NPC.push(BENTO);
+  OB.push([BENTO.x, BENTO.z, 0.6]);
+  const f = grp(vg, BENTO.x - 2, 0, BENTO.z);
+  for (const x of [-0.75, 0.75]) add(f, 'b', darkW, x, 1, 0, 0.14, 2, 0.14);
+  add(f, 'x', woodM, 0, 1.3, 0, 1.5, 1, 0.1);
+  add(f, 'b', darkW, 0, 1.9, 0.05, 1.9, 0.1, 0.4);
+  const papel = M(0xf0e2c4, { roughness: 0.95 });
+  for (const [x, y, w, t] of [
+    [-0.45, 1.45, 0.4, 0.06],
+    [0.05, 1.3, 0.44, -0.05],
+    [0.5, 1.5, 0.36, 0.08],
+    [-0.4, 1, 0.34, -0.08],
+    [0.48, 1.02, 0.4, 0.04],
+  ]) {
+    add(f, 'b', papel, x, y, 0.07, w, 0.4, 0.02, 0, 0, t);
+    add(f, 'b', M(0xa32638), x, y + 0.16, 0.09, 0.05, 0.05, 0.03);
+  }
+  OB.push([BENTO.x - 2, BENTO.z, 0.8]);
+}
 const BAU = { n: 'Baú', k: 'bau', x: -4.4, z: 8.6 },
   lid = grp(sc, BAU.x, 0.78, BAU.z - 0.42);
 NPC.push(BAU);

@@ -1,0 +1,45 @@
+/* missões: S.ms = { i posição em MISSOES, n abates } ou null */
+const missao = () => (S.ms ? MISSOES[S.ms.i] : null),
+  missaoPronta = () => !!S.ms && S.ms.n >= missao().q;
+const ondeMob = (m) => {
+  const [, x, z] = SPOT.find((s) => s[0] == m) || [0, ...MAMUTE];
+  return 'X ' + cx(x) + ', Y ' + cx(z);
+};
+const joiasMissao = (q) =>
+  Object.keys(q.g)
+    .map((k) => `<b style="color:${GEM[k].c}">${q.g[k]}× ${GEM[k].n}</b>`)
+    .join(', ');
+function aceitaMissao(i) {
+  const q = MISSOES[i];
+  if (!q || S.ms || S.lvl < nivelMissao(q)) return;
+  S.ms = { i, n: 0 };
+  log(`Missão aceita: abata ${q.q} de ${MOB[q.m].n}, em ${ondeMob(q.m)}.`, '#ffd76b');
+  snd(600, 0.12, 'triangle', 0.08, 900);
+  upd();
+}
+function contaMissao(m) {
+  if (!S.ms || missaoPronta() || MOB[missao().m] != m.t) return;
+  S.ms.n++;
+  if (!missaoPronta()) return;
+  log('Missão cumprida! Receba a recompensa com o Bento, na vila.', '#ffd76b');
+  big('Missão cumprida!');
+  chord([520, 660, 880]);
+}
+function desisteMissao() {
+  S.ms = null;
+  upd();
+}
+function recebeMissao() {
+  if (!missaoPronta()) return;
+  const q = missao(),
+    l = MOB[q.m].l,
+    it = rndItem(MOB[q.m].boss ? 20 : l, false, true);
+  if (!store(it)) return log('Mochila cheia. Abra espaço para o item da missão.', '#ff9a8d');
+  S.gold += q.o;
+  for (const k in q.g) S.gem[k] += q.g[k];
+  S.ms = null;
+  msg = `<p class="ok">Recebeu ${nm(it)}${it.luck ? ' + sorte' : ''} e ${fmt(q.o)} moedas.</p>`;
+  log('Recebeu ' + nm(it) + ', joias e ' + fmt(q.o) + ' moedas.', '#ffd76b');
+  chord([500, 700, 900, 1200]);
+  upd();
+}

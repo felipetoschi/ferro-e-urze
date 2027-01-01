@@ -19,6 +19,11 @@ function draw(dt) {
   for (const n of NPC) {
     if (!n.h) continue;
     animaMorador(n);
+    if (n.av) {
+      n.av.visible = !S.ms || missaoPronta();
+      n.av.position.y = 2.75 + Math.sin(tm * 3) * 0.08;
+      n.av.rotation.y = tm * 1.5;
+    }
   }
 
   for (let i = fx.length; i--;) {

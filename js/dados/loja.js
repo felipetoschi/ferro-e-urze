@@ -3,7 +3,9 @@ const peca = (s, t) => ({ i: { s, t, l: 0 }, c: preco(mats(s)[t].pc * (s == 'arm
 const SHOP = () => {
   const t = S.str >= 45 && S.agi >= 25 ? 1 : 0;
   return [
-    ...['poh', 'pom'].flatMap((k) => POT.map((p, n) => ({ i: { s: k, t: n, q: 1, l: 0 }, c: preco(p.c) }))),
+    ...['poh', 'pom'].flatMap((k) =>
+      pots(k).map((p, n) => ({ i: { s: k, t: n, q: 1, l: 0 }, c: preco(p.c) })),
+    ),
     { i: { s: 'tel', t: 0, q: 1, l: 0 }, c: preco(TELC) },
     { g: 't', c: preco(1500) },
     { m: 1, c: preco(CAVALO.c) },

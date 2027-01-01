@@ -10,7 +10,7 @@ const SI = [
 $('sk').innerHTML =
   [1, 2, 3, 4].map((i) => `<button data-k="${i}">${sv(SI[i])}<b>${i}</b><u></u></button>`).join('') +
   '<button data-p="poh">' +
-  sv(potI({ s: 'poh', t: 1 })) +
+  sv(potI({ s: 'poh', t: 2 })) +
   '<b>Q</b><span></span></button><button data-p="pom">' +
   sv(potI({ s: 'pom', t: 1 })) +
   '<b>R</b><span></span></button><button data-p="tel">' +
@@ -36,6 +36,12 @@ function ui() {
   $('who').textContent = `Cavaleiro, nível ${S.lvl}${S.res ? `, ${S.res} reset${S.res > 1 ? 's' : ''}` : ''}`;
   $('gold').textContent = fmt(S.gold) + ' moedas';
   $('zone').textContent = inTown(S.x, S.z) ? 'Vila (área segura)' : '';
+  const q = missao();
+  $('qst').textContent = !q
+    ? ''
+    : missaoPronta()
+      ? 'Missão cumprida: fale com o Bento'
+      : `Missão: ${MOB[q.m].n} ${S.ms.n}/${q.q} (${ondeMob(q.m)})`;
   SB.forEach((b, i) => {
     if (i < 4) {
       const k = SK[i + 1];
@@ -62,7 +68,7 @@ function ui() {
   $('bH').classList.toggle('on', P.mont);
   $('bM').classList.toggle('on', !S.mute);
   $('bC').textContent = S.pts ? `Ficha +${S.pts}` : 'Ficha (C)';
-  if ((pan == 'bau' || emLoja() || pan == 'forja') && !inTown(S.x, S.z)) open(pan);
+  if ((pan == 'bau' || emLoja() || pan == 'forja' || pan == 'missao') && !inTown(S.x, S.z)) open(pan);
   $('bA').classList.toggle('on', P.auto);
   uiToque();
   const m = P.tgt || hov;
@@ -71,38 +77,4 @@ function ui() {
     $('tn').textContent = m.t.n + ', nível ' + m.t.l;
     $('tb').style.width = Math.max(0, (m.hp / m.max) * 100) + '%';
   }
-}
-const mc = $('mm').getContext('2d');
-function mini() {
-  mc.clearRect(0, 0, 248, 248);
-  mc.save();
-  mc.translate(124, 124);
-  mc.rotate(Math.PI / 4);
-  const k = 1.95 * 0.7 * 1.25,
-    o = (x, z, r, c) => {
-      mc.fillStyle = c;
-      mc.beginPath();
-      mc.arc(x * k, z * k, r, 0, 7);
-      mc.fill();
-    };
-  mc.strokeStyle = '#4fa3c0';
-  mc.lineWidth = 4 * k;
-  mc.strokeRect(-18 * k, -18 * k, 36 * k, 36 * k);
-  mc.fillStyle = '#b99a66';
-  mc.fillRect(-4, -160, 8, 320);
-  mc.fillRect(-160, -4, 320, 8);
-  mc.fillStyle = '#f0dcc0';
-  mc.fillRect(-TOWN * k, -TOWN * k, TOWN * 2 * k, TOWN * 2 * k);
-  for (const m of mobs)
-    if (!m.dead)
-      o(
-        m.x,
-        m.z,
-        m.t.boss || m.t.gd == 2 ? 8 : m.t.gd ? 5 : 3.2,
-        m.t.gd ? '#ffe14a' : m.t.boss ? '#ffb35a' : m.t.ag ? '#ff6a5a' : '#f3efc4',
-      );
-  for (const n of NPC) o(n.x, n.z, 4, '#2f7f7c');
-  o(S.x, S.z, 7, '#10302c');
-  o(S.x, S.z, 5, '#5fd3c0');
-  mc.restore();
 }

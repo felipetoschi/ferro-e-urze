@@ -97,7 +97,7 @@ function refine(i) {
 function sap(i) {
   if (!S.gem.s || (i.o || 0) >= 4 || acc(i) || isP(i)) return;
   S.gem.s--;
-  if (R() < 0.5) {
+  if (R() < CHSEIVA) {
     i.o = (i.o || 0) + 1;
     msg = '<p class="ok">Adicional subiu.</p>';
     chord([500, 800]);
@@ -127,7 +127,7 @@ const det = (i) => {
   if (i.s == 'tel')
     return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Leva você na hora para a vila. Tecla T.</p>`;
   if (isP(i))
-    return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Recupera ${i.s == 'poh' ? POT[i.t].f + ' + ' + Math.round(POT[i.t].p * 100) + '% da vida' : Math.floor(POT[i.t].f * 0.5) + ' + ' + Math.round(POT[i.t].p * 100 + 10) + '% da mana'}</p><p class="mut">O ${i.s == 'poh' ? 'Q' : 'R'} usa sempre a maior que você tiver.</p>`;
+    return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Recupera ${i.s == 'poh' ? POTV[i.t].f + ' + ' + Math.round(POTV[i.t].p * 100) + '% da vida' : Math.floor(POT[i.t].f * 0.5) + ' + ' + Math.round(POT[i.t].p * 100 + 10) + '% da mana'}</p><p class="mut">O ${i.s == 'poh' ? 'Q' : 'R'} usa sempre a maior que você tiver.</p>`;
   const e = !!where(i),
     o = S.eq[slotOf(i)];
   return `<div class="det"><p><b ${i.rel ? 'style="color:#7dffb0"' : ''}>${i.rel ? 'Relíquia: ' : ''}${nm(i)}</b></p><p>${i.s == 'arma' ? 'Dano' : i.s == 'anel' ? 'Vida máxima %' : i.s == 'colar' ? 'Dano %' : 'Defesa'} ${val(i)}${!e && o ? ` <span class="${val(i) >= val(o) ? 'ok' : 'no'}">(${val(i) >= val(o) ? '+' : ''}${val(i) - val(o)} que o atual)</span>` : ''}</p>${i.s == 'manto' ? `<p>+${12 + i.l * 2}% de dano e anda mais rápido</p>` : ''}${i.o ? `<p style="color:#a6e36b">Adicional: +${i.o * 4} de ${i.s == 'arma' ? 'dano' : 'defesa'}</p>` : ''}${i.luck ? '<p class="ok">Sorte: +5% de crítico, refino mais seguro</p>' : ''}${i.rel ? `<p style="color:#7dffb0">${RELS[i.rel]}</p>` : ''}<p class="${canEq(i) ? 'mut' : 'no'}">${reqS(i) ? 'Pede força ' + reqS(i) + (reqA(i) ? ' e agilidade ' + reqA(i) : '') : 'Sem requisito'}</p>`;
@@ -135,10 +135,10 @@ const det = (i) => {
 const refB = (i) =>
   i.l >= 11
     ? '<p class="ok">Refino máximo.</p>'
-    : `<p class="mut">+${i.l + 1}: ${Math.round(chance(i) * 100)}% de chance. Gasta ${ctx(cost(i))}. ${i.l < 6 ? '' : i.l == 6 ? 'Se falhar, perde 1 nível.' : i.l < 9 ? 'Se falhar, volta para +0.' : 'Se falhar, o item quebra.'}</p>`;
+    : `<p class="mut">+${i.l + 1}: ${Math.round(chance(i) * 100)}% de chance. Gasta ${ctx(cost(i))}. ${chance(i) >= 1 ? '' : i.l == 6 ? 'Se falhar, perde 1 nível.' : i.l < 9 ? 'Se falhar, volta para +0.' : 'Se falhar, o item quebra.'}</p>`;
 const GD = {
   t: '+1 ao +6, nunca falha',
-  r: '+7 ao +9, pode cair',
+  r: '+7 ao +9' + (MELHORA_100 ? '' : ', pode cair'),
   n: 'forja: +10, +11 e manto',
   s: 'adicional +4, até +16',
 };
@@ -231,7 +231,7 @@ const VP = {
         )
         .join('') +
       `<p class="mut">Cada nível dá 5 pontos; do 31 em diante, 6.</p><!--|-->` +
-      `<div class="det"><p>Dano: ${D.min} a ${D.max}</p><p>Precisão: ${fmt(D.acc)}</p><p>Defesa: ${D.def}${D.full ? ' (conjunto completo, +12%)' : ''}</p><p>Vida: ${D.hp}, mana: ${D.mp}</p><p>Ataques por segundo: ${D.as.toFixed(2).replace('.', ',')}</p><p>Crítico: ${Math.round(D.crit * 100)}%, esquiva: ${Math.round(D.dodge * 100)}%</p><p>Abates: ${fmt(S.kills)}</p></div><h2 style="font-size:24px">Reset</h2><p>No nível ${RESET}, você volta ao nível 1 e os atributos zeram. Fica com os itens e ganha 100 pontos permanentes por reset.</p><button data-a="reset" ${S.lvl < RESET ? 'disabled' : ''}>${msg == 'rs' ? 'Confirmar reset' : 'Resetar'}</button>` +
+      `<div class="det"><p>Dano: ${D.min} a ${D.max}</p><p>Precisão: ${fmt(D.acc)}</p><p>Defesa: ${D.def}${D.full ? ' (conjunto completo, +12%)' : ''}</p><p>Vida: ${D.hp}, mana: ${D.mp}</p><p>${D.run ? 'Correndo' : 'Andando: bota +' + BOTA_CORRE + ' ou mais faz correr'}</p><p>Ataques por segundo: ${D.as.toFixed(2).replace('.', ',')}</p><p>Crítico: ${Math.round(D.crit * 100)}%, esquiva: ${Math.round(D.dodge * 100)}%</p><p>Abates: ${fmt(S.kills)}</p></div><h2 style="font-size:24px">Reset</h2><p>No nível ${RESET}, você volta ao nível 1 e os atributos zeram. Fica com os itens e ganha 100 pontos permanentes por reset.</p><button data-a="reset" ${S.lvl < RESET ? 'disabled' : ''}>${msg == 'rs' ? 'Confirmar reset' : 'Resetar'}</button>` +
       (TUDO_A_1
         ? `<h2 style="font-size:24px">Teste</h2><div class="row">${[1, 10].map((n) => `<button data-lv="${n}" ${S.lvl < RESET ? '' : 'disabled'}>+${n} ${n > 1 ? 'níveis' : 'nível'}</button>`).join('')}</div>`
         : ''),
@@ -251,7 +251,7 @@ const VP = {
             (isP(i)
               ? '<div class="row"><button data-a="use">Usar</button><button data-a="drop">Largar</button>'
               : refB(i) +
-                `<div class="row">${where(i) ? '<button data-a="uneq">Tirar</button>' : `<button data-a="eq" ${canEq(i) ? '' : 'disabled'}>Equipar</button><button data-a="drop">Largar</button>`}${i.l < 9 ? `<button data-a="ref" ${has(cost(i)) ? '' : 'disabled'}>Refinar</button>` : i.l < 11 ? '<span class="mut">+10 em diante, só na forja.</span>' : ''}${acc(i) ? '' : `<button data-a="opt" title="50% de chance de +4 no adicional, até +16. Se falhar, zera." ${S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Seiva (50%)</button>`}`) +
+                `<div class="row">${where(i) ? '<button data-a="uneq">Tirar</button>' : `<button data-a="eq" ${canEq(i) ? '' : 'disabled'}>Equipar</button><button data-a="drop">Largar</button>`}${i.l < 9 ? `<button data-a="ref" ${has(cost(i)) ? '' : 'disabled'}>Refinar</button>` : i.l < 11 ? '<span class="mut">+10 em diante, só na forja.</span>' : ''}${acc(i) ? '' : `<button data-a="opt" title="${CHSEIVA * 100}% de chance de +4 no adicional, até +16.${CHSEIVA < 1 ? ' Se falhar, zera.' : ''}" ${S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Seiva (${CHSEIVA * 100}%)</button>`}`) +
             '</div></div>'
           : (msg && msg != 'rs' ? msg : '') +
             '<p class="mut">Arraste para equipar, mover ou jogar no chão. Botão direito equipa ou usa.</p><p class' +
@@ -282,7 +282,8 @@ const VP = {
         ch('all', 'Pegar todos os itens') +
         ch('stock', 'Comprar poção na vila e voltar') +
         ch('sell', 'Vender comuns quando for à vila') +
-        ch('back', 'Voltar ao ponto depois de morrer'),
+        ch('back', 'Voltar ao ponto depois de morrer') +
+        `<div class="row"><span>${msg == 'zr' ? '<b class="no">Apaga nível, itens, moedas e baú. Não dá para voltar.</b>' : 'Apagar tudo e começar do zero'}</span><button data-a="zero">${msg == 'zr' ? 'Confirmar: apagar tudo' : 'Zerar o jogo'}</button></div>`,
     ];
   },
   viajar: () => [
@@ -295,6 +296,21 @@ const VP = {
         )
         .join(''),
   ],
+  missao: () => {
+    const a = missao();
+    return [
+      'Bento, o caçador',
+      (a
+        ? `<div class="det"><p><b>${MOB[a.m].n}: ${S.ms.n} de ${a.q}</b></p><p class="mut">${missaoPronta() ? 'Missão cumprida.' : 'Ficam em ' + ondeMob(a.m) + '.'}</p><div class="row"><button data-ms="ok" ${missaoPronta() ? '' : 'disabled'}>Receber recompensa</button>${missaoPronta() ? '' : '<button data-ms="no">Desistir</button>'}</div></div>`
+        : '<p>Escolha uma missão. Dá para repetir quantas vezes quiser.</p>') +
+        msg +
+        '<p class="mut">Toda missão dá também um item de +0 a +6.</p>' +
+        MISSOES.map(
+          (q, i) =>
+            `<div class="row"><span><b>${MOB[q.m].n}: abater ${q.q}</b><br><small class="mut">pede nível ${nivelMissao(q)}, ${ondeMob(q.m)}<br>${fmt(q.o)} moedas, ${joiasMissao(q)}</small></span><button data-ms="${i}" class="${S.ms?.i == i ? 'on' : ''}" ${S.ms || S.lvl < nivelMissao(q) ? 'disabled' : ''}>${S.ms?.i == i ? 'Ativa' : 'Aceitar'}</button></div>${i == 3 ? '<!--|-->' : ''}`,
+        ).join(''),
+    ];
+  },
   tudo: () => VP.loja(),
   loja: () => {
     const i = S.inv.find((i) => i.id == sel),
@@ -326,7 +342,7 @@ const VP = {
     if (i && isP(i)) i = null;
     return [
       'Zefa, a ferreira',
-      `<p>Refino até +11 e troca de item por manto. A partir do +10, o que falha quebra.</p>` +
+      `<p>Refino até +11 e troca de item por manto. ${MELHORA_100 ? 'Modo de teste: nada falha.' : 'A partir do +10, o que falha quebra.'}</p>` +
         gems() +
         `<p><b>${fmt(S.gold)}</b> moedas</p>` +
         (msg && msg != 'rs' ? msg : '') +
@@ -335,7 +351,7 @@ const VP = {
             refB(i) +
             `<div class="row"><button data-a="fref" ${i.l < 11 && has(cost(i)) ? '' : 'disabled'}>Refinar</button>${S.inv.includes(i) ? `<button data-a="sell">Vender por ${fmt(price(i))}</button>` : ''}</div>` +
             (i.s != 'manto' && !acc(i)
-              ? `<p class="mut">Manto de Urze: sacrifica este item e 1 Núcleo Instável. ${i.l < 4 ? 'O item precisa ser +4 ou mais.' : mch(i) + '% de chance; se falhar, perde os dois.'}</p><button data-a="man" ${i.l >= 4 && S.gem.n ? '' : 'disabled'}>Fazer manto</button>`
+              ? `<p class="mut">Manto de Urze: sacrifica este item e 1 Núcleo Instável. ${i.l < 4 ? 'O item precisa ser +4 ou mais.' : mch(i) + '% de chance' + (MELHORA_100 ? '.' : '; se falhar, perde os dois.')}</p><button data-a="man" ${i.l >= 4 && S.gem.n ? '' : 'disabled'}>Fazer manto</button>`
               : '') +
             '</div>'
           : '<p class="mut">Escolha o item.</p>') +
@@ -347,7 +363,6 @@ const VP = {
   },
 };
 function open(k) {
-  $('bm').hidden = true;
   $('tip').style.display = 'none';
   pan = pan == k ? null : k;
   sel = fsel = ssel = null;
@@ -396,6 +411,11 @@ $('pn').onclick = (e) => {
   if (!b || moved) return;
   const d = b.dataset,
     i = find(pan == 'forja' ? fsel : sel);
+  if (msg == 'zr' && d.a != 'zero') msg = '';
+  if (d.ms) {
+    msg = '';
+    return d.ms == 'ok' ? recebeMissao() : d.ms == 'no' ? desisteMissao() : aceitaMissao(+d.ms);
+  }
   if (d.i) {
     pan == 'forja' ? (fsel = +d.i) : (sel = +d.i);
     ssel = null;
@@ -465,6 +485,11 @@ $('pn').onclick = (e) => {
   }
   const a = d.a;
   if (a == 'x') return open(pan);
+  if (a == 'zero') {
+    if (msg == 'zr') return zeraJogo();
+    msg = 'zr';
+    return show();
+  }
   if (a == 'gall') {
     let n = 0,
       f = 0;

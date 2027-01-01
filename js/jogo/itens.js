@@ -146,19 +146,22 @@ function take(d) {
   rmDrop(d);
   upd();
 }
-function rndItem(l, rel) {
+/* q: recompensa de missão, sempre do melhor material e de +0 a +6. Monstro derruba só +0 */
+function rndItem(l, rel, q) {
+  let ref = 0;
+  if (q) for (let r = R(); ref < 6 && (r -= REFMIS[ref]) >= 0;) ref++;
   const grau = (L) => {
     let t = 0;
     L.forEach((m, i) => l >= m.lv - 4 && (t = i));
-    return t && R() < 0.45 ? t - 1 : t;
+    return !q && t && R() < 0.45 ? t - 1 : t;
   };
   if (R() < 0.12)
-    return mk(R() < 0.6 ? 'anel' : 'colar', grau(TARMA), R() < 0.6 ? 0 : ri(1, 2), {
+    return mk(R() < 0.6 ? 'anel' : 'colar', grau(TARMA), ref, {
       luck: R() < 0.2,
       rel: rel ? 'dano' : null,
     });
   const s = ['arma', 'escudo', ...PECAS][ri(0, 6)];
-  return mk(s, grau(mats(s)), R() < 0.5 ? 0 : ri(1, 3), {
+  return mk(s, grau(mats(s)), ref, {
     luck: R() < 0.2,
     o: R() < 0.18 ? ri(1, 2) : 0,
     rel: rel ? Object.keys(RELS)[ri(0, 4)] : null,

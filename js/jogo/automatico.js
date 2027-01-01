@@ -31,12 +31,13 @@ function restock() {
   ]) {
     let n = q - count(k);
     if (n <= 0) continue;
-    let t = 2;
-    while (t && preco(POT[t].c) * n > S.gold * f) t--;
-    n = Math.min(n, Math.floor((S.gold * f) / preco(POT[t].c)));
+    const L = pots(k);
+    let t = L.length - 1;
+    while (t && preco(L[t].c) * n > S.gold * f) t--;
+    n = Math.min(n, Math.floor((S.gold * f) / preco(L[t].c)));
     if (n > 0) {
       const l = addPot(k, t, n);
-      S.gold -= (n - l) * preco(POT[t].c);
+      S.gold -= (n - l) * preco(L[t].c);
     }
   }
   log('Automático comprou poções.', '#5fd3c0');
@@ -58,7 +59,8 @@ function autoStep() {
       wk() ||
       emLoja() ||
       pan == 'forja' ||
-      pan == 'bau'
+      pan == 'bau' ||
+      pan == 'missao'
     )
       return;
     P.man = false;

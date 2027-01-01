@@ -15,6 +15,7 @@
 11. [Mapa](#11-mapa)
 12. [Automático](#12-automático)
 13. [Como expandir](#13-como-expandir)
+14. [Missões](#14-missões)
 
 ## 1. Resumo
 
@@ -37,8 +38,8 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | H | Montar e desmontar do cavalo |
 | Z / P | Ligar o automático / salvar a posição dele |
 | C / V / X | Ficha / mochila / ajustes |
-| M / Tab / N / F | Mover para uma área / mapa / som / tela cheia |
-| Roda do mouse | Zoom |
+| M / N / F | Mover para uma área / som / tela cheia |
+| Roda do mouse | Zoom, sempre perto: 3 voltas do mais perto ao limite |
 
 **No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
 
@@ -64,7 +65,7 @@ Começa com força 28, agilidade 20, vitalidade 25 e energia 10. Cada nível dá
 | Crítico | 4% + 5% por item com sorte equipado |
 | Golpe perfeito | 5% por relíquia equipada |
 | Força das habilidades | 1 + energia ÷ 350 |
-| Velocidade ao andar | 6,2 + 0,08 por nível de refino da bota + 1,3 com manto; a cavalo, × 1,6 |
+| Velocidade ao andar | 6,2 + 0,08 por nível de refino da bota + 1,3 com manto. Sem bota +5 ou mais, metade disso; a cavalo, × 1,6 com qualquer bota |
 
 Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (30%), multiplicados entre si.
 
@@ -112,19 +113,20 @@ O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem
 
 | Monstro | Nível | Vida | Dano | Exp | Moedas | Atitude | Alcance | Lugares |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Aranha Pequena | 1 | 31 | 7 a 11 | 11 | 10 | Passivo | Perto | X 41, Y 60<br>X 72, Y 87<br>X 74, Y 41<br>X 53, Y 41<br>X 87, Y 75<br>X 87, Y 53<br>X 40, Y 77<br>X 39, Y 41<br>X 52, Y 96 |
-| Sapo do Brejo | 3 | 53 | 12 a 19 | 20 | 20 | Passivo | Perto | X 100, Y 64<br>X 69, Y 25<br>X 93, Y 91<br>X 28, Y 47<br>X 24, Y 68<br>X 54, Y 25<br>X 80, Y 101<br>X 95, Y 36 |
-| Cobra Verde | 5 | 79 | 18 a 27 | 40 | 30 | Passivo | À distância (5,5) | X 32, Y 92<br>X 104, Y 79<br>X 104, Y 49<br>X 68, Y 107<br>X 35, Y 29<br>X 85, Y 23<br>X 43, Y 20<br>X 19, Y 83 |
-| Lobo Cinzento | 7 | 109 | 23 a 34 | 68 | 40 | Ataca primeiro | Perto | X 40, Y 107<br>X 92, Y 105<br>X 11, Y 61<br>X 55, Y 117<br>X 81, Y 115<br>X 119, Y 65<br>X 106, Y 100 |
-| Javali | 9 | 143 | 28 a 42 | 107 | 50 | Passivo | Perto | X 69, Y 120<br>X 111, Y 33<br>X 50, Y 9<br>X 26, Y 21<br>X 7, Y 76<br>X 101, Y 18<br>X 7, Y 47 |
-| Onça-Pintada | 11 | 181 | 33 a 50 | 155 | 60 | Ataca primeiro | Perto | X 121, Y 47<br>X 119, Y 87<br>X 16, Y 28<br>X 22, Y 107<br>X 43, Y 121<br>X 89, Y 8 |
-| Leão | 13 | 223 | 39 a 58 | 212 | 70 | Ataca primeiro | Perto | X 10, Y 94<br>X 94, Y 120<br>X 30, Y 10<br>X 30, Y 121<br>X 107, Y 116<br>X 121, Y 25 |
-| Urso Pardo | 15 | 269 | 44 a 66 | 280 | 80 | Ataca primeiro | Perto | X 114, Y 14<br>X 120, Y 109<br>X 16, Y 120<br>X 7, Y 112<br>X 10, Y 11 |
-| Mamute Ancestral | 15 | 5.929 | 97 a 146 | 7.000 | 1.600 | Ataca primeiro | Perto | X 64, Y 12 |
+| Aranha Pequena | 1 | 31 | 7 a 11 | 11 | 10 | Passivo | Perto | X 57, Y 76<br>X 88, Y 103<br>X 90, Y 57<br>X 69, Y 57<br>X 103, Y 91<br>X 103, Y 69<br>X 56, Y 93<br>X 55, Y 57<br>X 67, Y 114<br>X 80, Y 116<br>X 79, Y 48<br>X 44, Y 75 |
+| Sapo do Brejo | 3 | 53 | 12 a 19 | 20 | 20 | Passivo | Perto | X 119, Y 80<br>X 86, Y 37<br>X 110, Y 108<br>X 41, Y 62<br>X 35, Y 84<br>X 69, Y 37<br>X 97, Y 120<br>X 112, Y 51<br>X 101, Y 45<br>X 60, Y 46<br>X 56, Y 115 |
+| Cobra Verde | 5 | 79 | 18 a 27 | 40 | 30 | Passivo | À distância (5,5) | X 46, Y 109<br>X 125, Y 97<br>X 125, Y 63<br>X 85, Y 129<br>X 49, Y 42<br>X 104, Y 34<br>X 56, Y 30<br>X 28, Y 102<br>X 26, Y 64<br>X 69, Y 130<br>X 34, Y 48 |
+| Lobo Cinzento | 7 | 109 | 23 a 34 | 68 | 40 | Ataca primeiro | Perto | X 52, Y 131<br>X 114, Y 131<br>X 15, Y 76<br>X 69, Y 145<br>X 100, Y 141<br>X 148, Y 81<br>X 131, Y 124<br>X 94, Y 19<br>X 136, Y 73<br>X 140, Y 94<br>X 28, Y 116 |
+| Javali | 9 | 143 | 28 a 42 | 107 | 50 | Passivo | Perto | X 86, Y 150<br>X 135, Y 44<br>X 63, Y 12<br>X 37, Y 31<br>X 9, Y 95<br>X 123, Y 27<br>X 9, Y 59<br>X 120, Y 137<br>X 44, Y 139<br>X 20, Y 51<br>X 141, Y 120 |
+| Onça-Pintada | 11 | 181 | 33 a 50 | 155 | 60 | Ataca primeiro | Perto | X 151, Y 59<br>X 148, Y 108<br>X 23, Y 38<br>X 30, Y 131<br>X 54, Y 151<br>X 111, Y 10<br>X 135, Y 131<br>X 148, Y 45<br>X 152, Y 95<br>X 50, Y 13 |
+| Leão | 13 | 223 | 39 a 58 | 212 | 70 | Ataca primeiro | Perto | X 14, Y 117<br>X 117, Y 150<br>X 38, Y 14<br>X 38, Y 151<br>X 132, Y 143<br>X 151, Y 31<br>X 128, Y 9<br>X 9, Y 31<br>X 25, Y 22<br>X 19, Y 129 |
+| Urso Pardo | 15 | 269 | 44 a 66 | 280 | 80 | Ataca primeiro | Perto | X 140, Y 20<br>X 150, Y 136<br>X 20, Y 150<br>X 9, Y 140<br>X 14, Y 15<br>X 26, Y 10<br>X 144, Y 147<br>X 152, Y 125<br>X 151, Y 21 |
+| Mamute Ancestral | 15 | 5.929 | 97 a 146 | 7.000 | 1.600 | Ataca primeiro | Perto | X 80, Y 14 |
 | Lobo Dourado | 8 | 504 | 33 a 50 | 434 | 270 | Ataca primeiro | Perto | Invasão |
 | Urso Dourado | 16 | 4.704 | 103 a 155 | 7.930 | 1.700 | Ataca primeiro | Perto | Invasão |
 
-- **Lugares:** são 56 monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
+- **Lugares:** são 85 monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
+- **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
 - **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
 - **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
 
@@ -143,7 +145,8 @@ O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem
 
 - O equipamento vem do melhor material liberado para o nível do monstro, com 45% de chance de vir um abaixo.
 - 12% dos equipamentos são anel ou colar. A chance de sorte é 20%.
-- Nas armas e armaduras, metade vem sem refino e metade de +1 a +3, e 18% vêm com adicional.
+- Tudo que cai de monstro vem **+0**. Item já refinado, até +6, só como recompensa de [missão](#14-missões). 18% das armas e armaduras vêm com adicional.
+- A cura que cai é maçã até o monstro de nível 4, e poção de vida do 5 em diante.
 - O 3º abate do personagem sempre derruba um item.
 - **Titânio ainda não cai**, só é vendido pela Nina. Para cair, exige monstro de nível 32 ou mais, reservado para os próximos mapas. Aço e Ferro hoje só vêm do Mamute Ancestral e do Urso Dourado.
 
@@ -217,11 +220,12 @@ Dá para usar 2 anéis. Anel e colar sobem 0,8% por nível de refino, arredondad
 
 **Poções**
 
-| Poção | Vida | Mana | Preço da vida ou da mana |
+| Item | Vida | Mana | Preço da vida ou da mana |
 | --- | --- | --- | --- |
-| pequena | 35 + 14% | 17,5 + 24% | 12 |
-| média | 80 + 24% | 40 + 34% | 40 |
-| grande | 150 + 38% | 75 + 48% | 110 |
+| Maçã | 20 + 8% | - | 5 |
+| Poção pequena | 35 + 14% | 17,5 + 24% | 12 |
+| Poção média | 80 + 24% | 40 + 34% | 40 |
+| Poção grande | 150 + 38% | 75 + 48% | 110 |
 
 Até 100 por espaço. O Q e o R usam sempre a maior que você tiver, com intervalo de meio segundo.
 
@@ -321,6 +325,8 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 
 ## 9. Joias e refino
 
+> **Modo de teste ligado:** no jogo, refino, adicional e manto dão certo sempre (100%). Abaixo estão as chances normais.
+
 | Joia | Uso |
 | --- | --- |
 | Pedra de Têmpera | Refino do +1 ao +6 |
@@ -353,6 +359,7 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 
 | Produto | Preço |
 | --- | --- |
+| Maçã | 5 |
 | Poção de vida pequena | 12 |
 | Poção de vida média | 40 |
 | Poção de vida grande | 110 |
@@ -437,7 +444,7 @@ Com força 45 e agilidade 25, a arma, o escudo e as armaduras passam a ser de Br
 
 ## 11. Mapa
 
-- As coordenadas X e Y vão de 0 a 128, e a vila fica no centro (64, 64).
+- As coordenadas X e Y vão de 0 a 160, e a vila fica no centro (80, 80). Não há mapa na tela: só as coordenadas, no canto de cima.
 - A vila é área segura e recupera vida e mana. O rio só se atravessa pelas 4 pontes.
 - **Mover (M):** ir para a vila é grátis. Ir a uma área custa nível do monstro × 15 moedas e pede até 3 níveis abaixo dele.
 
@@ -463,9 +470,32 @@ Com força 45 e agilidade 25, a arma, o escudo e as armaduras passam a ser de Br
 | Fórmulas do personagem | `js/jogo/personagem.js` |
 | Combate e chances de drop | `js/jogo/combate.js` |
 | Automático | `js/jogo/automatico.js` |
+| Missões | `js/dados/missoes.js` e `js/jogo/missoes.js` |
 | Cenário | `js/cena/mapa1.js` |
 | Modelos dos monstros | `js/cena/criaturas.js` |
 | Cavaleiro e moradores | `js/cena/personagens.js` |
 | Menus e cursores | `js/telas/` |
 
 Os arquivos são carregados em ordem pelo `index.html` e compartilham as mesmas variáveis: um arquivo novo precisa entrar na lista de lá. Monstro novo vai no fim de `MOB`, porque o mapa e a invasão usam a posição na lista.
+
+## 14. Missões
+
+O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de avisos (X 74, Y 83). Uma missão por vez; dá para desistir e para repetir quantas vezes quiser. O andamento aparece no canto de cima.
+
+| Abater | Quantidade | Pede nível | Moedas | Joias |
+| --- | --- | --- | --- | --- |
+| Aranha Pequena | 10 | 1 | 200 | 1× Pedra de Têmpera |
+| Sapo do Brejo | 12 | 1 | 480 | 2× Pedra de Têmpera |
+| Cobra Verde | 12 | 2 | 720 | 2× Pedra de Têmpera |
+| Lobo Cinzento | 15 | 4 | 1.200 | 2× Pedra de Têmpera, 1× Pedra Rubra |
+| Javali | 15 | 6 | 1.500 | 3× Pedra de Têmpera, 1× Pedra Rubra |
+| Onça-Pintada | 15 | 8 | 1.800 | 3× Pedra de Têmpera, 2× Pedra Rubra |
+| Leão | 18 | 10 | 2.500 | 3× Pedra Rubra, 1× Seiva Antiga |
+| Urso Pardo | 20 | 12 | 3.200 | 3× Pedra Rubra, 1× Seiva Antiga, 1× Núcleo Instável |
+| Mamute Ancestral | 1 | 12 | 4.000 | 3× Pedra de Têmpera, 3× Pedra Rubra, 2× Seiva Antiga, 2× Núcleo Instável |
+
+Toda missão dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20), com esta chance de refino:
+
+| +0 | +1 | +2 | +3 | +4 | +5 | +6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 25% | 20% | 17% | 14% | 11% | 8% | 5% |

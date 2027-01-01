@@ -7,15 +7,13 @@
 <link rel="stylesheet" href="css/estilo.css">
 </head><body>
 <canvas id="c"></canvas>
-<div id="top"><h1>Ferro e Urze</h1><p id="who"></p><p id="gold"></p><p id="zone"></p></div>
+<div id="top"><h1>Ferro e Urze</h1><p id="who"></p><p id="gold"></p><p id="zone"></p><p id="qst"></p></div>
 <div id="tg" hidden><span id="tn"></span><div class="bar"><i id="tb"></i></div></div>
-<canvas id="mm" width="248" height="248"></canvas>
-<div id="xy"></div><div id="menu"><button id="bC">Ficha (C)</button><button id="bV">Mochila (V)</button><button id="bZ">Auto (Z)</button><button id="bX">Ajustes (X)</button><button id="bT">Mover (M)</button><button id="bN">Mapa (Tab)</button><button id="bG">Pegar (espaço)</button><button id="bH">Cavalo (H)</button><button id="bM">Som (N)</button><button id="bF">Tela cheia (F)</button><button id="bR">Girar tela</button></div>
+<div id="xy"></div><div id="menu"><button id="bC">Ficha (C)</button><button id="bV">Mochila (V)</button><button id="bZ">Auto (Z)</button><button id="bX">Ajustes (X)</button><button id="bT">Mover (M)</button><button id="bG">Pegar (espaço)</button><button id="bH">Cavalo (H)</button><button id="bM">Som (N)</button><button id="bF">Tela cheia (F)</button><button id="bR">Girar tela</button></div>
 <div id="rap"><button id="bE">Menu</button><button id="bA">Auto</button><button id="bF2">Tela cheia</button><button id="bR2">Girar</button></div>
 <div id="jy"><div id="jb"><div id="jp"></div></div></div><div id="ta"></div>
 <div id="log"></div><div id="big"></div><div id="lb"></div>
 <div id="hud"><div class="orb" id="hp"><i></i><b></b></div><div class="hs"><span id="agt"></span><div class="bar" id="ag"><i></i></div></div><div id="sk"></div><div class="hs"><span id="xt"></span><div class="bar" id="xp"><i></i></div></div><div class="orb" id="mp"><i></i><b></b></div></div>
-<section id="bm" hidden><header><h2>Mapa</h2><span id="bh"></span><button id="bmx">Fechar</button></header><canvas id="bc"></canvas><form id="gf"><label for="gx">X</label><input id="gx" type="number" min="0" max="128" inputmode="numeric"><label for="gy">Y</label><input id="gy" type="number" min="0" max="128" inputmode="numeric"><button>Ir até lá</button></form></section>
 <section id="sv" hidden><header><h2>Save do personagem</h2><button id="svx">Fechar</button></header><p id="sva"></p><textarea id="svt" rows="5" spellcheck="false" aria-label="Código do save" placeholder="Para importar, cole aqui o código do save"></textarea><p><b>Exportar</b></p><div class="row"><button id="sve">Mostrar código</button><button id="svc">Copiar código</button><button id="svb">Baixar arquivo</button></div><p><b>Importar</b></p><div class="row"><label for="svf" class="bt">Abrir arquivo</label><input type="file" id="svf" accept=".txt,text/plain"><button id="svi">Importar</button><button id="svu" hidden>Voltar ao anterior</button></div></section>
 <section id="pn"></section><div id="tip"></div>
 <div id="load"><h1 id="lt">Ferro e Urze<br><small>carregando…</small></h1></div>
@@ -30,6 +28,7 @@
 <script src="js/dados/itens.js"></script>
 <script src="js/dados/monstros.js"></script>
 <script src="js/dados/mapa1.js"></script>
+<script src="js/dados/missoes.js"></script>
 <script src="js/dados/habilidades.js"></script>
 <script src="js/dados/refino.js"></script>
 <script src="js/dados/loja.js"></script>
@@ -44,13 +43,13 @@
 <script src="js/jogo/efeitos.js"></script>
 <script src="js/jogo/itens.js"></script>
 <script src="js/jogo/combate.js"></script>
+<script src="js/jogo/missoes.js"></script>
 <script src="js/jogo/passo.js"></script>
 <script src="js/jogo/automatico.js"></script>
 <script src="js/cena/montaria.js"></script>
 <script src="js/cena/animacao.js"></script>
 <script src="js/cena/desenho.js"></script>
 <script src="js/telas/hud.js"></script>
-<script src="js/telas/mapa.js"></script>
 <script src="js/telas/paineis.js"></script>
 <script src="js/telas/arrastar.js"></script>
 <script src="js/telas/toque.js"></script>
