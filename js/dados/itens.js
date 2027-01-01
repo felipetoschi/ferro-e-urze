@@ -72,10 +72,10 @@ const RELS = {
   ouro: '+30% de moedas',
 };
 const GEM = {
-  t: { n: 'Pedra de Têmpera', c: '#8fd8ff' },
-  r: { n: 'Pedra Rubra', c: '#ff8a8a' },
-  n: { n: 'Núcleo Instável', c: '#d9a2ff' },
-  s: { n: 'Seiva Antiga', c: '#a6e36b' },
+  t: { n: 'Bless', c: '#8fd8ff' },
+  r: { n: 'Soul', c: '#ff8a8a' },
+  n: { n: 'Chaos', c: '#d9a2ff' },
+  s: { n: 'Life', c: '#a6e36b' },
 };
 /* montaria: compra única, vel = quanto multiplica a velocidade */
 const CAVALO = {

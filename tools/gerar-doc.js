@@ -175,7 +175,7 @@ ${tab(['Drop', 'Comum', 'Lobo Dourado', 'Mamute Ancestral e Urso Dourado'], [
   [GEM.t.n, '3,5%', '40%', '3,5% + 1 garantida'],
   [`${GEM.r.n} (monstro nível 5+)`, '2,2%', '30%', '2,2% + 1 garantida'],
   [`${GEM.s.n} (monstro nível 7+)`, '1,2%', '20%', '1,2% + 1 garantida'],
-  [`${GEM.n.n} (monstro nível 10+)`, '1,3%', 'não cai', '1,3% + 1 garantido'],
+  [`${GEM.n.n} (monstro nível 10+)`, '1,3%', 'não cai', '1,3% + 1 garantida'],
 ])}
 
 - O equipamento vem do melhor material liberado para o nível do monstro, com 45% de chance de vir um abaixo.

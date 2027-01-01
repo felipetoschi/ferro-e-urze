@@ -75,7 +75,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 **`S`: o que é salvo**
 
-`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}`; `inv` mochila; `eq` equipados por espaço; `bau` 3 páginas; `au` opções do automático; `fx` posição salva do bot; `sk` habilidade escolhida; `x` `z` posição; `q` gráficos (0 a 2); `tq` botões de toque (sem valor = automático); `mute` som; `cav` tem cavalo; `ms` missão `{i, n}` ou null; `v` versão do save (3).
+`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}` = Bless, Soul, Chaos, Life (nomes escolhidos pelo dono; as letras ficaram para não quebrar saves); `inv` mochila; `eq` equipados por espaço; `bau` 3 páginas; `au` opções do automático; `fx` posição salva do bot; `sk` habilidade escolhida; `x` `z` posição; `q` gráficos (0 a 2); `tq` botões de toque (sem valor = automático); `mute` som; `cav` tem cavalo; `ms` missão `{i, n}` ou null; `v` versão do save (3).
 
 **Item:** `{id, s, t, l, luck, rel, o, gx, gy}`: `s` tipo em `SLOT`, `t` material (armadura 0 a 4 em `TIER`; o resto 0 a 3 em `TARMA`), `l` refino (0 a 11), `luck` sorte, `rel` relíquia, `o` adicional (cada ponto vale 4), `gx` `gy` lugar na grade. Pilhas usam `q` (até 100): `poh` vida, `pom` mana, `tel` pergaminho.
 
@@ -130,7 +130,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro. Em celular, o padrão é Médio.
 - Medida em celular, Médio, com monstros na tela: cerca de 540 chamadas e 750 mil triângulos no quadro com sombra. Evite passar disso.
 
-## Situação atual (v1.6)
+## Situação atual (v1.6.1)
 
 Pronto: 1 classe, 1 mapa (níveis 1 a 15), 8 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, zerar o jogo, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina com todos os itens.
 

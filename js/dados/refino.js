@@ -9,5 +9,5 @@ const cost = (i) =>
   i.l < 6 ? { t: 1 } : i.l < 9 ? { r: 1 } : { n: 1, t: i.l - 8, r: i.l - 8, g: preco(2000 * (i.l - 8)) };
 const mch = (i) =>
   MELHORA_100 ? 100 : Math.min(95, 30 + (i.l - 4) * 9 + (i.rel ? 20 : 0) + (i.luck ? 5 : 0));
-/* chance de subir o adicional com a Seiva */
-const CHSEIVA = MELHORA_100 ? 1 : 0.5;
+/* chance de subir o adicional com a Life */
+const CHLIFE = MELHORA_100 ? 1 : 0.5;

@@ -138,10 +138,10 @@ O dano é o valor antes da sua defesa. Moedas são a média de cada vez que caem
 | Equipamento | 12% | 70% | 12% + 2 garantidos, 1 deles relíquia |
 | Chance de o equipamento ser relíquia | 2,5% | 20% | 1 garantida |
 | Poção (1 a 3) | 7% | 7% | 7% |
-| Pedra de Têmpera | 3,5% | 40% | 3,5% + 1 garantida |
-| Pedra Rubra (monstro nível 5+) | 2,2% | 30% | 2,2% + 1 garantida |
-| Seiva Antiga (monstro nível 7+) | 1,2% | 20% | 1,2% + 1 garantida |
-| Núcleo Instável (monstro nível 10+) | 1,3% | não cai | 1,3% + 1 garantido |
+| Bless | 3,5% | 40% | 3,5% + 1 garantida |
+| Soul (monstro nível 5+) | 2,2% | 30% | 2,2% + 1 garantida |
+| Life (monstro nível 7+) | 1,2% | 20% | 1,2% + 1 garantida |
+| Chaos (monstro nível 10+) | 1,3% | não cai | 1,3% + 1 garantida |
 
 - O equipamento vem do melhor material liberado para o nível do monstro, com 45% de chance de vir um abaixo.
 - 12% dos equipamentos são anel ou colar. A chance de sorte é 20%.
@@ -329,27 +329,27 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 
 | Joia | Uso |
 | --- | --- |
-| Pedra de Têmpera | Refino do +1 ao +6 |
-| Pedra Rubra | Refino do +7 ao +9 |
-| Núcleo Instável | Refino +10 e +11 e Manto de Urze, na forja |
-| Seiva Antiga | Adicional de +4 até +16 |
+| Bless | Refino do +1 ao +6 |
+| Soul | Refino do +7 ao +9 |
+| Chaos | Refino +10 e +11 e Manto de Urze, na forja |
+| Life | Adicional de +4 até +16 |
 
 | Refino | Chance | Com sorte | Custo | Se falhar |
 | --- | --- | --- | --- | --- |
-| +1 | 100% | 100% | 1 Pedra de Têmpera | não falha |
-| +2 | 100% | 100% | 1 Pedra de Têmpera | não falha |
-| +3 | 100% | 100% | 1 Pedra de Têmpera | não falha |
-| +4 | 100% | 100% | 1 Pedra de Têmpera | não falha |
-| +5 | 100% | 100% | 1 Pedra de Têmpera | não falha |
-| +6 | 100% | 100% | 1 Pedra de Têmpera | não falha |
-| +7 | 55% | 75% | 1 Pedra Rubra | cai para +5 |
-| +8 | 55% | 75% | 1 Pedra Rubra | volta para +0 |
-| +9 | 55% | 75% | 1 Pedra Rubra | volta para +0 |
-| +10 | 60% | 75% | 1 Núcleo Instável, 1 Pedra de Têmpera, 1 Pedra Rubra, 2.000 moedas | o item quebra |
-| +11 | 50% | 65% | 1 Núcleo Instável, 2 Pedra de Têmpera, 2 Pedra Rubra, 4.000 moedas | o item quebra |
+| +1 | 100% | 100% | 1 Bless | não falha |
+| +2 | 100% | 100% | 1 Bless | não falha |
+| +3 | 100% | 100% | 1 Bless | não falha |
+| +4 | 100% | 100% | 1 Bless | não falha |
+| +5 | 100% | 100% | 1 Bless | não falha |
+| +6 | 100% | 100% | 1 Bless | não falha |
+| +7 | 55% | 75% | 1 Soul | cai para +5 |
+| +8 | 55% | 75% | 1 Soul | volta para +0 |
+| +9 | 55% | 75% | 1 Soul | volta para +0 |
+| +10 | 60% | 75% | 1 Chaos, 1 Bless, 1 Soul, 2.000 moedas | o item quebra |
+| +11 | 50% | 65% | 1 Chaos, 2 Bless, 2 Soul, 4.000 moedas | o item quebra |
 
 - **Adicional:** 50% de chance de subir +4. Se falhar, zera.
-- **Manto de Urze:** sacrifica um item +4 ou mais e 1 Núcleo Instável. A chance é 30% no +4, mais 9% por nível, mais 5% com sorte e 20% com relíquia, até 95%. Se falhar, perde os dois. Anel, colar e manto não servem.
+- **Manto de Urze:** sacrifica um item +4 ou mais e 1 Chaos. A chance é 30% no +4, mais 9% por nível, mais 5% com sorte e 20% com relíquia, até 95%. Se falhar, perde os dois. Anel, colar e manto não servem.
 
 ## 10. Loja
 
@@ -367,7 +367,7 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 | Poção de mana média | 40 |
 | Poção de mana grande | 110 |
 | Pergaminho de Retorno | 80 |
-| Pedra de Têmpera | 1.500 |
+| Bless | 1.500 |
 | Cavalo | 5.000 |
 | Espada de Madeira | 400 |
 | Escudo de Madeira | 200 |
@@ -433,10 +433,10 @@ Com força 45 e agilidade 25, a arma, o escudo e as armaduras passam a ser de Br
 | Colar de Ametista | 75.000 |
 | Manto de Urze | 30.000 |
 | Cavalo | 5.000 |
-| Pedra de Têmpera | 1.500 |
-| Pedra Rubra | 5.000 |
-| Seiva Antiga | 8.000 |
-| Núcleo Instável | 12.000 |
+| Bless | 1.500 |
+| Soul | 5.000 |
+| Life | 8.000 |
+| Chaos | 12.000 |
 
 **Venda:** 30 × peso do material (0,5 no Tecido; 1 no Couro e na Madeira; 4 no Bronze; 7 no Aço e no Ferro; 10 no Titânio) × (1 + refino × 0,6), × 4 se for relíquia e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
 
@@ -484,15 +484,15 @@ O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de
 
 | Abater | Quantidade | Pede nível | Moedas | Joias |
 | --- | --- | --- | --- | --- |
-| Aranha Pequena | 10 | 1 | 200 | 1× Pedra de Têmpera |
-| Sapo do Brejo | 12 | 1 | 480 | 2× Pedra de Têmpera |
-| Cobra Verde | 12 | 2 | 720 | 2× Pedra de Têmpera |
-| Lobo Cinzento | 15 | 4 | 1.200 | 2× Pedra de Têmpera, 1× Pedra Rubra |
-| Javali | 15 | 6 | 1.500 | 3× Pedra de Têmpera, 1× Pedra Rubra |
-| Onça-Pintada | 15 | 8 | 1.800 | 3× Pedra de Têmpera, 2× Pedra Rubra |
-| Leão | 18 | 10 | 2.500 | 3× Pedra Rubra, 1× Seiva Antiga |
-| Urso Pardo | 20 | 12 | 3.200 | 3× Pedra Rubra, 1× Seiva Antiga, 1× Núcleo Instável |
-| Mamute Ancestral | 1 | 12 | 4.000 | 3× Pedra de Têmpera, 3× Pedra Rubra, 2× Seiva Antiga, 2× Núcleo Instável |
+| Aranha Pequena | 10 | 1 | 200 | 1× Bless |
+| Sapo do Brejo | 12 | 1 | 480 | 2× Bless |
+| Cobra Verde | 12 | 2 | 720 | 2× Bless |
+| Lobo Cinzento | 15 | 4 | 1.200 | 2× Bless, 1× Soul |
+| Javali | 15 | 6 | 1.500 | 3× Bless, 1× Soul |
+| Onça-Pintada | 15 | 8 | 1.800 | 3× Bless, 2× Soul |
+| Leão | 18 | 10 | 2.500 | 3× Soul, 1× Life |
+| Urso Pardo | 20 | 12 | 3.200 | 3× Soul, 1× Life, 1× Chaos |
+| Mamute Ancestral | 1 | 12 | 4.000 | 3× Bless, 3× Soul, 2× Life, 2× Chaos |
 
 Toda missão dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20), com esta chance de refino:
 

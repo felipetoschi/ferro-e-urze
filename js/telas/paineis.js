@@ -97,7 +97,7 @@ function refine(i) {
 function sap(i) {
   if (!S.gem.s || (i.o || 0) >= 4 || acc(i) || isP(i)) return;
   S.gem.s--;
-  if (R() < CHSEIVA) {
+  if (R() < CHLIFE) {
     i.o = (i.o || 0) + 1;
     msg = '<p class="ok">Adicional subiu.</p>';
     chord([500, 800]);
@@ -116,7 +116,7 @@ const gemOk = (k, i) =>
 function useGem(k, i) {
   if (!gemOk(k, i))
     return log(
-      k == 'n' ? 'O Núcleo é usado na forja da Zefa.' : 'Essa joia não serve nesse item agora.',
+      k == 'n' ? 'A Chaos é usada na forja da Zefa.' : 'Essa joia não serve nesse item agora.',
       '#ff9a8d',
     );
   sel = null;
@@ -251,7 +251,7 @@ const VP = {
             (isP(i)
               ? '<div class="row"><button data-a="use">Usar</button><button data-a="drop">Largar</button>'
               : refB(i) +
-                `<div class="row">${where(i) ? '<button data-a="uneq">Tirar</button>' : `<button data-a="eq" ${canEq(i) ? '' : 'disabled'}>Equipar</button><button data-a="drop">Largar</button>`}${i.l < 9 ? `<button data-a="ref" ${has(cost(i)) ? '' : 'disabled'}>Refinar</button>` : i.l < 11 ? '<span class="mut">+10 em diante, só na forja.</span>' : ''}${acc(i) ? '' : `<button data-a="opt" title="${CHSEIVA * 100}% de chance de +4 no adicional, até +16.${CHSEIVA < 1 ? ' Se falhar, zera.' : ''}" ${S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Seiva (${CHSEIVA * 100}%)</button>`}`) +
+                `<div class="row">${where(i) ? '<button data-a="uneq">Tirar</button>' : `<button data-a="eq" ${canEq(i) ? '' : 'disabled'}>Equipar</button><button data-a="drop">Largar</button>`}${i.l < 9 ? `<button data-a="ref" ${has(cost(i)) ? '' : 'disabled'}>Refinar</button>` : i.l < 11 ? '<span class="mut">+10 em diante, só na forja.</span>' : ''}${acc(i) ? '' : `<button data-a="opt" title="${CHLIFE * 100}% de chance de +4 no adicional, até +16.${CHLIFE < 1 ? ' Se falhar, zera.' : ''}" ${S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Life (${CHLIFE * 100}%)</button>`}`) +
             '</div></div>'
           : (msg && msg != 'rs' ? msg : '') +
             '<p class="mut">Arraste para equipar, mover ou jogar no chão. Botão direito equipa ou usa.</p><p class' +
@@ -351,7 +351,7 @@ const VP = {
             refB(i) +
             `<div class="row"><button data-a="fref" ${i.l < 11 && has(cost(i)) ? '' : 'disabled'}>Refinar</button>${S.inv.includes(i) ? `<button data-a="sell">Vender por ${fmt(price(i))}</button>` : ''}</div>` +
             (i.s != 'manto' && !acc(i)
-              ? `<p class="mut">Manto de Urze: sacrifica este item e 1 Núcleo Instável. ${i.l < 4 ? 'O item precisa ser +4 ou mais.' : mch(i) + '% de chance' + (MELHORA_100 ? '.' : '; se falhar, perde os dois.')}</p><button data-a="man" ${i.l >= 4 && S.gem.n ? '' : 'disabled'}>Fazer manto</button>`
+              ? `<p class="mut">Manto de Urze: sacrifica este item e 1 Chaos. ${i.l < 4 ? 'O item precisa ser +4 ou mais.' : mch(i) + '% de chance' + (MELHORA_100 ? '.' : '; se falhar, perde os dois.')}</p><button data-a="man" ${i.l >= 4 && S.gem.n ? '' : 'disabled'}>Fazer manto</button>`
               : '') +
             '</div>'
           : '<p class="mut">Escolha o item.</p>') +
