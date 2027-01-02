@@ -160,4 +160,9 @@ Pontos em aberto:
 - No nível 1, o automático abate cerca de 50 em 5 minutos no teste (eram 115 na v1.3): rever a experiência.
 - No celular, os painéis ainda ficam pequenos.
 
+## Próximas alterações (só anotadas: não executar até o dono mandar)
+
+1. **Separar som e música.** Hoje o botão de som (tecla N, `S.mute`) desliga os efeitos e também a música. O dono quer poder desligar só os efeitos, só a música ou os dois.
+   - Plano: `S.mute` passa a valer só para os efeitos e `S.mus` só para a música; tirar `S.mute` da condição em `musica()`. Dois botões, um de cada, com o estado visível. Save antigo com `mute` ligado deve continuar todo em silêncio (`mus` vira false na migração, uma vez só). Ajustar teste, `docs/JOGO.md` e o texto da tecla N.
+
 Ordem sugerida: equilíbrio, mapa 2, cooperativo para 2 e segunda classe.
