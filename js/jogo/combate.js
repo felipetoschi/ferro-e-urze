@@ -153,6 +153,8 @@ function cast(i, ax, az) {
   }
   if (ax != null && i != 2) P.rot = Math.atan2(ax - S.x, az - S.z);
   const mu = (k.m || 0) * D.skm;
+  if (i == 5) salta(k, mu, ax, az);
+  if (i == 6) soltaCorte(k, mu);
   if (i == 1) {
     P.act = { k: 1, t: 0, d: 0.32 };
     eff(arcG, S.x, S.z, 3.9, 0x8ff0de, P.rot - 1.571);

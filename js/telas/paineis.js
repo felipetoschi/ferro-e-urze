@@ -216,7 +216,7 @@ const VP = {
     if (i && where(i)) i = null;
     return [
       'Baú',
-      `<div class="row"><b style="flex:1">Página</b>${S.bau.map((_, n) => `<button data-u="${n}" class="${bpg == n ? 'on' : ''}">${n + 1}</button>`).join('')}${maisBau() ? `<button data-a="bpg" ${S.gold < maisBau() ? 'disabled' : ''}>Nova: ${fmt(maisBau())}</button>` : ''}</div>` +
+      `<div class="row"><b class="pag" style="flex:1">Página</b>${S.bau.map((_, n) => `<button data-u="${n}" class="${bpg == n ? 'on' : ''}">${n + 1}</button>`).join('')}${maisBau() ? `<button data-a="bpg" ${S.gold < maisBau() ? 'disabled' : ''}>Nova: ${fmt(maisBau())}</button>` : ''}</div>` +
         grid(S.bau[bpg], 'gb') +
         inf(
           `<button data-a="mvb" ${i ? '' : 'disabled'}>${i && inB(i) ? 'Retirar' : 'Guardar'}</button>`,
@@ -308,9 +308,15 @@ const VP = {
         op('mp', 'Tomar poção de mana abaixo de', [15, 25, 50], pc) +
         '<!--|-->' +
         op('r', 'Distância da caça', [8, 15, 25], (x) => (x == 8 ? 'Perto' : x == 15 ? 'Média' : 'Longe')) +
-        ch('s1', 'Usar Meia-lua') +
-        ch('s2', 'Usar Rodopio') +
-        ch('s4', 'Usar Brado') +
+        `<p>Habilidades que ele usa</p><div class="row hab">${[
+          ['s1', 1],
+          ['s2', 2],
+          ['k5', 5],
+          ['s4', 4],
+          ['k6', 6],
+        ]
+          .map(([k, i]) => `<button data-t="${k}" class="${A[k] ? 'on' : ''}">${SK[i].n}</button>`)
+          .join('')}</div>` +
         ch('s5', 'Esquivar dos avisos no chão') +
         op('pg', 'Pegar o que cai', [0, 1, 2], (x) => ['Nada', 'Só o que vale', 'Tudo'][x]) +
         ch('stock', 'Comprar poção na vila e voltar') +
@@ -320,19 +326,21 @@ const VP = {
     ];
   },
   livro: () => {
-    const tot = BONUS.map((b) => `+${Math.round((livro(b.k) - 1) * 100)}% de ${b.n}`).join(', '),
+    const tq = document.body.classList.contains('tq'),
+      tot = BONUS.map((b) => `+${Math.round((livro(b.k) - 1) * 100)}% de ${b.n}`).join(', '),
       L = MOB.map((m, i) => {
         const e = estrelas(i),
           q = metaLivro(i),
           n = S.liv[i] || 0,
           b = BONUS[i % 5];
-        return `<div class="lvr"><span><b>${m.n}</b><small class="mut">+${b.p * 100}% de ${b.n} por estrela</small></span><small>${fmt(n)}${e < 3 ? ' / ' + fmt(q[e]) : ''}</small><i>${'★'.repeat(e)}<s>${'★'.repeat(3 - e)}</s></i></div>`;
+        return `<div class="lvr"><span><b>${m.n}</b><small class="mut">+${b.p * 100}% de ${b.n} por ★</small></span><small>${fmt(n)}${e < 3 ? ' / ' + fmt(q[e]) : ''}</small><i>${'★'.repeat(e)}<s>${'★'.repeat(3 - e)}</s></i></div>`;
       });
     return [
       'Livro de caça',
-      `<p class="lvt">Abates dão estrelas, e cada estrela um bônus para sempre, que o reset não apaga.</p>` +
+      `<p class="lvt">Abates dão estrelas, e cada estrela um bônus para sempre, que o reset não apaga.${tq ? ` <b>Total: ${tot}.</b>` : ''}</p>` +
         L.slice(0, 9).join('') +
-        `<!--|--><p class="lvt">Total: ${tot}.</p>` +
+        '<!--|-->' +
+        (tq ? '' : `<p class="lvt">Total: ${tot}.</p>`) +
         L.slice(9).join(''),
     ];
   },
@@ -456,6 +464,15 @@ function show() {
     .join('')}</div></div>`;
   const v = $('pvw');
   if (v) v.replaceWith(pcv);
+  telaBaixa();
+  /* celular deitado: o item escolhido ganha a coluna do meio */
+  const fi = document.body.classList.contains('bx') && e.querySelector('.inf');
+  if (fi) {
+    const c = document.createElement('div');
+    fi.parentElement.after(c);
+    c.append(fi);
+    if ($('eq')) c.previousElementSibling.append($('eq'));
+  }
   /* texto comprido demais (relíquia com tudo) diminui a letra em vez de empurrar o resto */
   const f = e.querySelector('.inf'),
     u = f?.lastElementChild;
@@ -465,13 +482,41 @@ function show() {
 }
 /* a altura do painel só pode crescer enquanto ele está aberto: assim a escala não muda a cada clique */
 let altP = { k: '', h: 0 };
+/* celular deitado: painel de tela inteira, em três colunas (.bx no CSS) */
+const telaBaixa = () =>
+  document.body.classList.toggle(
+    'bx',
+    document.body.classList.contains('tq') && innerWidth > innerHeight && innerHeight < 560,
+  );
 function fitP() {
   const e = $('pn'),
     q = $('pi');
   if (!pan || !q) return;
+  const era = document.body.classList.contains('bx');
+  telaBaixa();
+  /* girou o aparelho: a divisão em colunas é outra */
+  if (era != document.body.classList.contains('bx')) return show();
+  const tq = document.body.classList.contains('tq'),
+    /* no toque o painel cobre também a barra de baixo */
+    lim = tq ? innerHeight - 30 : e.parentElement.clientHeight - $('hud').offsetHeight - 44,
+    k0 = pan + innerWidth + 'x' + innerHeight + tq;
   q.style.transform = '';
-  const lim = e.parentElement.clientHeight - $('hud').offsetHeight - 44,
-    k0 = pan + innerWidth;
+  if (tq) {
+    /* a letra menor deixa caber mais na largura: procura a maior escala em que tudo cabe.
+       A largura é escolhida ao abrir; depois só muda se o conteúdo crescer */
+    const w = e.clientWidth - 24,
+      poe = (k) => {
+        q.style.width = w / k + 'px';
+        return q.offsetHeight * k <= lim;
+      };
+    if (altP.k != k0) altP = { k: k0, h: 0, e: 1 };
+    while (!poe(altP.e) && altP.e > 0.4) altP.e -= 0.02;
+    q.style.transform = altP.e < 1 ? `scale(${altP.e})` : '';
+    altP.h = Math.max(altP.h, q.offsetHeight * altP.e);
+    e.style.height = Math.ceil(altP.h) + 24 + 'px';
+    return;
+  }
+  q.style.width = '';
   if (altP.k != k0) altP = { k: k0, h: 0 };
   const h = (altP.h = Math.max(altP.h, q.offsetHeight)),
     k = Math.min(1, lim / h);

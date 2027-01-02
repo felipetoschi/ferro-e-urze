@@ -33,10 +33,11 @@ function goTo(x, z, dt) {
 function step(dt) {
   P.at -= dt;
   P.pc -= dt;
-  for (let i = 1; i < 5; i++) P.cd[i] = Math.max(0, P.cd[i] - dt);
+  for (let i = 1; i < SK.length; i++) P.cd[i] = Math.max(0, P.cd[i] - dt);
   if (P.buff > 0 && (P.buff -= dt) <= 0) calc();
   P.mv = false;
   efeitos(dt);
+  voaCortes(dt);
   if (P.dead) {
     if ((P.dead -= dt) <= 0) {
       P.dead = 0;
@@ -81,7 +82,8 @@ function step(dt) {
           else if (!blk(x, S.z)) S.x = x;
           else if (!blk(S.x, z)) S.z = z;
         }
-      if (P.act.k == 3) {
+      if (P.act.k == 6) passoSalto();
+      if (P.act?.k == 3) {
         for (let i = 0; i < 3; i++) {
           const x = S.x + (P.act.vx * 32 * dt) / 3,
             z = S.z + (P.act.vz * 32 * dt) / 3;
@@ -97,14 +99,14 @@ function step(dt) {
           }
         });
       }
-      if (P.act.k == 0 && !P.act.done && P.act.t > P.act.d * 0.45) {
+      if (P.act?.k == 0 && !P.act.done && P.act.t > P.act.d * 0.45) {
         P.act.done = 1;
         const m = P.act.m;
         if (!m.dead && hy(m.x - S.x, m.z - S.z) < 3.4 + D.alc + m.t.s) {
           golpeia(m);
         }
       }
-      if (P.act.t >= P.act.d) P.act = null;
+      if (P.act && P.act.t >= P.act.d) P.act = null;
     }
     if (P.ton > 0) {
       /* derrubado: não anda nem ataca */

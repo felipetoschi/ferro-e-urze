@@ -88,7 +88,7 @@ function limpaSave(o) {
     n[k] = int(o[k], padrao, 1e6, padrao);
   for (const k of ['pts', 'gold', 'res', 'kills']) n[k] = int(o[k], 0, 1e12, 0);
   for (const k of ['hp', 'mp', 'ag']) n[k] = num(o[k], 1, 1e9, 999);
-  n.sk = int(o.sk, 1, 4, 1);
+  n.sk = int(o.sk, 1, SK.length - 1, 1);
   if ([0, 1, 2].includes(o.q)) n.q = o.q;
   if (typeof o.tq == 'boolean') n.tq = o.tq;
   n.ms =
@@ -117,7 +117,7 @@ function limpaSave(o) {
   for (const k in GEM) n.gem[k] = int(o.gem?.[k], 0, 1e6, 0);
   const A = o.au || {};
   n.au = { hp: int(A.hp, 1, 99, 50), mp: int(A.mp, 1, 99, 25), r: int(A.r, 5, 40, 15) };
-  for (const k of ['s1', 's2', 's4', 's5', 'stock', 'back']) n.au[k] = A[k] !== false;
+  for (const k of ['s1', 's2', 's4', 's5', 'k5', 'k6', 'stock', 'back']) n.au[k] = A[k] !== false;
   n.au.pg = pegaSave(A);
   for (const k of ['sell', 'fix']) n.au[k] = A[k] === true;
   if (
@@ -168,6 +168,7 @@ function aplicaSave(novo) {
   S = novo;
   P.auto = P.man = false;
   P.trip = P.act = null;
+  for (const c of P.cortes) c.l = 0;
   P.dead = P.buff = 0;
   P.hl = { poh: 0, pom: 0 };
   P.mont = false;

@@ -125,7 +125,7 @@ addEventListener('keydown', (e) => {
   }
   if (k == 'q' || k == 'r') return usaAtalho(k == 'q' ? 0 : 1);
   if (e.repeat) return;
-  if (k >= '1' && k <= '4') {
+  if (k >= '1' && k <= '6') {
     S.sk = +k;
     ui();
     cast(+k, ...(P.tgt ? [P.tgt.x, P.tgt.z] : ground(...mouse)));

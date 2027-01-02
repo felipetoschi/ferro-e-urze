@@ -682,6 +682,72 @@ async function caverna(p) {
       c.dead = 1e9;
       calc();
     }
+    /* Salto e Onda de Corte */
+    {
+      const pos = [g.S.x, g.S.z],
+        nv = g.S.lvl,
+        L = g.mobs.filter((m) => m.t.n == 'Javali').slice(0, 4),
+        poe = (m, x, z) => {
+          revive(m, false);
+          Object.assign(m, { x, z, hx: x, hz: z, wt: 99, to: 9, hp: 1e6, max: 1e6 });
+        },
+        usa = (i, x, z, t) => {
+          Object.assign(g.S, { mp: 999, ag: 999, hp: 1e6 });
+          g.P.cd = SK.map(() => 0);
+          g.P.act = null;
+          g.P.dead = g.P.ton = 0;
+          const foi = cast(i, x, z);
+          anda(t);
+          return foi;
+        },
+        apanhou = (m) => m.hp < m.max;
+      for (const m of g.mobs) m.dead = 1e9;
+      g.S.lvl = 45;
+      g.S.ene = 100;
+      calc();
+      /* sem sorteio de erro */
+      g.D.acc = 1e6;
+      const rnd = Math.random;
+      Math.random = () => 0.5;
+      [g.S.x, g.S.z] = [30, 34];
+      poe(L[0], 35, 37);
+      poe(L[1], 36.5, 38);
+      poe(L[2], 24, 30);
+      L[0].to = L[1].to = 0;
+      usa(5, 35, 37, 0.5);
+      r.salto =
+        Math.hypot(g.S.x - 35, g.S.z - 37) < 0.1 &&
+        apanhou(L[0]) &&
+        apanhou(L[1]) &&
+        !apanhou(L[2]) &&
+        L[0].to > 0;
+      /* não pula para dentro da muralha */
+      [g.S.x, g.S.z] = [0, 25];
+      usa(5, 0, 17, 0.7);
+      r.salto = r.salto && !inTown(g.S.x, g.S.z) && !blk(g.S.x, g.S.z) && !g.P.act;
+      [g.S.x, g.S.z] = [30, 34];
+      poe(L[0], 34, 36);
+      poe(L[1], 38, 38);
+      poe(L[2], 26, 32);
+      poe(L[3], 34, 42);
+      usa(6, 34, 36, 1);
+      r.corte = apanhou(L[0]) && apanhou(L[1]) && !apanhou(L[2]) && !apanhou(L[3]) && !g.P.cortes.length;
+      r.corteT = L.map((m) => 1e6 - m.hp).join() + ' ' + g.P.cortes.length;
+      g.S.lvl = 39;
+      r.corte =
+        r.corte &&
+        !usa(6, 34, 36, 0.1) &&
+        limpaSave({ v: 3, sk: 6 }).sk == 6 &&
+        limpaSave({ v: 3, sk: 9 }).sk == 6 &&
+        limpaSave({ v: 3 }).au.k5;
+      Math.random = rnd;
+      L.forEach((m) => (m.dead = 1e9));
+      g.S.lvl = nv;
+      g.S.ene = 10;
+      [g.S.x, g.S.z] = pos;
+      calc();
+      g.S.hp = g.D.hp;
+    }
     /* missões especiais: caixas, horda vencida e horda perdida */
     {
       const x0 = g.S.x,
@@ -790,6 +856,8 @@ async function caverna(p) {
   ok('reset deixa monstros e prêmios maiores', r.mundo);
   ok('na mão rende mais que no automático', r.mao);
   ok('tiro de monstro acerta sem desenhar a tela', r.tiro);
+  ok('Salto: cai no alvo, atordoa e não atravessa a muralha', r.salto);
+  ok('Onda de Corte: atravessa a fila e só ela', r.corte, r.corteT);
   ok('caixas perdidas: lugares alcançáveis e missão completa', r.caixa);
   ok('horda: fugir perde, vencer completa', r.horda);
   ok('missão repetida paga menos joias', r.repete);
@@ -1039,7 +1107,10 @@ async function bot(p) {
       gem = { t: 0, r: 0, s: 0, n: 0 },
       d0 = drop;
     drop = (x, z, d) => d.gem && gem[d.gem]++;
+    /* na mão a chance é maior: aqui vale a do automático */
+    g.P.auto = true;
     for (let i = 0; i < N; i++) kill({ ...mob });
+    g.P.auto = false;
     drop = d0;
     r.joias = Object.keys(gem).every((k) => Math.abs(gem[k] / N - DROPJ[k].p) < 0.007);
     r.gem = JSON.stringify(gem);
@@ -1084,9 +1155,16 @@ async function bot(p) {
   });
   ok('mouse em morador ou baú mostra a mão', cur);
   await p.mouse.click(5, 300);
-  await p.waitForFunction(() => AC && AC.state == 'running' && Object.keys(BUF).length > 110, null, {
-    timeout: 40000,
-  });
+  await p.waitForFunction(
+    () =>
+      AC &&
+      AC.state == 'running' &&
+      Object.values(SOM).every((L) => [].concat(L).every((s) => s.f.every((f) => BUF[f]))),
+    null,
+    {
+      timeout: 40000,
+    },
+  );
   const s = await p.evaluate(() => {
     const g = __g,
       r = {};
@@ -1541,6 +1619,65 @@ async function bot(p) {
       );
     }),
   );
+  /* celular: letra de bom tamanho, tudo dentro do painel, e escolher item não muda nada de lugar */
+  const cel = [];
+  for (const [w, h] of [
+    [800, 360],
+    [360, 740],
+  ]) {
+    await p.setViewportSize({ width: w, height: h });
+    cel.push(
+      ...(await p.evaluate(() => {
+        const g = __g,
+          ruim = [];
+        g.S.tq = true;
+        aplicaToque();
+        [g.S.x, g.S.z] = [0, 6];
+        g.P.dead = 0;
+        for (const m of g.mobs) m.dead = 1e9;
+        for (const t of [
+          'ficha',
+          'mochila',
+          'auto',
+          'livro',
+          'viajar',
+          'missao',
+          'loja',
+          'tudo',
+          'forja',
+          'bau',
+        ]) {
+          [g.S.x, g.S.z] = [0, 6];
+          if (pan != t) g.open(t);
+          const med = () => {
+            const e = document.getElementById('pn').getBoundingClientRect(),
+              k = +(/scale\(([\d.]+)/.exec(document.getElementById('pi').style.transform)?.[1] || 1),
+              fora = [...document.querySelectorAll('#pi button, #pi .gr, #pi p')].filter((b) => {
+                const r = b.getBoundingClientRect();
+                return (
+                  r.height &&
+                  !b.closest('.inf') &&
+                  (r.bottom > e.bottom + 1 || r.right > e.right + 1 || r.left < e.left - 1)
+                );
+              }).length;
+            return [k, fora, e.bottom <= innerHeight + 1, Math.round(e.height)];
+          };
+          const a = med();
+          if (t == 'forja') fsel = g.S.inv[0]?.id;
+          else sel = g.S.inv[0]?.id;
+          show();
+          const b = med();
+          if (a[0] < 0.64 || a[1] || !a[2] || a.join() != b.join())
+            ruim.push(innerWidth + ' ' + t + ': ' + a + ' → ' + b);
+        }
+        g.open(pan);
+        g.S.tq = false;
+        aplicaToque();
+        return ruim;
+      })),
+    );
+  }
+  ok('painéis no celular: letra grande, tudo cabe e fica parado', !cel.length, cel.join(' | '));
   ok('sem erros na página', !erros.length, erros.join(' | '));
   await nav.close();
   process.exit(falhas ? 1 : 0);

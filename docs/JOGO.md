@@ -32,7 +32,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | --- | --- |
 | WASD ou clique | Andar |
 | Shift (segurar) ou clique no monstro | Atacar |
-| 1 a 4 | Escolher e usar habilidade |
+| 1 a 6 | Escolher e usar habilidade |
 | Botão direito | Usar a habilidade escolhida |
 | Q / R / T | Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila |
 | Espaço | Pegar o item mais próximo, até 16 de distância |
@@ -44,7 +44,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | M / N / B / F | Mover para uma área / efeitos sonoros / música / tela cheia |
 | Roda do mouse | Zoom, sempre perto: 3 voltas do mais perto ao limite |
 
-**No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, esquivar, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
+**No celular:** analógico à esquerda e botões à direita (atacar, 6 habilidades, esquivar, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
 
 O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
 
@@ -111,6 +111,8 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 | Rodopio | 10 | 11 | 8 | 1,3 s | Giro em volta, dano × 1,4 |
 | Investida | 20 | 14 | 14 | 4 s | Avanço que atravessa inimigos, dano × 2,3 |
 | Brado | 30 | 30 | 20 | 30 s | +30% de dano e defesa por 25 s |
+| Salto | 25 | 16 | 15 | 6 s | Pula até 8,5 de distância e bate em volta na queda, dano × 2,4; atordoa por 1,2 s, menos chefe |
+| Onda de Corte | 40 | 20 | 14 | 5 s | Corte que voa 12 de distância e atravessa todos, dano × 2,8 |
 
 A recarga da Meia-lua e do Rodopio diminui com a velocidade de ataque.
 
@@ -497,7 +499,7 @@ Na Ficha, o botão de teste "Refino 100%" faz tudo dar certo até recarregar a p
 
 - **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
 - Andar ou atacar não desliga: ele espera e retoma.
-- Usa Meia-lua, Rodopio e Brado, e não procura monstros mais de 4 níveis acima do seu. O Mamute ele caça do nível 12 em diante; o Verme de Pedra, nunca. Se um chefe atacar, ele revida.
+- Usa Meia-lua, Rodopio, Salto, Brado e Onda de Corte (cada uma liga e desliga em Ajustes), e não procura monstros mais de 4 níveis acima do seu. O Mamute ele caça do nível 12 em diante; o Verme de Pedra, nunca. Se um chefe atacar, ele revida.
 - **Esquiva:** rola para fora dos avisos no chão, se tiver vigor. Dá para desligar em Ajustes.
 - **Caverna:** se o ponto de caça for lá dentro, ele entra e sai pela porta sozinho.
 - **Pegar o que cai:** Nada; Só o que vale (moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados); ou Tudo. Com o automático desligado nada é pego sozinho, nem moeda: clique no item, aperte Espaço ou use o botão da mão.

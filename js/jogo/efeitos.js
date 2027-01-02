@@ -7,7 +7,9 @@ const P = {
   rot: 0,
   act: null,
   at: 0,
-  cd: [0, 0, 0, 0, 0],
+  cd: SK.map(() => 0),
+  /* Onda de Corte no ar */
+  cortes: [],
   buff: 0,
   pc: 0,
   dead: 0,

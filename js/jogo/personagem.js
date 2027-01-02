@@ -23,6 +23,8 @@ let S = {
     s2: true,
     s4: true,
     s5: true,
+    k5: true,
+    k6: true,
     pg: 1,
     stock: true,
     sell: false,

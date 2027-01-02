@@ -10,7 +10,7 @@ Abra o `index.html` no navegador. Precisa de internet, porque o Three.js e as fo
 | --- | --- |
 | WASD ou clique | Andar |
 | Shift (segurar) ou clique no monstro | Atacar |
-| 1 a 4, botão direito | Habilidades |
+| 1 a 6, botão direito | Habilidades |
 | Q, R, T | Atalhos da barra (cura, mana e pergaminho, ou o que você puser) |
 | Espaço | Pegar item |
 | E | Esquivar (rolamento) |

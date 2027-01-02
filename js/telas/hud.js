@@ -1,17 +1,21 @@
 /* HUD */
+/* ordem das habilidades na barra */
+const ORDSK = [1, 2, 3, 4, 5, 6];
 const SI = [
     '',
     '<path d="M5 27Q30 27 33 6Q36 34 8 35z" fill="#8ff0de"/><path d="M8 12L22 26" stroke="#f3dfae" stroke-width="4"/>',
     '<path d="M20 5a15 15 0 1 1-14 9l5 2a10 10 0 1 0 9-6v5l-9-7 9-7z" fill="#ffb08a"/>',
     '<path d="M4 20h20v-9l13 9-13 9v-9" fill="#ffd76b"/><path d="M3 12h13M3 28h13" stroke="#ff9a5a" stroke-width="3"/>',
     '<path d="M12 15l12-9v28l-12-9H5V15z" fill="#ffd76b"/><path d="M28 13q5 7 0 14M33 8q8 12 0 24" stroke="#ff9a5a" stroke-width="3" fill="none"/>',
+    '<path d="M5 27Q12 2 27 20" stroke="#8ff0de" stroke-width="3.5" stroke-dasharray="5 3" fill="none"/><path d="M19 17l13 12 1-15z" fill="#ffd76b"/><path d="M8 35h27M14 31l-5-4M35 32l3-4" stroke="#ff9a5a" stroke-width="3" fill="none"/>',
+    '<path d="M20 4q19 16 0 32 9-16 0-32z" fill="#8ff0de"/><path d="M11 9q11 11 0 22M4 13q6 7 0 14" stroke="#5fb8ff" stroke-width="3" fill="none"/>',
   ],
   /* rolamento */
   SROL =
     '<circle cx="21" cy="21" r="9" fill="#8ff0de"/><path d="M6 30a17 17 0 0 1 24-22M30 8l1 8-8-3" stroke="#f3dfae" stroke-width="3.5" fill="none"/>',
   sv = (x) => `<svg viewBox="0 0 40 40">${x}</svg>`;
 $('sk').innerHTML =
-  [1, 2, 3, 4].map((i) => `<button data-k="${i}">${sv(SI[i])}<b>${i}</b><u></u></button>`).join('') +
+  ORDSK.map((i) => `<button data-k="${i}">${sv(SI[i])}<b>${i}</b><u></u></button>`).join('') +
   TECLAS.map(
     (k, n) => `<button data-sl="${n}"><svg viewBox="0 0 40 40"></svg><b>${k}</b><span></span></button>`,
   ).join('') +
@@ -59,14 +63,15 @@ function ui() {
     : missaoPronta()
       ? 'Missão cumprida: fale com o Bento'
       : 'Missão: ' + textoMissao();
-  SB.forEach((b, i) => {
-    if (i < 4) {
-      const k = SK[i + 1];
+  SB.forEach((b) => {
+    if (b.dataset.k) {
+      const n = +b.dataset.k,
+        k = SK[n];
       b.disabled = S.lvl < k.lv;
-      b.classList.toggle('pick', S.sk == i + 1);
-      b.lastChild.style.height = (P.cd[i + 1] / k.cd) * 100 + '%';
+      b.classList.toggle('pick', S.sk == n);
+      b.lastChild.style.height = (P.cd[n] / k.cd) * 100 + '%';
       b.title = S.lvl < k.lv ? 'Libera no nível ' + k.lv : k.n + ': ' + k.mp + ' de mana';
-    } else if (i < 7) pintaAtalho(b, i - 4);
+    } else if (b.dataset.sl) pintaAtalho(b, +b.dataset.sl);
     else b.lastChild.style.height = (P.rol / ROLA.cd) * 100 + '%';
   });
   $('ag').firstChild.style.width = (S.ag / D.ag) * 100 + '%';

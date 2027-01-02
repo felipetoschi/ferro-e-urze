@@ -140,7 +140,18 @@ function autoStep() {
         .sort((a, b) => far(a.x, a.z) - (a.ag ? 6 : 0) - far(b.x, b.z) + (b.ag ? 6 : 0))[0] || null;
   if (!P.tgt && far(P.ax, P.az) > 3 && !P.path.length) P.path = path(S.x, S.z, P.ax, P.az);
   const n = near(S.x, S.z, 3.3).length,
-    ok = (i) => A['s' + i] && S.lvl >= SK[i].lv && S.mp >= SK[i].mp && S.ag >= SK[i].ag;
+    ok = (i) => A[(i > 4 ? 'k' : 's') + i] && S.lvl >= SK[i].lv && S.mp >= SK[i].mp && S.ag >= SK[i].ag;
+  /* só com mana sobrando, para não faltar nas de sempre: o Salto cai no meio de um grupo, a Onda pega uma fila ou um chefe */
+  if (P.tgt && !P.act && S.mp > D.mp * 0.5) {
+    const d = far(P.tgt.x, P.tgt.z),
+      a = Math.atan2(P.tgt.x - S.x, P.tgt.z - S.z),
+      fila = mobs.filter((m) => {
+        const e = far(m.x, m.z);
+        return !m.dead && e < SK[6].rg && Math.cos(Math.atan2(m.x - S.x, m.z - S.z) - a) > 0.96;
+      }).length;
+    if (d > 2.5 && d < SK[5].rg && near(P.tgt.x, P.tgt.z, SK[5].r).length > 1 && ok(5) && cast(5, P.tgt.x, P.tgt.z)) return;
+    if (d < SK[6].rg - 1 && ok(6) && (fila > 1 || P.tgt.t.boss) && cast(6, P.tgt.x, P.tgt.z)) return;
+  }
   /* se uma habilidade ainda está recarregando, tenta a próxima */
   if (n)
     (P.buff <= 0 && ok(4) && cast(4)) ||

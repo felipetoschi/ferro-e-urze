@@ -190,7 +190,7 @@ const curva = (L, n, i, t) => {
 function trailUp() {
   const A = P.act,
     p = A ? A.t / A.d : 0,
-    on = A && A.k < 4 && S.eq.arma && !P.dead && (A.k ? p > 0.1 : p > 0.26 && p < 0.72),
+    on = A && (A.k < 4 || A.k > 5) && S.eq.arma && !P.dead && (A.k ? p > 0.1 : p > 0.26 && p < 0.72),
     [r0, r1] = est(S.eq.arma).r,
     a = V(0, 0, r0),
     b = V(0, 0, r1);

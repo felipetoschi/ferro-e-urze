@@ -72,6 +72,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/jogo/automatico.js` | `autoStep()`, compra de poção, `travel()`, `recall()`, `grab()` |
 | `js/jogo/caverna.js` | `portas()`, volta do chefe (`verme()`, `esperaVerme()`, `arrumaVerme()`), nome do trecho |
 | `js/jogo/golpes.js` | `zona({x, z, r, av, m, f})` aviso no chão, `tremor()`, `especial()` golpe do bicho, `aplica()` efeitos ruins, `rolar()` esquiva, `autoEsquiva()` |
+| `js/jogo/saltos.js` | Salto (`passoSalto()`) e Onda de Corte (`P.cortes`, `voaCortes()`) |
 | `js/jogo/veios.js` | `minera(dt)` quebra o veio de quem fica parado ao lado, `arrumaVeios()` |
 | `js/jogo/livro.js` | `contaLivro()`, chamada por `kill()` |
 | `js/jogo/eventos.js` | missões especiais: `caixas()`, `horda()` (`P.onda`, `m.onda`), `eventos()` a cada passo |
@@ -99,7 +100,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 **`P`: estado momentâneo do jogador**
 
-`path` caminho; `tgt` alvo; `npc` `pick` destino; `act` ação em curso (`k` 0 a 5); `cd` recargas; `buff` Brado; `dead` tempo caído; `auto` automático ligado; `man` comando manual em curso; `trip` `'go'` ou `'back'`; `ax` `az` ponto de caça; `useSk` habilidade do botão direito; `hl` cura pendente; `mont` montado; `ven` `len` `fra` `ton` segundos de veneno, lentidão, fraqueza e derrubado; `rol` recarga da esquiva (`act.k` 5).
+`path` caminho; `tgt` alvo; `npc` `pick` destino; `act` ação em curso (`k` 0 a 4 igual a `SK`, 5 esquiva, 6 Salto, 7 Onda de Corte); `cd` recargas; `buff` Brado; `dead` tempo caído; `auto` automático ligado; `man` comando manual em curso; `trip` `'go'` ou `'back'`; `ax` `az` ponto de caça; `useSk` habilidade do botão direito; `hl` cura pendente; `mont` montado; `ven` `len` `fra` `ton` segundos de veneno, lentidão, fraqueza e derrubado; `rol` recarga da esquiva (`act.k` 5).
 
 **Monstro:** `t` dados em `MOB`, `g` modelo, `hp` `max`, `hx` `hz` casa, `ag` bravo, `dead` tempo para renascer, `el` dourado pequeno, `tmp` tempo da invasão, `gone` remover; `sw` tempo do bote, `gp` dano ainda por sair, `rc` tranco ao apanhar; `alfa` animal raro (`poeAlfa()`, `nomeMob()`, `tamanho()`).
 
@@ -132,7 +133,8 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - **Golpe especial:** entrada em `ESP` e o nome dela em `es` do bicho. Sempre com aviso no chão; o teste confere cada um.
 - **Missão:** entrada no fim de `MISSOES` (a posição fica salva em `S.ms.i`).
 - **Som:** gravação na lista de `tools/gerar-sons.js` (só CC0), nome em `SOM` e `toca()`. **Música:** arquivo CC0 na lista de `tools/gerar-musicas.js`, nome em `TRILHA` e crédito em `sons/LEIA-ME.md`.
-- **Habilidade:** `SK`, efeito em `cast()`, poses em `HABIL`, ícone em `hud.js`.
+- **Habilidade:** fim de `SK`, efeito em `cast()`, poses em `HABIL`, ícone em `SI` e lugar em `ORDSK` (`hud.js`), botão `#ta .hN` no CSS, chave em `S.au` para o automático.
+- **Painel no celular:** no toque ele cobre a tela toda, e `fitP()` procura a maior letra em que tudo cabe. Deitado (`.bx`), vira três colunas e `inf()` ganha a do meio. Grade de itens tem largura fixa, senão cresce junto.
 - **Painel:** função em `VP` que devolve `[título, html]`. `<!--|-->` separa as duas colunas. Os botões usam `data-*`, tratados no `onclick` de `#pn`.
 - **Mapa 2:** siga o modelo da caverna: outro deslocamento em X, grade própria em `desl()` e `blk()`, portas e `trocaMundo()`.
 
@@ -152,9 +154,9 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro. Em celular, o padrão é Médio.
 - Medida em celular, Médio, com monstros na tela: cerca de 540 chamadas e 750 mil triângulos no quadro com sombra. Evite passar disso.
 
-## Situação atual (v2.6)
+## Situação atual (v2.7)
 
-Pronto: 1 classe, 1 mapa (níveis 1 a 19), 10 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, caverna com 4 salas (níveis 20 a 48) e o chefe Verme de Pedra (40), zerar o jogo, atalhos Q/R/T configuráveis, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina, lojas só até o Couro, cavalo por missão, dois toques no celular, sons gravados, 7 músicas gravadas, efeitos e música com controle separado, automático que caça o Mamute e com três opções de pegar itens, golpes especiais com aviso no chão, esquiva (E), 4 estilos de arma, itens únicos, desmanche em joia, troca de bônus de relíquia, baú maior, animais Alfa, veios de minério, Livro de caça, missões especiais, mundo mais forte a cada reset.
+Pronto: 1 classe, 1 mapa (níveis 1 a 19), 10 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, caverna com 4 salas (níveis 20 a 48) e o chefe Verme de Pedra (40), zerar o jogo, atalhos Q/R/T configuráveis, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina, lojas só até o Couro, cavalo por missão, dois toques no celular, sons gravados, 7 músicas gravadas, efeitos e música com controle separado, automático que caça o Mamute e com três opções de pegar itens, golpes especiais com aviso no chão, esquiva (E), 4 estilos de arma, itens únicos, desmanche em joia, troca de bônus de relíquia, baú maior, animais Alfa, veios de minério, Livro de caça, missões especiais, mundo mais forte a cada reset, 6 habilidades, painéis grandes no celular.
 
 Pontos em aberto:
 
@@ -166,6 +168,5 @@ Pontos em aberto:
 - O automático vence o Mamute no nível 15 com Couro +4 e cerca de 50 poções; no 12 quase consegue.
 - Os sons e as músicas não foram ouvidos por quem programou: volume e escolha dependem do dono. As músicas da v2.0, feitas em código, ele achou chatas.
 - Para baixar do OpenGameArt, a sessão precisa usar o ambiente "ferro-e-urze", que libera o site.
-- No celular, os painéis ainda ficam pequenos.
 
 Ordem sugerida: equilíbrio, mapa 2, cooperativo para 2 e segunda classe.

@@ -542,6 +542,107 @@ const HABIL = {
     [1, LUTA],
   ],
 };
+/* Salto: agacha, sobe com a arma no alto e crava na queda. Onda de Corte: a varrida da Meia-lua */
+HABIL[6] = [
+  [
+    0,
+    {
+      bx: 0.5,
+      hx: -0.2,
+      llx: -0.9,
+      klx: 1.5,
+      lrx: -0.7,
+      krx: 1.5,
+      arx: 0.5,
+      frx: -0.6,
+      alx: 0.5,
+      flx: -0.6,
+      sw: 1,
+      y: -0.35,
+      cp: 0.2,
+    },
+  ],
+  [
+    0.2,
+    {
+      bx: -0.3,
+      hx: -0.1,
+      llx: -0.9,
+      klx: 1.5,
+      lrx: 0.3,
+      krx: 1.1,
+      arx: -2.9,
+      arz: 0.15,
+      frx: -0.7,
+      alx: -2.6,
+      alz: -0.2,
+      flx: -0.7,
+      sw: 1.1,
+      cp: 1,
+    },
+  ],
+  [
+    0.52,
+    {
+      bx: -0.3,
+      hx: 0.2,
+      llx: -1.1,
+      klx: 1.6,
+      lrx: -0.2,
+      krx: 1.3,
+      arx: -3,
+      arz: 0.15,
+      frx: -0.9,
+      alx: -2.7,
+      alz: -0.2,
+      flx: -0.9,
+      sw: 0.9,
+      cp: 1.3,
+    },
+  ],
+  [
+    0.72,
+    {
+      bx: 0.85,
+      hx: -0.4,
+      llx: -1.2,
+      klx: 1.5,
+      lrx: 0.5,
+      krx: 1.3,
+      arx: -0.9,
+      arz: 0.2,
+      frx: -0.15,
+      alx: -0.9,
+      alz: -0.2,
+      flx: -0.3,
+      sw: 1.5,
+      y: -0.45,
+      cp: 0.6,
+    },
+  ],
+  [
+    0.88,
+    {
+      bx: 0.8,
+      hx: -0.4,
+      llx: -1.2,
+      klx: 1.5,
+      lrx: 0.5,
+      krx: 1.3,
+      arx: -0.9,
+      arz: 0.2,
+      frx: -0.15,
+      alx: -0.9,
+      alz: -0.2,
+      flx: -0.3,
+      sw: 1.5,
+      y: -0.42,
+      cp: 0.3,
+    },
+  ],
+  [1, LUTA],
+];
+HABIL[7] = HABIL[1];
 /* sequência de golpes de cada estilo: o machado só corta, a lança só estoca */
 const GOLPE_ARMA = [
   [0, 1, 2],
@@ -616,6 +717,7 @@ function animaJogador(dt) {
     const p = cl(a.t / a.d, 0, 1);
     alvo = noTempo(a.k ? HABIL[a.k] : GOLPES[GOLPE_ARMA[S.eq.arma?.w || 0][P.gp || 0]], p);
     vel = 48;
+    if (a.h) alvo.y = (alvo.y || 0) + a.h;
     if (a.k == 2) roda = suave(p) * 12.566;
     if (a.k == 5) cambalhota = p * 6.283;
   } else if (P.ton > 0) {

@@ -5,7 +5,7 @@ const BT_TOQUE = [
     s: '<path d="M31 4l5 0 0 5-19 19-6-6z" fill="#dfe8ee"/><path d="M8 19l13 13-3 3L5 22z" fill="#e0b13a"/><path d="M10 27l4 4-7 6-4-4z" fill="#8a5a34"/>',
     n: 'Atacar',
   },
-  ...[1, 2, 3, 4].map((i) => ({ c: 'h' + i, k: i, s: SI[i], n: SK[i].n })),
+  ...ORDSK.map((i) => ({ c: 'h' + i, k: i, s: SI[i], n: SK[i].n })),
   { c: 'rol', s: SROL, n: 'Esquivar' },
   { c: 'vid', sl: 0, s: '', n: 'Atalho Q' },
   { c: 'man', sl: 1, s: '', n: 'Atalho R' },

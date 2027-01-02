@@ -91,7 +91,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 ${tab(['Tecla', 'Ação'], [
   ['WASD ou clique', 'Andar'],
   ['Shift (segurar) ou clique no monstro', 'Atacar'],
-  ['1 a 4', 'Escolher e usar habilidade'],
+  ['1 a 6', 'Escolher e usar habilidade'],
   ['Botão direito', 'Usar a habilidade escolhida'],
   ['Q / R / T', 'Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila'],
   ['Espaço', 'Pegar o item mais próximo, até 16 de distância'],
@@ -104,7 +104,7 @@ ${tab(['Tecla', 'Ação'], [
   ['Roda do mouse', 'Zoom, sempre perto: 3 voltas do mais perto ao limite'],
 ])}
 
-**No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, esquivar, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
+**No celular:** analógico à esquerda e botões à direita (atacar, 6 habilidades, esquivar, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
 
 O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
 
@@ -157,7 +157,7 @@ ${tab(['Nível', 'Exp para o próximo'], [1, 5, 10, 15, 20, 30, 40, 49].map((l) 
 
 ${tab(['Habilidade', 'Nível', 'Mana', 'Vigor', 'Recarga', 'Efeito'], SK.map((k, i) => [
   k.n, k.lv, k.mp, k.ag || 0, k.cd ? v(k.cd) + ' s' : 'velocidade de ataque',
-  ['Ataque comum', `Corte em arco na frente, dano × ${v(k.m)}`, `Giro em volta, dano × ${v(k.m)}`, `Avanço que atravessa inimigos, dano × ${v(k.m)}`, '+30% de dano e defesa por 25 s'][i],
+  ['Ataque comum', `Corte em arco na frente, dano × ${v(k.m)}`, `Giro em volta, dano × ${v(k.m)}`, `Avanço que atravessa inimigos, dano × ${v(k.m)}`, '+30% de dano e defesa por 25 s', `Pula até ${v(k.rg)} de distância e bate em volta na queda, dano × ${v(k.m)}; atordoa por ${v(k.to)} s, menos chefe`, `Corte que voa ${k.rg} de distância e atravessa todos, dano × ${v(k.m)}`][i],
 ]))}
 
 A recarga da Meia-lua e do Rodopio diminui com a velocidade de ataque.
@@ -336,7 +336,7 @@ ${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto
 
 - **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
 - Andar ou atacar não desliga: ele espera e retoma.
-- Usa Meia-lua, Rodopio e Brado, e não procura monstros mais de 4 níveis acima do seu. O Mamute ele caça do nível 12 em diante; o Verme de Pedra, nunca. Se um chefe atacar, ele revida.
+- Usa Meia-lua, Rodopio, Salto, Brado e Onda de Corte (cada uma liga e desliga em Ajustes), e não procura monstros mais de 4 níveis acima do seu. O Mamute ele caça do nível 12 em diante; o Verme de Pedra, nunca. Se um chefe atacar, ele revida.
 - **Esquiva:** rola para fora dos avisos no chão, se tiver vigor. Dá para desligar em Ajustes.
 - **Caverna:** se o ponto de caça for lá dentro, ele entra e sai pela porta sozinho.
 - **Pegar o que cai:** Nada; Só o que vale (moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados); ou Tudo. Com o automático desligado nada é pego sozinho, nem moeda: clique no item, aperte Espaço ou use o botão da mão.
