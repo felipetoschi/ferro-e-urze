@@ -189,6 +189,14 @@ O que está como "proposta" é sugestão do plano, não pedido do dono.
    - Em `kill()`, `js/jogo/combate.js`. Proposta, cerca de metade: Bless 3,5% → 1,7%; Soul 2,2% → 1,1%; Chaos 1,3% → 0,6%; Life 1,2% → 0,6%. Lobo Dourado: 40, 30 e 20% → 20, 15 e 10%.
    - Proposta: as garantidas dos chefes e as das missões não mudam. Passar os números para uma tabela em `js/dados`, para a documentação ler de lá.
 
-**Ordem de execução:** itens 1, 3, 4, 8 e 9 (números e regras), depois 5 e 6 (bot, com simulação), depois 7 e 2 (som e música). Tudo na mesma versão, com os testes em "ok" antes de publicar.
+10. **Moradores virados para o lado certo.** Hoje há morador de frente para a parede.
+   - Causa: nenhum dos quatro tem rotação (`h.g.rotation.y` = 0 em `js/cena/personagens.js`), então todos olham para o sul. A pior é a Nina: fica de frente para a muralha e de costas para a praça.
+   - Virar cada um para o centro da praça, onde fica o braseiro: `Math.atan2(-x, -z)`. Nina gira junto com o mostruário dela. Zefa bate o martelo ao lado da bigorna, no ar: pôr a bigorna na frente dela.
+   - Se mudar o lugar de bigorna ou mostruário, mudar junto o obstáculo em `OB` e conferir que dá para chegar em todos (o teste já confere). Conferir em imagem, no computador e no celular.
+11. **Mão de pegar item ao passar o mouse em morador.** Mostra que dá para clicar.
+   - `atualizaCursor()` em `js/telas/cursor.js`: usar `CUR_MAO` também quando `pickAt(...mouse, NPC, 46)` achar alguém, a mesma área do clique em `order()`. Ordem igual à do clique: monstro, item, morador.
+   - O baú está em `NPC`, então ganha a mão também. Criar teste do cursor. Não vale para toque, que não tem ponteiro.
+
+**Ordem de execução:** itens 1, 3, 4, 8 e 9 (números e regras), depois 10 e 11 (moradores), depois 5 e 6 (bot, com simulação), depois 7 e 2 (som e música). Tudo na mesma versão, com os testes em "ok" antes de publicar.
 
 Ordem sugerida: equilíbrio, mapa 2, cooperativo para 2 e segunda classe.
