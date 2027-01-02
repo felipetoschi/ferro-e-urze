@@ -126,7 +126,13 @@ const danoDe = (m, k = 1) =>
   Math.max(
     1,
     Math.floor(
-      ((6 + m.t.l * 3.3) * (m.el ? 1.3 : mdn(m.t)) * (m.alfa ? ALFA.dano : 1) * (0.8 + R() * 0.4) * 100 * k) /
+      ((6 + m.t.l * 3.3) *
+        (m.el ? 1.3 : mdn(m.t)) *
+        (m.alfa ? ALFA.dano : 1) *
+        mundo('dano') *
+        (0.8 + R() * 0.4) *
+        100 *
+        k) /
         (100 + D.def * 1.5),
     ),
   );

@@ -4,11 +4,11 @@ const path = require('path');
 const vm = require('vm');
 
 const raiz = path.join(__dirname, '..');
-const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/missoes', 'dados/drop', 'dados/musicas', 'dados/golpes', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
+const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/missoes', 'dados/drop', 'dados/musicas', 'dados/golpes', 'dados/livro', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false').replace('MELHORA_100 = true', 'MELHORA_100 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, ALFA, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, ALFA, LIVROQ, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const refino100 = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('MELHORA_100 = true');
@@ -100,7 +100,7 @@ ${tab(['Tecla', 'Ação'], [
   ['E', `Esquivar: rolamento de ${v(J.ROLA.dist)} de distância na direção das teclas. Gasta ${J.ROLA.ag} de vigor, recarrega em ${v(J.ROLA.cd)} s, e nada acerta durante ele`],
   ['H', 'Montar e desmontar do cavalo'],
   ['Z / P', 'Ligar o automático / salvar a posição dele'],
-  ['C / V / X', 'Ficha / mochila / ajustes'],
+  ['C / V / X / L', 'Ficha / mochila / ajustes / Livro de caça'],
   ['M / N / B / F', 'Mover para uma área / efeitos sonoros / música / tela cheia'],
   ['Roda do mouse', 'Zoom, sempre perto: 3 voltas do mais perto ao limite'],
 ])}
@@ -148,7 +148,9 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 
 ${tab(['Nível', 'Exp para o próximo'], [1, 5, 10, 15, 20, 30, 40, 49].map((l) => [l, n(J.need(l))]))}
 
-**Reset:** volta ao nível 1 com os atributos iniciais e recebe 100 pontos × número de resets. Fica com itens, joias, moedas e baú.
+**Reset:** volta ao nível 1 com os atributos iniciais e recebe 100 pontos × número de resets. Fica com itens, joias, moedas, baú e Livro de caça. Cada reset, até o ${J.MUNDO.max}º, deixa os monstros com +${pct(J.MUNDO.vida)} de vida e +${pct(J.MUNDO.dano)} de dano, e aumenta em ${pct(J.MUNDO.premio)} as moedas, a experiência e as chances de item, relíquia e joia.
+
+**Livro de caça:** abates dão até 3 estrelas por bicho: ${J.LIVROQ.comum.join(', ')} abates nos comuns e ${J.LIVROQ.raro.join(', ')} nos chefes e dourados. Cada estrela dá um bônus permanente, conforme o bicho: ${J.BONUS.map((b) => `+${pct(b.p)} de ${b.n}`).join(', ')}. Abre com L ou pelo botão na Ficha.
 
 ## 4. Habilidades
 
@@ -368,7 +370,13 @@ Os arquivos são carregados em ordem pelo \`index.html\` e compartilham as mesma
 
 O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de avisos (${xy(-6, 3)}). Uma missão por vez; dá para desistir e para repetir quantas vezes quiser, menos a do cavalo. O andamento aparece no canto de cima.
 
-${tab(['Abater', 'Quantidade', 'Pede nível', 'Moedas', 'Prêmio'], J.MISSOES.map((q) => [MOB[q.m].n, q.q, J.nivelMissao(q), q.cav ? '-' : n(q.o), q.cav ? '1 cavalo (uma vez só)' : Object.keys(q.g).map((k) => `${q.g[k]}× ${GEM[k].n}`).join(', ')]))}
+${tab(['Abater', 'Quantidade', 'Pede nível', 'Moedas', 'Prêmio'], J.MISSOES.filter((q) => !q.tipo).map((q) => [MOB[q.m].n, q.q, J.nivelMissao(q), q.cav ? '-' : n(q.o), q.cav ? '1 cavalo (uma vez só)' : Object.keys(q.g).map((k) => `${q.g[k]}× ${GEM[k].n}`).join(', ')]))}
+
+**Especiais:**
+
+${tab(['Missão', 'Como fazer', 'Pede nível', 'Moedas', 'Prêmio'], J.MISSOES.filter((q) => q.tipo).map((q) => [J.tituloMissao(q), J.ESPECIAL[q.tipo][1], J.nivelMissao(q), n(q.o), Object.keys(q.g).map((k) => `${q.g[k]}× ${GEM[k].n}`).join(', ')]))}
+
+A horda começa em ${xy(...J.HORDA.p)}, com ondas de ${J.HORDA.ondas.join(', ')} bichos perto do seu nível; o último grupo traz um Alfa. Cair ou se afastar mais de ${J.HORDA.sai} perde a tentativa, não a missão. Nas especiais, o item do prêmio segue o nível do jogador. Os lugares das caixas são sorteados a cada vez.
 
 As joias da tabela são da primeira vez. Quem repete ganha ${Object.keys(J.REPETE[0]).map((k) => `${J.REPETE[0][k]}× ${GEM[k].n}`).join(', ')} (nos chefes, ${Object.keys(J.REPETE[1]).map((k) => `${J.REPETE[1][k]}× ${GEM[k].n}`).join(', ')}), além das moedas e do item.
 
@@ -376,7 +384,7 @@ Toda missão, menos a do cavalo, dá também um item, sempre do melhor material 
 
 ${tab(J.REFMIS.map((_, i) => '+' + i), [J.REFMIS.map(pct)])}
 
-O painel do Bento tem três abas: Floresta, Floresta 11+ e Caverna.
+O painel do Bento tem quatro abas: Floresta, Floresta 11+, Caverna e Especiais.
 
 ## 15. Caverna
 

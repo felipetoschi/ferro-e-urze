@@ -172,13 +172,14 @@ function step(dt) {
   }
   portas();
   minera(dt);
+  eventos();
   zonas(dt);
   if ((evT -= dt) < 0) invade();
   for (const m of mobs) {
     if (m.t.gd && (m.tmp -= dt) < 0 && !m.ag) m.gone = 1;
     if (m.dead) {
       m.dt += dt;
-      if (m.t.gd) {
+      if (m.t.gd || m.onda) {
         if (m.dt > 1.5) m.gone = 1;
         continue;
       }

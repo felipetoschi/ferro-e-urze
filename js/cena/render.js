@@ -252,7 +252,12 @@ function poeAlfa(m) {
       UNIC,
     );
 }
-function revive(m) {
+/* o reset mudou, ou entrou outro personagem: quem está vivo ganha a força certa */
+function arrumaMundo() {
+  for (const m of mobs) if (!m.dead && !m.t.gd && !m.onda) revive(m, m.alfa);
+}
+/* alfa: força ser ou não ser; sem valor, sorteia */
+function revive(m, alfa) {
   const a = R() * 6.28,
     r = m.t.boss ? 0 : R() * (m.t.gd ? 4.5 : 3);
   m.x = m.hx + Math.cos(a) * r;
@@ -263,9 +268,9 @@ function revive(m) {
   }
   m.el = m.t.gd == 1;
   const era = m.alfa;
-  m.alfa = !m.t.boss && !m.t.gd && R() < ALFA.p;
+  m.alfa = alfa ?? (!m.t.boss && !m.t.gd && R() < ALFA.p);
   if (m.alfa || era) poeAlfa(m);
-  m.max = m.hp = mhp(m.t) * (m.el ? 4 : m.alfa ? ALFA.vida : 1);
+  m.max = m.hp = Math.floor(mhp(m.t) * (m.el ? 4 : m.alfa ? ALFA.vida : 1) * mundo('vida'));
   m.dead = 0;
   m.ag = false;
   m.at = R();

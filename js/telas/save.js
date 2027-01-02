@@ -93,7 +93,17 @@ function limpaSave(o) {
   if (typeof o.tq == 'boolean') n.tq = o.tq;
   n.ms =
     Number.isInteger(o.ms?.i) && MISSOES[o.ms.i]
-      ? { i: o.ms.i, n: int(o.ms.n, 0, MISSOES[o.ms.i].q, 0) }
+      ? {
+          i: o.ms.i,
+          n: int(o.ms.n, 0, MISSOES[o.ms.i].q, 0),
+          /* lugares das caixas perdidas */
+          ...(MISSOES[o.ms.i].tipo == 'caixa' && {
+            p: (Array.isArray(o.ms.p) ? o.ms.p : [])
+              .slice(0, 3)
+              .filter((c) => Array.isArray(c) && c.length == 2 && c.every((v) => Math.abs(v) < HALF))
+              .map((c) => c.map(Number)),
+          }),
+        }
       : null;
   n.mf = [...new Set(Array.isArray(o.mf) ? o.mf : [])].filter((i) => Number.isInteger(i) && MISSOES[i]);
   n.atl = [0, 1, 2].map((p) => {
@@ -121,6 +131,7 @@ function limpaSave(o) {
   n.inv = lista(o.inv);
   n.bau = Array.from({ length: cl(o.bau?.length || 3, 3, 3 + BAUMAIS.length) }, (_, p) => lista(o.bau?.[p]));
   n.ve = VEIO.map((_, i) => int(o.ve?.[i], 0, Date.now() + MINA.min * 6e4, 0));
+  n.liv = MOB.map((_, i) => int(o.liv?.[i], 0, 1e9, 0));
   n.ped = int(o.ped, 0, 1e9, 0);
   n.eq = {};
   for (const k of [
@@ -164,6 +175,7 @@ function aplicaSave(novo) {
   sel = fsel = ssel = null;
   arrumaVerme();
   arrumaVeios();
+  arrumaMundo();
   upd();
   aplicaToque();
   save();

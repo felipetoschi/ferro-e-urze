@@ -5,6 +5,7 @@ function kill(m) {
   m.dt = 0;
   S.kills++;
   contaMissao(m);
+  contaLivro(m);
   if (P.tgt == m) P.tgt = null;
   const l = m.t.l,
     jo = m.t.jo || 1,
@@ -20,8 +21,9 @@ function kill(m) {
         (5 + l * 5) * (0.7 + R() * 0.6) * (b ? 20 : m.el ? 6 : m.alfa ? ALFA.ouro : 1) * D.gold,
       ),
     });
-  if (R() < (m.el ? 0.7 : 0.12) || S.kills == 3)
-    drop(m.x, m.z, { it: rndItem(l, R() < (m.el ? 0.2 : 0.025)) });
+  const pr = mundo('premio');
+  if (R() < (m.el ? 0.7 : 0.12 * pr) || S.kills == 3)
+    drop(m.x, m.z, { it: rndItem(l, R() < (m.el ? 0.2 : 0.025) * pr) });
   if (R() < 0.07) {
     const t = l < 7 ? 0 : l < 14 ? 1 : 2;
     /* até o nível 4 a cura que cai é maçã */
@@ -31,7 +33,7 @@ function kill(m) {
   }
   for (const k in DROPJ) {
     const j = DROPJ[k];
-    if (l >= j.l && R() < (m.el ? j.el : j.p * (j.jo ? jo : 1))) drop(m.x, m.z, { gem: k });
+    if (l >= j.l && R() < (m.el ? j.el : j.p * (j.jo ? jo : 1)) * pr) drop(m.x, m.z, { gem: k });
   }
   if (m.alfa) {
     drop(m.x, m.z, { it: rndItem(l, R() < ALFA.rel, true) });

@@ -58,7 +58,7 @@ function ui() {
     ? ''
     : missaoPronta()
       ? 'Missão cumprida: fale com o Bento'
-      : `Missão: ${MOB[q.m].n} ${S.ms.n}/${q.q} (${ondeMob(q.m)})`;
+      : 'Missão: ' + textoMissao();
   SB.forEach((b, i) => {
     if (i < 4) {
       const k = SK[i + 1];

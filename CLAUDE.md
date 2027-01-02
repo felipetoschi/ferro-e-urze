@@ -42,9 +42,10 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/dados/monstros.js` | `MOB`, `ALFA` animal raro, `mhp()`, `mdn()` dano e `CAVF` dureza da caverna |
 | `js/dados/mapa1.js` | `SPOT` um ponto por monstro, do mais fraco (perto) ao mais forte (longe), `MAMUTE` lugar do chefe |
 | `js/dados/caverna.js` | `CAVX` deslocamento, `CAVN` nível, portas `BOCA` e `SAIDA`, salas, `SPOTC` monstros com nível, `VERME` chefe, `TREMOR`, `VEIO` e `MINA` minério, `naCav(x)`, `trecho(z, x)` |
-| `js/dados/missoes.js` | `MISSOES`, `REFMIS` chance do refino do prêmio, `nivelMissao()`; `cav: 1` é a que dá o cavalo |
+| `js/dados/missoes.js` | `MISSOES`, `REFMIS` chance do refino do prêmio, `nivelMissao()`; `cav: 1` é a que dá o cavalo; `tipo` é especial (`ESPECIAL`), sem `m`; `HORDA` |
 | `js/dados/drop.js` | `REFMOB` refino do item que cai, `DROPJ` chance das joias, `PERDE` experiência perdida ao morrer |
 | `js/dados/golpes.js` | `ESP` golpes especiais (campo `es` em `MOB`), veneno, lentidão, fraqueza, `MATILHA`, `ROLA` esquiva |
+| `js/dados/livro.js` | `LIVROQ`, `BONUS`, `estrelas(i)`, `livro(k)` bônus do Livro de caça; `MUNDO`, `mundo(k)` força e prêmio por reset |
 | `js/dados/sons.js` | `SOM` cada som: gravações, volume e velocidade; `b` + modelo é a voz do bicho |
 | `js/dados/musicas.js` | `TRILHA` o que toca em cada lugar, `PAUSAM` silêncio entre músicas, `VOLM` volume inicial |
 | `js/dados/habilidades.js` | `SK`, `need()` exp para subir, `mxp()` exp por monstro |
@@ -72,6 +73,8 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/jogo/caverna.js` | `portas()`, volta do chefe (`verme()`, `esperaVerme()`, `arrumaVerme()`), nome do trecho |
 | `js/jogo/golpes.js` | `zona({x, z, r, av, m, f})` aviso no chão, `tremor()`, `especial()` golpe do bicho, `aplica()` efeitos ruins, `rolar()` esquiva, `autoEsquiva()` |
 | `js/jogo/veios.js` | `minera(dt)` quebra o veio de quem fica parado ao lado, `arrumaVeios()` |
+| `js/jogo/livro.js` | `contaLivro()`, chamada por `kill()` |
+| `js/jogo/eventos.js` | missões especiais: `caixas()`, `horda()` (`P.onda`, `m.onda`), `eventos()` a cada passo |
 | `js/cena/animacao.js` | poses-chave `GOLPES` e `HABIL`, `animaJogador()`, `animaMonstro()` (passo e bote de cada bicho), `animaMorador()` |
 | `js/cena/desenho.js` | `draw(dt)`: câmera, efeitos, etiquetas |
 | `js/telas/icones.js` | desenhos dos itens e joias em 40 × 40: `ICON[tipo](material)`, `potI()`, `gsv()`, `isv()` |
@@ -88,7 +91,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 **`S`: o que é salvo**
 
-`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}` = Bless, Soul, Chaos, Life (nomes escolhidos pelo dono; as letras ficaram para não quebrar saves); `inv` mochila; `eq` equipados por espaço; `bau` 3 a 5 páginas; `ped` pedaços do desmanche; `ve` hora em que cada veio de minério volta; `au` opções do automático (`pg` pegar: 0 nada, 1 só o que vale, 2 tudo); `fx` posição salva do bot; `sk` habilidade escolhida; `x` `z` posição; `q` gráficos (0 a 2); `tq` botões de toque (sem valor = automático); `mute` efeitos desligados; `mus` música ligada; `vm` volume da música (0 a 100); `cav` tem cavalo; `ms` missão `{i, n}` ou null; `atl` atalhos Q, R, T (`'poh0'`, null = livre, false = o jogador esvaziou); `cb` hora em que o chefe da caverna volta; `mf` missões que já pagaram as joias da primeira vez; `v` versão do save (3).
+`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}` = Bless, Soul, Chaos, Life (nomes escolhidos pelo dono; as letras ficaram para não quebrar saves); `inv` mochila; `eq` equipados por espaço; `bau` 3 a 5 páginas; `ped` pedaços do desmanche; `ve` hora em que cada veio de minério volta; `liv` abates por posição em `MOB` (Livro de caça); `au` opções do automático (`pg` pegar: 0 nada, 1 só o que vale, 2 tudo); `fx` posição salva do bot; `sk` habilidade escolhida; `x` `z` posição; `q` gráficos (0 a 2); `tq` botões de toque (sem valor = automático); `mute` efeitos desligados; `mus` música ligada; `vm` volume da música (0 a 100); `cav` tem cavalo; `ms` missão `{i, n}` ou null (`p` lugares das caixas); `atl` atalhos Q, R, T (`'poh0'`, null = livre, false = o jogador esvaziou); `cb` hora em que o chefe da caverna volta; `mf` missões que já pagaram as joias da primeira vez; `v` versão do save (3).
 
 **Item:** `{id, s, t, l, luck, rel, o, gx, gy}`: `s` tipo em `SLOT`, `t` material (armadura 0 a 4 em `TIER`; o resto 0 a 3 em `TARMA`), `l` refino (0 a 11), `luck` sorte, `rel` relíquia, `w` estilo da arma (sem valor = espada, 1 machado, 2 lança, 3 adagas), `u` item único, `o` adicional (cada ponto vale 4), `gx` `gy` lugar na grade de 8 × 8; todo item ocupa 1 espaço. Pilhas usam `q` (até 100): `poh` vida, `pom` mana, `tel` pergaminho.
 
@@ -149,9 +152,9 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro. Em celular, o padrão é Médio.
 - Medida em celular, Médio, com monstros na tela: cerca de 540 chamadas e 750 mil triângulos no quadro com sombra. Evite passar disso.
 
-## Situação atual (v2.4)
+## Situação atual (v2.5)
 
-Pronto: 1 classe, 1 mapa (níveis 1 a 19), 10 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, caverna com 4 salas (níveis 20 a 48) e o chefe Verme de Pedra (40), zerar o jogo, atalhos Q/R/T configuráveis, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina, lojas só até o Couro, cavalo por missão, dois toques no celular, sons gravados, 7 músicas gravadas, efeitos e música com controle separado, automático que caça o Mamute e com três opções de pegar itens, golpes especiais com aviso no chão, esquiva (E), 4 estilos de arma, itens únicos, desmanche em joia, troca de bônus de relíquia, baú maior, animais Alfa, veios de minério.
+Pronto: 1 classe, 1 mapa (níveis 1 a 19), 10 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, caverna com 4 salas (níveis 20 a 48) e o chefe Verme de Pedra (40), zerar o jogo, atalhos Q/R/T configuráveis, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina, lojas só até o Couro, cavalo por missão, dois toques no celular, sons gravados, 7 músicas gravadas, efeitos e música com controle separado, automático que caça o Mamute e com três opções de pegar itens, golpes especiais com aviso no chão, esquiva (E), 4 estilos de arma, itens únicos, desmanche em joia, troca de bônus de relíquia, baú maior, animais Alfa, veios de minério, Livro de caça, missões especiais, mundo mais forte a cada reset.
 
 Pontos em aberto:
 

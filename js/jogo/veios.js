@@ -38,5 +38,6 @@ function minera(dt) {
   log(`O veio deu ${n} pedaços. Junte com a Zefa para fazer joias.`, '#ffd76b');
   if (R() < MINA.joia) drop(S.x, S.z, { gem: 'trsn'[ri(0, 3)] });
   toca('brilha');
+  if (missao()?.tipo == 'veio' && !missaoPronta()) avancaMissao();
   arrumaVeios();
 }

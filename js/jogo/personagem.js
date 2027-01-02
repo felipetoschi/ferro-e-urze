@@ -45,6 +45,7 @@ let S = {
   cb: 0,
   ped: 0,
   ve: [],
+  liv: [],
 };
 /* cópia do começo, para zerar o jogo */
 const INICIAL = JSON.stringify(S);
@@ -106,14 +107,16 @@ function calc() {
   const set = PECAS.map((k) => S.eq[k]),
     full = set.every((i) => i && i.t == set[0].t);
   if (full) def *= 1.12;
+  def *= livro('def');
   let m = (1 + dmp) * (1 + 0.1 * rel('dano')) * (man ? 1.12 + man.l * 0.02 : 1),
     b = P.buff > 0 ? 1.3 : 1;
+  m *= livro('dano');
   D = {
     min: Math.floor((S.str / 5.5 + S.agi / 40 + w * 0.85) * m * b),
     max: Math.ceil((S.str / 3.7 + S.agi / 25 + w * 1.15) * m * b),
     def: Math.floor(def * b),
     full,
-    hp: Math.floor((100 + S.lvl * 4.5 + (S.vit - 25) * 5) * (1 + hpp + 0.08 * rel('vida'))),
+    hp: Math.floor((100 + S.lvl * 4.5 + (S.vit - 25) * 5) * (1 + hpp + 0.08 * rel('vida')) * livro('vida')),
     mp: Math.floor(30 + S.lvl + (S.ene - 10) * 2.5),
     acc: S.lvl * 4 + S.agi * 1.2 + S.str / 4,
     as: (1.2 + S.agi / 220) * ar.vel * (1 + 0.1 * rel('vel')),
@@ -126,8 +129,8 @@ function calc() {
     run: !!S.eq.botas && S.eq.botas.l >= BOTA_CORRE,
     spd: 6.2 + (S.eq.botas ? S.eq.botas.l * 0.08 : 0) + (man ? 1.3 : 0),
     vamp: 0.03 * rel('vamp'),
-    gold: 1 + 0.3 * rel('ouro'),
-    exp: (1 + 0.08 * rel('exp')) * (uni('urso') ? 1.15 : 1),
+    gold: (1 + 0.3 * rel('ouro')) * livro('ouro') * mundo('premio'),
+    exp: (1 + 0.08 * rel('exp')) * (uni('urso') ? 1.15 : 1) * livro('exp') * mundo('premio'),
     eco: cl(1 - 0.25 * rel('eco'), 0.25, 1),
     alc: ar.alc,
     presa: uni('presa'),

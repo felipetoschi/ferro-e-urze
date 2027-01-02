@@ -12,8 +12,8 @@ const ondeMob = (m) => {
   return 'em ' + onde(x, z);
 };
 /* abas do painel do Bento */
-const MSABAS = ['Floresta', 'Floresta 11+', 'Caverna'],
-  abaMissao = (q) => (MOB[q.m].cav ? 2 : nivelMissao(q) > 7 ? 1 : 0);
+const MSABAS = ['Floresta', 'Floresta 11+', 'Caverna', 'Especiais'],
+  abaMissao = (q) => (q.tipo ? 3 : MOB[q.m].cav ? 2 : nivelMissao(q) > 7 ? 1 : 0);
 /* S.mf: posições das missões que já pagaram o prêmio da primeira vez */
 const joiasDe = (q) => (S.mf.includes(MISSOES.indexOf(q)) ? REPETE[q.q == 1 ? 1 : 0] : q.g);
 const joiasMissao = (q) =>
@@ -25,12 +25,21 @@ function aceitaMissao(i) {
   const q = MISSOES[i];
   if (!q || S.ms || S.lvl < nivelMissao(q) || (q.cav && S.cav)) return;
   S.ms = { i, n: 0 };
-  log(`Missão aceita: abata ${q.q} de ${MOB[q.m].n}, ${ondeMob(q.m)}.`, '#ffd76b');
+  log(
+    q.tipo
+      ? `Missão aceita: ${q.tipo == 'caixa' ? 'achar 3 caixas' : tituloMissao(q).toLowerCase()}. ${ESPECIAL[q.tipo][1]}`
+      : `Missão aceita: abata ${q.q} de ${MOB[q.m].n}, ${ondeMob(q.m)}.`,
+    '#ffd76b',
+  );
   toca('aceita') || snd(600, 0.12, 'triangle', 0.08, 900);
   upd();
 }
 function contaMissao(m) {
-  if (!S.ms || missaoPronta() || MOB[missao().m].n != m.t.n) return;
+  if (!S.ms || missaoPronta()) return;
+  const q = missao();
+  if (q.tipo ? q.tipo == 'alfa' && m.alfa && !m.onda : MOB[q.m].n == m.t.n) avancaMissao();
+}
+function avancaMissao() {
   S.ms.n++;
   if (!missaoPronta()) return;
   log('Missão cumprida! Receba a recompensa com o Bento, na vila.', '#ffd76b');
@@ -52,7 +61,7 @@ function recebeMissao() {
     return upd();
   }
   const q = missao(),
-    l = MOB[q.m].l,
+    l = q.tipo ? S.lvl : MOB[q.m].l,
     it = rndItem(q.m == 8 ? 20 : l, false, true);
   if (!store(it)) return log('Mochila cheia. Abra espaço para o item da missão.', '#ff9a8d');
   S.gold += q.o;
@@ -65,3 +74,13 @@ function recebeMissao() {
   toca('premio') || chord([500, 700, 900, 1200]);
   upd();
 }
+/* andamento, para o canto da tela e o painel */
+const textoMissao = () => {
+  const q = missao();
+  if (!q.tipo) return `${MOB[q.m].n} ${S.ms.n}/${q.q} (${ondeMob(q.m)})`;
+  if (q.tipo == 'caixa')
+    return `caixas ${S.ms.n}/${q.q}${S.ms.p?.length ? ` (${onde(...caixaPerto())})` : ''}`;
+  if (q.tipo == 'veio') return `veios de minério ${S.ms.n}/${q.q}`;
+  if (q.tipo == 'alfa') return 'abater 1 animal Alfa';
+  return P.onda ? `horda, onda ${P.onda.w + 1} de ${HORDA.ondas.length}` : `horda em ${onde(...HORDA.p)}`;
+};

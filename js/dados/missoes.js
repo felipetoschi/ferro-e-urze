@@ -21,7 +21,22 @@ const MISSOES = [
   { m: 16, q: 20, o: 4800, g: { r: 4, s: 2, n: 1 } },
   { m: 17, q: 20, o: 15000, g: { r: 5, s: 4, n: 2 } },
   { m: 18, q: 20, o: 20000, g: { r: 6, s: 4, n: 3 } },
+  /* especiais: tipo diz o que fazer, sem bicho certo; o item do prêmio segue o nível do jogador */
+  { tipo: 'caixa', q: 3, o: 900, g: { t: 2, r: 1 }, l: 3 },
+  { tipo: 'alfa', q: 1, o: 2500, g: { t: 2, r: 2, s: 1 }, l: 5 },
+  { tipo: 'onda', q: 1, o: 5000, g: { t: 3, r: 2, s: 2, n: 1 }, l: 10 },
+  { tipo: 'veio', q: 5, o: 6000, g: { t: 4, r: 2, s: 2 }, l: 20 },
 ];
+/* horda: p lugar, na estrada do norte; quantos bichos em cada onda; sai distância em que desiste */
+const HORDA = { p: [0, -40], ondas: [4, 5, 6], sai: 26 };
+/* título das especiais e como fazer */
+const ESPECIAL = {
+  caixa: ['Achar 3 caixas perdidas', 'A missão em andamento mostra o lugar da mais perto.'],
+  alfa: ['Abater 1 animal Alfa', 'Qualquer um, em qualquer lugar. As mensagens avisam quando aparece.'],
+  onda: ['Vencer a horda', 'Vá ao ponto na estrada do norte e vença 3 ondas sem cair nem fugir.'],
+  veio: ['Quebrar 5 veios de minério', 'Na caverna: fique parado ao lado do veio.'],
+};
+const tituloMissao = (q) => (q.tipo ? ESPECIAL[q.tipo][0] : `${MOB[q.m].n}: abater ${q.q}`);
 /* joias de quem repete a missão: de um bicho comum e de um chefe */
 const REPETE = [{ t: 1 }, { t: 1, r: 1, n: 1 }];
 /* chance de cada refino do item da missão, do +0 ao +6 (soma 1) */

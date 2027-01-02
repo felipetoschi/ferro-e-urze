@@ -52,4 +52,5 @@ const CAVF = { vida: 1.6, dano: 1, sobe: 0.07, max: 2.1 };
 const mhp = (t) =>
   Math.floor((22 + t.l * 9 + t.l * t.l * 0.5) * (t.boss ? 22 : t.gd == 2 ? 16 : t.cav ? CAVF.vida : 1));
 /* quanto o dano do monstro é multiplicado (ouro pequeno é tratado à parte) */
-const mdn = (t) => (t.boss || t.gd == 2 ? 2.2 : t.cav ? Math.min(CAVF.max, CAVF.dano + (t.l - CAVN) * CAVF.sobe) : 1);
+const mdn = (t) =>
+  t.boss || t.gd == 2 ? 2.2 : t.cav ? Math.min(CAVF.max, CAVF.dano + (t.l - CAVN) * CAVF.sobe) : 1;

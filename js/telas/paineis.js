@@ -252,7 +252,7 @@ const VP = {
         )
         .join('') +
       `<p class="mut">Cada nível dá 5 pontos; do 31 em diante, 6.</p><!--|-->` +
-      `<div class="det"><p>Dano: ${D.min} a ${D.max}</p><p>Precisão: ${fmt(D.acc)}</p><p>Defesa: ${D.def}${D.full ? ' (conjunto completo, +12%)' : ''}</p><p>Vida: ${D.hp}, mana: ${D.mp}</p><p>${D.run ? 'Correndo' : 'Andando: bota +' + BOTA_CORRE + ' ou mais faz correr'}</p><p>Ataques por segundo: ${D.as.toFixed(2).replace('.', ',')}</p><p>Crítico: ${Math.round(D.crit * 100)}%, esquiva: ${Math.round(D.dodge * 100)}%</p><p>Abates: ${fmt(S.kills)}</p></div><h2 style="font-size:24px">Reset</h2><p>No nível ${RESET}, você volta ao nível 1 e os atributos zeram. Fica com os itens e ganha 100 pontos permanentes por reset.</p><button data-a="reset" ${S.lvl < RESET ? 'disabled' : ''}>${msg == 'rs' ? 'Confirmar reset' : 'Resetar'}</button>` +
+      `<div class="det"><p>Dano: ${D.min} a ${D.max}</p><p>Precisão: ${fmt(D.acc)}</p><p>Defesa: ${D.def}${D.full ? ' (conjunto completo, +12%)' : ''}</p><p>Vida: ${D.hp}, mana: ${D.mp}</p><p>${D.run ? 'Correndo' : 'Andando: bota +' + BOTA_CORRE + ' ou mais faz correr'}</p><p>Ataques por segundo: ${D.as.toFixed(2).replace('.', ',')}</p><p>Crítico: ${Math.round(D.crit * 100)}%, esquiva: ${Math.round(D.dodge * 100)}%</p><p>Abates: ${fmt(S.kills)}</p></div><div class="row"><button data-a="livro">Livro de caça (L)</button></div><h2 style="font-size:24px">Reset</h2><p>No nível ${RESET}, volta ao nível 1 e zera os atributos. Fica com os itens e ganha 100 pontos por reset. Cada reset deixa os monstros mais fortes e os prêmios ${MUNDO.premio * 100}% maiores.</p><button data-a="reset" ${S.lvl < RESET ? 'disabled' : ''}>${msg == 'rs' ? 'Confirmar reset' : 'Resetar'}</button>` +
       (BOTOES_NIVEL
         ? `<h2 style="font-size:24px">Teste</h2><div class="row">${[1, 10].map((n) => `<button data-lv="${n}" ${S.lvl < RESET ? '' : 'disabled'}>+${n} ${n > 1 ? 'níveis' : 'nível'}</button>`).join('')}</div>`
         : ''),
@@ -317,6 +317,23 @@ const VP = {
         `<div class="row zer"><span>${msg == 'zr' ? '<b class="no">Apaga nível, itens, moedas e baú. Não dá para voltar.</b>' : 'Apagar tudo e começar do zero'}</span><button data-a="zero">${msg == 'zr' ? 'Confirmar: apagar tudo' : 'Zerar o jogo'}</button></div>`,
     ];
   },
+  livro: () => {
+    const tot = BONUS.map((b) => `+${Math.round((livro(b.k) - 1) * 100)}% de ${b.n}`).join(', '),
+      L = MOB.map((m, i) => {
+        const e = estrelas(i),
+          q = metaLivro(i),
+          n = S.liv[i] || 0,
+          b = BONUS[i % 5];
+        return `<div class="lvr"><span><b>${m.n}</b><small class="mut">+${b.p * 100}% de ${b.n} por estrela</small></span><small>${fmt(n)}${e < 3 ? ' / ' + fmt(q[e]) : ''}</small><i>${'★'.repeat(e)}<s>${'★'.repeat(3 - e)}</s></i></div>`;
+      });
+    return [
+      'Livro de caça',
+      `<p class="lvt">Abates dão estrelas, e cada estrela um bônus para sempre, que o reset não apaga.</p>` +
+        L.slice(0, 9).join('') +
+        `<!--|--><p class="lvt">Total: ${tot}.</p>` +
+        L.slice(9).join(''),
+    ];
+  },
   viajar: () => [
     'Mover',
     `<p><b>${fmt(S.gold)}</b> moedas</p><div class="row"><span>Vila</span><button data-w="-1">Ir de graça</button></div>` +
@@ -336,14 +353,14 @@ const VP = {
       'Bento, o caçador',
       `<div class="mat">${
         a
-          ? `<div class="det"><p><b>${MOB[a.m].n}: ${S.ms.n} de ${a.q}</b></p><p class="mut">${missaoPronta() ? 'Missão cumprida.' : 'Fica ' + ondeMob(a.m) + '.'}</p><div class="row"><button data-ms="ok" ${missaoPronta() ? '' : 'disabled'}>Receber recompensa</button>${missaoPronta() ? '' : '<button data-ms="no">Desistir</button>'}</div></div>`
+          ? `<div class="det"><p><b>${tituloMissao(a)}</b><br><small class="mut">${missaoPronta() ? 'Missão cumprida.' : 'Agora: ' + textoMissao() + '.'}</small></p><div class="row"><button data-ms="ok" ${missaoPronta() ? '' : 'disabled'}>Receber recompensa</button>${missaoPronta() ? '' : '<button data-ms="no">Desistir</button>'}</div></div>`
           : '<p>Escolha uma missão. Dá para repetir quantas vezes quiser, menos a do cavalo. As joias grandes são da primeira vez. Dão também um item de +0 a +6.</p>' +
             msg
       }</div>` +
         `<div class="row abas">${MSABAS.map((n, i) => `<button data-ma="${i}" class="${msAba == i ? 'on' : ''}">${n}</button>`).join('')}</div>` +
         L.map(
           ([q, i], n) =>
-            `<div class="row"><span><b>${MOB[q.m].n}: abater ${q.q}</b><br><small class="mut">pede nível ${nivelMissao(q)}, ${ondeMob(q.m)}<br>${premioMissao(q)}</small></span><button data-ms="${i}" class="${S.ms?.i == i ? 'on' : ''}" ${S.ms || S.lvl < nivelMissao(q) ? 'disabled' : ''}>${S.ms?.i == i ? 'Ativa' : 'Aceitar'}</button></div>${n == (L.length > 5 ? 2 : 1) ? '<!--|-->' : ''}`,
+            `<div class="row"><span><b>${tituloMissao(q)}</b><br><small class="mut">pede nível ${nivelMissao(q)}${q.tipo ? '. ' + ESPECIAL[q.tipo][1] : ', ' + ondeMob(q.m)}<br>${premioMissao(q)}</small></span><button data-ms="${i}" class="${S.ms?.i == i ? 'on' : ''}" ${S.ms || S.lvl < nivelMissao(q) ? 'disabled' : ''}>${S.ms?.i == i ? 'Ativa' : 'Aceitar'}</button></div>${n == (L.length > 5 ? 2 : 1) ? '<!--|-->' : ''}`,
         ).join(''),
     ];
   },
@@ -567,6 +584,7 @@ $('pn').onclick = (e) => {
   }
   const a = d.a;
   if (a == 'x') return open(pan);
+  if (a == 'livro') return open('livro');
   if (a == 'zero') {
     if (msg == 'zr') return zeraJogo();
     msg = 'zr';
@@ -610,6 +628,8 @@ $('pn').onclick = (e) => {
     calc();
     S.hp = D.hp;
     S.mp = D.mp;
+    /* o mundo fica mais forte na hora */
+    arrumaMundo();
     big(S.res + 'º reset!');
     toca('vitoria') || chord([400, 500, 650, 800, 1000]);
     return upd();

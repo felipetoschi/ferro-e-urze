@@ -136,6 +136,7 @@ addEventListener('keydown', (e) => {
   else if (k == 'p') savePos();
   else if (k == 'x') open('auto');
   else if (k == 'c') open('ficha');
+  else if (k == 'l') open('livro');
   else if (k == 'v' || k == 'i') open('mochila');
   else if (k == 'z') setAuto();
   else if (k == 'n') $('bM').click();

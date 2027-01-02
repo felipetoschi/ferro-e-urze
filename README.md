@@ -16,11 +16,11 @@ Abra o `index.html` no navegador. Precisa de internet, porque o Three.js e as fo
 | E | Esquivar (rolamento) |
 | H | Montar e desmontar do cavalo |
 | Z, P | Ligar o automático, salvar a posição dele |
-| C, V, X | Ficha, mochila, ajustes |
+| C, V, X, L | Ficha, mochila, ajustes, Livro de caça |
 | M | Mover para uma área |
 | N, B, F | Efeitos sonoros, música, tela cheia |
 
-Na vila ficam a ferreira (refino e desmanche), o mercador (compra e venda), o Bento (missões de caça) e o baú, que guarda itens em 3 páginas.
+Na vila ficam a ferreira (refino e desmanche), o mercador (compra e venda), o Bento (missões) e o baú, que guarda itens em 3 páginas.
 
 Do nível 20 em diante dá para entrar na caverna, na borda norte do mapa: quatro salas, cada uma mais difícil, com veios de minério, e o Verme de Pedra no fundo.
 

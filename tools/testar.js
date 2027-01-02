@@ -574,6 +574,7 @@ async function caverna(p) {
         .join();
       g.S.ped = 0;
       g.S.ve = [];
+      g.S.ms = { i: MISSOES.findIndex((q) => q.tipo == 'veio'), n: 0 };
       [g.S.x, g.S.z] = VEIOS[9].t;
       clr();
       g.P.act = null;
@@ -585,6 +586,7 @@ async function caverna(p) {
       r.veio =
         !r.veioT &&
         VEIOS.length == VEIO.length &&
+        g.S.ms.n == 1 &&
         !cedo &&
         n >= 7 &&
         g.S.ped == n &&
@@ -600,6 +602,87 @@ async function caverna(p) {
       r.veio = r.veio && VEIOS[9].p.visible;
       g.S.ve = [];
       [g.S.x, g.S.z] = [x0, z0];
+    }
+    /* livro de caça: estrela dá bônus, fica salva, e dado estranho não entra */
+    {
+      const ar = { t: MOB[0] };
+      g.S.ms = null;
+      g.S.liv = [];
+      calc();
+      const v0 = g.D.hp;
+      for (let i = 0; i < LIVROQ.comum[1]; i++) contaLivro(ar);
+      r.livro =
+        estrelas(0) == 2 &&
+        Math.abs(g.D.hp - v0 * 1.02) <= 2 &&
+        limpaSave(JSON.parse(JSON.stringify(g.S))).liv[0] == LIVROQ.comum[1] &&
+        limpaSave({ v: 3, liv: ['x', -4, 1e99] }).liv.every((n) => n >= 0 && n <= 1e9);
+      g.S.liv = [];
+      calc();
+      /* cada reset deixa o mundo mais forte e o prêmio maior, até o limite */
+      const m = g.mobs.find((m) => m.t.n == 'Javali'),
+        o0 = g.D.gold;
+      g.S.res = 3;
+      calc();
+      revive(m);
+      r.mundo =
+        m.max == Math.floor(mhp(m.t) * (1 + 3 * MUNDO.vida)) &&
+        Math.abs(g.D.gold / o0 - 1 - 3 * MUNDO.premio) < 1e-9;
+      g.S.res = 99;
+      r.mundo = r.mundo && mundo('vida') == 1 + MUNDO.max * MUNDO.vida;
+      g.S.res = 0;
+      calc();
+      revive(m);
+    }
+    /* missões especiais: caixas, horda vencida e horda perdida */
+    {
+      const x0 = g.S.x,
+        z0 = g.S.z,
+        nv = g.S.lvl,
+        id = (t) => MISSOES.findIndex((q) => q.tipo == t);
+      g.S.lvl = 20;
+      g.P.dead = 0;
+      [g.S.x, g.S.z] = [0, 6];
+      aceitaMissao(id('caixa'));
+      eventos();
+      const L = (g.S.ms.p || []).map((c) => [...c]);
+      r.caixa =
+        L.length == 3 &&
+        L.every(([x, z]) => !blk(x, z) && g.path(0, 6, x, z).length) &&
+        limpaSave(JSON.parse(JSON.stringify(g.S))).ms.p.join() == L.join();
+      for (const c of L) {
+        [g.S.x, g.S.z] = c;
+        eventos();
+      }
+      r.caixa = r.caixa && missaoPronta() && CAIXAS.every((g) => (eventos(), !g.visible));
+      recebeMissao();
+      r.caixa =
+        r.caixa &&
+        !g.S.ms &&
+        limpaSave({ v: 3, ms: { i: id('caixa'), n: 0, p: [['a', 1], 5] } }).ms.p.length == 0;
+      aceitaMissao(id('onda'));
+      [g.S.x, g.S.z] = HORDA.p;
+      r.horda = HORDA.p.every((v) => !blk(...HORDA.p)) && !!g.path(0, 6, ...HORDA.p).length;
+      eventos();
+      const fuga = g.P.onda.L;
+      [g.S.x, g.S.z] = [0, 6];
+      eventos();
+      r.horda = r.horda && !g.P.onda && fuga.length == 4 && fuga.every((m) => m.gone) && !g.S.ms.n;
+      eventos();
+      [g.S.x, g.S.z] = HORDA.p;
+      for (const n of HORDA.ondas) {
+        eventos();
+        r.horda = r.horda && g.P.onda.L.length == n && g.P.onda.L.every((m) => m.ag && !blk(m.x, m.z));
+        g.P.onda.L.forEach(kill);
+      }
+      eventos();
+      r.horda = r.horda && !g.P.onda && missaoPronta();
+      [g.S.x, g.S.z] = [0, 6];
+      anda(3);
+      r.horda = r.horda && !g.mobs.some((m) => m.onda);
+      g.S.ms = null;
+      g.S.lvl = nv;
+      [g.S.x, g.S.z] = [x0, z0];
+      calc();
     }
     /* missão repetida paga menos joias que a primeira */
     g.S.mf = [];
@@ -654,12 +737,20 @@ async function caverna(p) {
   ok('desmanchar, juntar joia, trocar bônus e página do baú', r.pedaco);
   ok('animal Alfa: força, chance e prêmio', r.alfa);
   ok('veios de minério: alcançáveis, dão pedaços e voltam', r.veio, r.veioT);
+  ok('livro de caça dá bônus e fica salvo', r.livro);
+  ok('reset deixa monstros e prêmios maiores', r.mundo);
+  ok('caixas perdidas: lugares alcançáveis e missão completa', r.caixa);
+  ok('horda: fugir perde, vencer completa', r.horda);
   ok('missão repetida paga menos joias', r.repete);
   ok('lobo chama a matilha', r.matilha);
   ok('missão da caverna conta todos os níveis', r.missao);
   await p.evaluate(() => {
     __g.fast = false;
     for (const m of __g.mobs) m.dead = 1e9;
+    __g.P.dead = 0;
+    __g.S.ms = null;
+    [__g.S.x, __g.S.z] = [0, 6];
+    if (pan) __g.open(pan);
     __g.open('missao');
   });
   const cabe = () =>
@@ -1229,6 +1320,10 @@ async function bot(p) {
       g.S.x = -1;
       g.S.z = 26;
       g.P.rt = 0;
+      /* o teste anterior pode ter deixado o cavaleiro caído */
+      g.P.dead = 0;
+      g.S.hp = g.D.hp;
+      limpaEfeitos();
       JOY.y = 1;
       for (let i = 0; i < 20; i++) g.step(0.05);
       soltaJoy();

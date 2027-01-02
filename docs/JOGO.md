@@ -40,7 +40,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | E | Esquivar: rolamento de 4,8 de distância na direção das teclas. Gasta 12 de vigor, recarrega em 1,6 s, e nada acerta durante ele |
 | H | Montar e desmontar do cavalo |
 | Z / P | Ligar o automático / salvar a posição dele |
-| C / V / X | Ficha / mochila / ajustes |
+| C / V / X / L | Ficha / mochila / ajustes / Livro de caça |
 | M / N / B / F | Mover para uma área / efeitos sonoros / música / tela cheia |
 | Roda do mouse | Zoom, sempre perto: 3 voltas do mais perto ao limite |
 
@@ -96,7 +96,9 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 | 40 | 65.620 |
 | 49 | 116.515 |
 
-**Reset:** volta ao nível 1 com os atributos iniciais e recebe 100 pontos × número de resets. Fica com itens, joias, moedas e baú.
+**Reset:** volta ao nível 1 com os atributos iniciais e recebe 100 pontos × número de resets. Fica com itens, joias, moedas, baú e Livro de caça. Cada reset, até o 10º, deixa os monstros com +20% de vida e +12% de dano, e aumenta em 20% as moedas, a experiência e as chances de item, relíquia e joia.
+
+**Livro de caça:** abates dão até 3 estrelas por bicho: 50, 200, 600 abates nos comuns e 3, 10, 30 nos chefes e dourados. Cada estrela dá um bônus permanente, conforme o bicho: +1% de vida, +1% de defesa, +1% de dano, +2% de moedas, +1% de experiência. Abre com L ou pelo botão na Ficha.
 
 ## 4. Habilidades
 
@@ -551,6 +553,17 @@ O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de
 | Centopeia de Brasa | 20 | 40 | 15.000 | 5× Soul, 4× Life, 2× Chaos |
 | Toupeira Cega | 20 | 44 | 20.000 | 6× Soul, 4× Life, 3× Chaos |
 
+**Especiais:**
+
+| Missão | Como fazer | Pede nível | Moedas | Prêmio |
+| --- | --- | --- | --- | --- |
+| Achar 3 caixas perdidas | A missão em andamento mostra o lugar da mais perto. | 3 | 900 | 2× Bless, 1× Soul |
+| Abater 1 animal Alfa | Qualquer um, em qualquer lugar. As mensagens avisam quando aparece. | 5 | 2.500 | 2× Bless, 2× Soul, 1× Life |
+| Vencer a horda | Vá ao ponto na estrada do norte e vença 3 ondas sem cair nem fugir. | 10 | 5.000 | 3× Bless, 2× Soul, 2× Life, 1× Chaos |
+| Quebrar 5 veios de minério | Na caverna: fique parado ao lado do veio. | 20 | 6.000 | 4× Bless, 2× Soul, 2× Life |
+
+A horda começa em X 80, Y 40, com ondas de 4, 5, 6 bichos perto do seu nível; o último grupo traz um Alfa. Cair ou se afastar mais de 26 perde a tentativa, não a missão. Nas especiais, o item do prêmio segue o nível do jogador. Os lugares das caixas são sorteados a cada vez.
+
 As joias da tabela são da primeira vez. Quem repete ganha 1× Bless (nos chefes, 1× Bless, 1× Soul, 1× Chaos), além das moedas e do item.
 
 Toda missão, menos a do cavalo, dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino:
@@ -559,7 +572,7 @@ Toda missão, menos a do cavalo, dá também um item, sempre do melhor material 
 | --- | --- | --- | --- | --- | --- | --- |
 | 25% | 20% | 17% | 14% | 11% | 8% | 5% |
 
-O painel do Bento tem três abas: Floresta, Floresta 11+ e Caverna.
+O painel do Bento tem quatro abas: Floresta, Floresta 11+, Caverna e Especiais.
 
 ## 15. Caverna
 

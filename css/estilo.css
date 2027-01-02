@@ -1253,3 +1253,46 @@ button.on {
 #pn[data-p='missao'] .c2 {
   min-height: 440px;
 }
+#pn[data-p='missao'] .mat {
+  height: 124px;
+}
+#pn[data-p='missao'] .abas {
+  grid-template-columns: repeat(4, auto);
+}
+#pn[data-p='missao'] .abas button {
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+/* Livro de caça */
+.lvt {
+  height: 44px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.lvr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  border-top: 1px solid var(--ln);
+}
+.lvr span {
+  flex: 1;
+  line-height: 1.25;
+}
+.lvr span small {
+  display: block;
+}
+.lvr b {
+  font-size: 14px;
+}
+.lvr i {
+  color: #ffb35a;
+  font-style: normal;
+  letter-spacing: 1px;
+}
+.lvr s {
+  text-decoration: none;
+  opacity: 0.22;
+}
