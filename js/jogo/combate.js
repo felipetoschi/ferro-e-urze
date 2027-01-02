@@ -222,21 +222,18 @@ function cast(i, ax, az) {
   ui();
   return true;
 }
-/* t: tamanho certo (atalho ou mochila); sem t, usa a maior */
+/* sem tempo de espera, a pedido do dono. t: tamanho certo (atalho ou mochila); sem t, usa a maior */
 function pot(k, t) {
-  const h = k == 'poh',
-    esp = h ? 'pc' : 'pm';
+  const h = k == 'poh';
   if (P.dead) return;
-  if (P[esp] > 0) return h && float(S.x, 3.2, S.z, Math.ceil(P[esp]) + ' s', '#ffb0a8');
   const L = S.inv.filter((i) => i.s == k && (t === undefined || i.t == t)).sort((a, b) => b.t - a.t),
     i = L[0];
   if (!i) {
-    P[esp] = 1;
     return log('Acabou a poção de ' + (h ? 'vida' : 'mana') + '. O Tonho vende, na vila.', '#ff9a8d');
   }
-  if (h ? S.hp >= D.hp : S.mp >= D.mp) return;
+  /* o que já foi bebido e ainda está subindo conta: não gasta poção à toa */
+  if ((h ? S.hp : S.mp) + P.hl[k] >= (h ? D.hp : D.mp)) return;
   if (!--i.q) S.inv.splice(S.inv.indexOf(i), 1);
-  P[esp] = ESPERA[k];
   const c = pots(k)[i.t];
   P.hl[k] += h ? c.f + D.hp * c.p : c.f * 0.5 + D.mp * (c.p + 0.1);
   toca(h && !i.t ? 'come' : 'bebe') || snd(h ? 300 : 380, 0.18, 'sine', 0.09, 620);
@@ -350,5 +347,5 @@ function wasd(dt) {
 }
 const clr = () => {
   P.path = [];
-  P.tgt = P.npc = P.pick = null;
+  P.tgt = P.npc = P.pick = P.hab = null;
 };

@@ -11,7 +11,6 @@ const P = {
   /* Onda de Corte no ar */
   cortes: [],
   buff: 0,
-  pc: 0,
   dead: 0,
   mont: false,
   /* bicho selecionado pelo clique esquerdo */
@@ -30,7 +29,6 @@ const P = {
   /* segundos quebrando um veio */
   mina: 0,
   /* espera da poção de mana (pc é a de vida), contra-ataque, proteção ao voltar e calma depois da luta, em segundos */
-  pm: 0,
   perf: 0,
   inv: 0,
   calma: 9,

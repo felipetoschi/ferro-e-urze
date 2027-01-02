@@ -1,5 +1,5 @@
 /* HUD */
-/* ordem das habilidades na barra */
+/* habilidades que têm botão; a ordem na tela é S.oh */
 const ORDSK = [1, 2, 3, 4, 5, 6];
 const SI = [
     '',
@@ -15,12 +15,12 @@ const SI = [
     '<circle cx="21" cy="21" r="9" fill="#8ff0de"/><path d="M6 30a17 17 0 0 1 24-22M30 8l1 8-8-3" stroke="#f3dfae" stroke-width="3.5" fill="none"/>',
   sv = (x) => `<svg viewBox="0 0 40 40">${x}</svg>`;
 $('sk').innerHTML =
-  ORDSK.map(
-    (i) => `<button data-k="${i}" aria-label="${SK[i].n} (${i})">${sv(SI[i])}<b>${i}</b><u></u></button>`,
-  ).join('') +
   TECLAS.map(
     (k, n) => `<button data-sl="${n}"><svg viewBox="0 0 40 40"></svg><b>${k}</b><span></span></button>`,
   ).join('') +
+  ORDSK.map((i) => `<button data-k="${i}" aria-label="${SK[i].n}">${sv(SI[i])}<b></b><u></u></button>`).join(
+    '',
+  ) +
   `<button data-rl="1" aria-label="Esquivar (E)">${sv(SROL)}<b>E</b><u></u></button>`;
 const SB = [...$('sk').children];
 /* ícone e quantidade do atalho; fica na barra */
@@ -45,12 +45,37 @@ $('sk').oncontextmenu = (e) => {
 SB.forEach(
   (b) =>
     (b.onclick = () =>
-      b.dataset.rl
-        ? rolar()
-        : b.dataset.k
-          ? S.lvl >= SK[b.dataset.k].lv && cast(+b.dataset.k)
-          : usaAtalho(+b.dataset.sl)),
+      b.dataset.rl ? rolar() : b.dataset.k ? escolheHab(+b.dataset.k) : usaAtalho(+b.dataset.sl)),
 );
+/* arrastar uma habilidade em cima de outra troca as duas de lugar */
+$('sk').addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('[data-k]');
+  if (!b || e.button) return;
+  let g = null;
+  const anda = (v) => {
+      if (!g && hy(v.clientX - e.clientX, v.clientY - e.clientY) < 7) return;
+      if (!g) {
+        g = document.createElement('div');
+        g.id = 'gh';
+        g.append(b.querySelector('svg').cloneNode(true));
+        document.body.append(g);
+      }
+      g.style.left = v.clientX + 'px';
+      g.style.top = v.clientY + 'px';
+    },
+    fim = (v) => {
+      removeEventListener('pointermove', anda);
+      removeEventListener('pointerup', fim);
+      removeEventListener('pointercancel', fim);
+      if (!g) return;
+      g.remove();
+      const c = document.elementFromPoint(v.clientX, v.clientY)?.closest('#sk [data-k]');
+      if (c && v.type == 'pointerup') trocaHab(+b.dataset.k, +c.dataset.k);
+    };
+  addEventListener('pointermove', anda);
+  addEventListener('pointerup', fim);
+  addEventListener('pointercancel', fim);
+});
 function ui() {
   $('hp').firstChild.style.height = (S.hp / D.hp) * 100 + '%';
   $('hp').lastChild.textContent = fmt(Math.ceil(S.hp));
@@ -76,19 +101,22 @@ function ui() {
     : missaoPronta()
       ? 'Missão cumprida: fale com o Bento'
       : 'Missão: ' + textoMissao();
+  const hs = habs(),
+    hab = habAtual();
   SB.forEach((b) => {
     if (b.dataset.k) {
       const n = +b.dataset.k,
         k = SK[n];
       /* sem disabled: botão desligado não recebe o mouse, e a dica não abriria */
-      b.hidden = S.lvl < k.lv;
-      b.setAttribute('aria-disabled', S.lvl < k.lv);
+      const p = hs.indexOf(n);
+      b.hidden = p < 0;
+      b.style.order = p;
+      b.children[1].textContent = TECHAB[p] || '';
+      b.classList.toggle('usa', n == hab);
+      b.setAttribute('aria-pressed', n == hab);
       b.lastChild.style.height = (P.cd[n] / k.cd) * 100 + '%';
     } else if (b.dataset.sl) {
       pintaAtalho(b, +b.dataset.sl);
-      const k = atalho(+b.dataset.sl)?.s,
-        f = k == 'poh' ? P.pc / ESPERA.poh : k == 'pom' ? P.pm / ESPERA.pom : 0;
-      b.style.setProperty('--esp', f * 100 + '%');
     } else b.lastChild.style.height = (P.rol / ROLA.cd) * 100 + '%';
   });
   $('ag').firstChild.style.width = (S.ag / D.ag) * 100 + '%';

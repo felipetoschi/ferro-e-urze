@@ -110,7 +110,6 @@ function esquivaPerfeita() {
   if (!z && !b) return;
   P.perf = PERFEITA.dura;
   P.lenta = 0.5;
-  P.pc = Math.max(0, P.pc - 2);
   S.ag = Math.min(D.ag, S.ag + ROLA.ag);
   float(S.x, 3.4, S.z, 'PERFEITO!', '#7df0ff', 1);
   eff(ringG, S.x, S.z, 2.4, 0x7df0ff, 0, 0.5, 0.3);
@@ -140,7 +139,6 @@ function contaSeq() {
   P.seqT = SEQ.t;
   if (P.seq % 10) return;
   S.hp = Math.min(D.hp, S.hp + D.hp * 0.25);
-  P.pc = 0;
   float(S.x, 3.6, S.z, P.seq + ' seguidos!', '#ffb35a', 1);
   toca('nivel');
 }

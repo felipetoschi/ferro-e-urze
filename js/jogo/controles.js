@@ -31,7 +31,7 @@ const bichoEm = (x, y) =>
     mobs.filter((m) => m.g.visible),
     36,
   );
-/* botão direito, golpe comum: no bicho sob o mouse, senão no selecionado, senão no mais perto */
+/* golpe comum: no bicho sob o mouse, senão no selecionado, senão no mais perto */
 function ataca() {
   if (P.dead) return;
   const d = (m) => hy(m.x - S.x, m.z - S.z),
@@ -45,17 +45,20 @@ function ataca() {
   clr();
   P.tgt = P.sel = m;
 }
-/* mouse: esquerdo anda, seleciona e pega; direito ataca. Um funciona com o outro apertado */
+/* mouse: esquerdo anda, ataca e pega; direito usa a habilidade escolhida. Um funciona com o outro apertado */
 let bot = 0;
 function botoes(e) {
   const novo = e.buttons & ~bot,
     solto = bot & ~e.buttons;
   bot = e.buttons;
-  if (solto & 1) hold = -1;
+  if (solto & 1) {
+    hold = -1;
+    caca = false;
+  }
   if (solto & 2) rh = false;
   if (novo & 2) {
     rh = true;
-    ataca();
+    usaHab(true);
   }
   if (novo & 1) {
     hold = 0;
@@ -69,8 +72,9 @@ function order(x, y, first) {
     clr();
     const m = bichoEm(x, y);
     if (m) {
-      P.sel = m;
+      P.tgt = P.sel = m;
       hold = -1;
+      caca = true;
       return;
     }
     if ((P.pick = dropAt(x, y))) return;
@@ -96,7 +100,7 @@ cv.onpointermove = (e) => {
 };
 cv.onpointerup = cv.onpointercancel = () => {
   hold = -1;
-  rh = false;
+  rh = caca = false;
   bot = 0;
 };
 cv.addEventListener(
@@ -113,7 +117,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const k = /^Digit[1-6]$/.test(e.code) ? e.code[5] : e.key.toLowerCase();
+  const k = /^(Digit|Numpad)[1-6]$/.test(e.code) ? e.code.at(-1) : e.key.toLowerCase();
   if (k == 'shift') {
     KD.shift = true;
     return;
@@ -128,10 +132,8 @@ addEventListener('keydown', (e) => {
   }
   if (k == 'q' || k == 'r') return usaAtalho(k == 'q' ? 0 : 1);
   if (e.repeat) return;
-  if (k >= '1' && k <= '6') {
-    const m = P.tgt || P.sel;
-    cast(+k, ...(m && hy(m.x - S.x, m.z - S.z) < 12 ? [m.x, m.z] : ground(...mouse)));
-  } else if (k == 't') usaAtalho(2);
+  if (k == 't') usaAtalho(2);
+  else if (TECHAB.includes(k)) escolheHab(habs()[TECHAB.indexOf(k)]);
   else if (k == 'e') rolar();
   else if (k == 'h') montar();
   else if (k == 'm') open('viajar');
@@ -160,7 +162,7 @@ addEventListener('keyup', (e) => {
 });
 addEventListener('blur', () => {
   for (const k in KD) KD[k] = false;
-  rh = false;
+  rh = caca = false;
   bot = 0;
   hold = -1;
 });

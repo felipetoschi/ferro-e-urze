@@ -31,11 +31,11 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | Tecla | Ação |
 | --- | --- |
 | WASD | Andar |
-| Botão esquerdo | Andar, selecionar monstro (sem atacar), pegar item e falar com morador |
-| Botão direito | Golpe comum no monstro sob o mouse; sem ele, no selecionado; sem nenhum, no mais perto. Segurando, passa para o próximo |
+| Botão esquerdo | Andar, atacar o monstro com o golpe comum, pegar item e falar com morador. Segurando em um monstro, passa para o próximo |
+| Botão direito | Usar a habilidade escolhida no monstro sob o mouse (chega perto, se preciso); sem ele, no que você está atacando ou na direção do mouse. Segurando, repete. Antes da primeira habilidade, dá o golpe comum |
 | Shift (segurar) | Atacar o mais perto |
-| 1 a 6 | Usar habilidade, na direção do monstro selecionado ou do mouse |
-| Q / R / T | Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila |
+| 1 a 6 | Escolher a habilidade do botão direito. Clicar na barra também escolhe, e arrastar uma em cima da outra troca as teclas |
+| Q / R / T | Itens da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila |
 | Espaço | Pegar tudo o que está em volta; sem nada perto, o item mais próximo, até 16 de distância |
 | E | Esquivar: rolamento de 4,8 de distância na direção das teclas. Gasta 12 de vigor, recarrega em 1,6 s, e nada acerta durante ele |
 | H | Montar e desmontar do cavalo |
@@ -79,8 +79,8 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 
 **Reagir vale a pena**
 
-- **Esquiva perfeita:** rolar no último instante, antes do aviso encher ou da mordida acertar. O tempo fica lento, o vigor volta, a poção recarrega 2 segundos e o próximo golpe vale 2,2 vezes, sempre crítico. Três desses contra-ataques deixam um chefe tonto por 3 segundos, levando 50% a mais de dano.
-- **Sequência:** cada abate até 7 segundos depois do outro soma 5% de experiência, até 50%. A cada 10 seguidos, recupera 25% da vida e libera a poção.
+- **Esquiva perfeita:** rolar no último instante, antes do aviso encher ou da mordida acertar. O tempo fica lento, o vigor volta e o próximo golpe vale 2,2 vezes, sempre crítico. Três desses contra-ataques deixam um chefe tonto por 3 segundos, levando 50% a mais de dano.
+- **Sequência:** cada abate até 7 segundos depois do outro soma 5% de experiência, até 50%. A cada 10 seguidos, recupera 25% da vida.
 - **Calma:** 3 segundos sem bicho bravo por perto, e a vida e a mana voltam depressa.
 - **Cair:** volta na entrada do território, ou na porta da caverna ou da serra, com 4 segundos de proteção.
 
@@ -336,7 +336,7 @@ Dá para usar 2 anéis. Anel e colar sobem 0,8% por nível de refino, arredondad
 | Poção média | 100 + 46% | 50 + 56% | 40 |
 | Poção grande | 180 + 55% | 90 + 65% | 110 |
 
-Até 100 por espaço. Espera de 8 segundos entre uma cura e outra, e de 5 entre uma de mana e outra. Uma não prende a outra.
+Até 100 por espaço. Sem tempo de espera: pode beber uma atrás da outra. Só não gasta quando a vida ou a mana já vai encher.
 
 **Atalhos Q, R e T:** o primeiro de cada tipo que entra na mochila vai sozinho para o seu atalho (cura no Q, mana no R, pergaminho no T). Para trocar, arraste o item da mochila até a barra, ou clique nele e escolha Q, R ou T. Para tirar, botão direito no atalho, ou clique de novo na letra. Atalho esvaziado por você não volta a encher sozinho. Se o item do atalho acabar, ele usa outro do mesmo tipo até você repor.
 

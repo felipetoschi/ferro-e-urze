@@ -42,6 +42,7 @@ function start(d) {
       ...o,
       gem: { ...b.gem, ...o.gem },
       cp: cpSave(o.cp),
+      oh: ordemHab(o.oh),
       ...musSave(o),
     };
     /* até a v2.9 havia automático e controles de toque: o que eles guardavam sai do save */
@@ -88,8 +89,9 @@ function start(d) {
     requestAnimationFrame(loop);
     const dt = cl((n - l) / 1000, 0, 0.05);
     l = n;
-    /* botão direito preso: acabou um, ataca o próximo */
-    if (rh && !P.tgt) tenta(ataca);
+    /* esquerdo preso em um bicho: acabou um, ataca o próximo. Direito preso: repete a habilidade */
+    if (caca && !P.tgt) tenta(ataca);
+    if (rh) tenta(usaHab, false);
     if (hold >= 0 && (hold += dt) > 0.22) {
       hold = 0.08;
       tenta(order, ...mouse, false);

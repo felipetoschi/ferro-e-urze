@@ -8,7 +8,7 @@ const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/territ
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, ESPERA, TERR, CAMP, CRIA, VOLTA, PESO, FRAGS, terr, SPOTS, ALCE, PASSO, ALTURA, trechoSer, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, queda, MAO, ALFA, LIVROQ, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, TERR, CAMP, CRIA, VOLTA, PESO, FRAGS, terr, SPOTS, ALCE, PASSO, ALTURA, trechoSer, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, queda, MAO, ALFA, LIVROQ, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const xy = (x, z) => `X ${x + J.HALF}, Y ${z + J.HALF}`;
@@ -93,11 +93,11 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 
 ${tab(['Tecla', 'Ação'], [
   ['WASD', 'Andar'],
-  ['Botão esquerdo', 'Andar, selecionar monstro (sem atacar), pegar item e falar com morador'],
-  ['Botão direito', 'Golpe comum no monstro sob o mouse; sem ele, no selecionado; sem nenhum, no mais perto. Segurando, passa para o próximo'],
+  ['Botão esquerdo', 'Andar, atacar o monstro com o golpe comum, pegar item e falar com morador. Segurando em um monstro, passa para o próximo'],
+  ['Botão direito', 'Usar a habilidade escolhida no monstro sob o mouse (chega perto, se preciso); sem ele, no que você está atacando ou na direção do mouse. Segurando, repete. Antes da primeira habilidade, dá o golpe comum'],
   ['Shift (segurar)', 'Atacar o mais perto'],
-  ['1 a 6', 'Usar habilidade, na direção do monstro selecionado ou do mouse'],
-  ['Q / R / T', 'Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila'],
+  ['1 a 6', 'Escolher a habilidade do botão direito. Clicar na barra também escolhe, e arrastar uma em cima da outra troca as teclas'],
+  ['Q / R / T', 'Itens da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila'],
   ['Espaço', 'Pegar tudo o que está em volta; sem nada perto, o item mais próximo, até 16 de distância'],
   ['E', `Esquivar: rolamento de ${v(J.ROLA.dist)} de distância na direção das teclas. Gasta ${J.ROLA.ag} de vigor, recarrega em ${v(J.ROLA.cd)} s, e nada acerta durante ele`],
   ['H', 'Montar e desmontar do cavalo'],
@@ -142,8 +142,8 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 
 **Reagir vale a pena**
 
-- **Esquiva perfeita:** rolar no último instante, antes do aviso encher ou da mordida acertar. O tempo fica lento, o vigor volta, a poção recarrega 2 segundos e o próximo golpe vale 2,2 vezes, sempre crítico. Três desses contra-ataques deixam um chefe tonto por 3 segundos, levando 50% a mais de dano.
-- **Sequência:** cada abate até 7 segundos depois do outro soma 5% de experiência, até 50%. A cada 10 seguidos, recupera 25% da vida e libera a poção.
+- **Esquiva perfeita:** rolar no último instante, antes do aviso encher ou da mordida acertar. O tempo fica lento, o vigor volta e o próximo golpe vale 2,2 vezes, sempre crítico. Três desses contra-ataques deixam um chefe tonto por 3 segundos, levando 50% a mais de dano.
+- **Sequência:** cada abate até 7 segundos depois do outro soma 5% de experiência, até 50%. A cada 10 seguidos, recupera 25% da vida.
 - **Calma:** 3 segundos sem bicho bravo por perto, e a vida e a mana voltam depressa.
 - **Cair:** volta na entrada do território, ou na porta da caverna ou da serra, com 4 segundos de proteção.
 
@@ -266,7 +266,7 @@ ${tab(['Bônus', 'Efeito'], [
 
 ${tab(['Item', 'Vida', 'Mana', 'Preço da vida ou da mana'], J.POTV.map((p, i) => [i ? 'Poção ' + p.n : p.n, `${p.f} + ${pct(p.p)}`, i ? `${v(p.f / 2)} + ${pct(p.p + 0.1)}` : '-', p.c]))}
 
-Até 100 por espaço. Espera de ${J.ESPERA.poh} segundos entre uma cura e outra, e de ${J.ESPERA.pom} entre uma de mana e outra. Uma não prende a outra.
+Até 100 por espaço. Sem tempo de espera: pode beber uma atrás da outra. Só não gasta quando a vida ou a mana já vai encher.
 
 **Atalhos Q, R e T:** o primeiro de cada tipo que entra na mochila vai sozinho para o seu atalho (cura no Q, mana no R, pergaminho no T). Para trocar, arraste o item da mochila até a barra, ou clique nele e escolha Q, R ou T. Para tirar, botão direito no atalho, ou clique de novo na letra. Atalho esvaziado por você não volta a encher sozinho. Se o item do atalho acabar, ele usa outro do mesmo tipo até você repor.
 

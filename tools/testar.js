@@ -66,7 +66,6 @@ async function novos(p) {
     r.maca = r.maca && nm(v2.inv[0]) == 'Poção de vida pequena' && v2.inv[1].t == 3 && v2.v == 3;
     g.addPot('poh', 0, 1);
     g.S.hp = 10;
-    g.P.pc = 0;
     pot('poh');
     r.maca = r.maca && g.P.hl.poh > 20 && !g.count('poh');
     const anda = () => {
@@ -161,7 +160,7 @@ async function novos(p) {
     g.upd();
     r.padrao = JSON.stringify(g.S.atl) == '["poh1",null,"tel0"]';
     g.S.hp = 10;
-    g.P.pc = g.P.dead = 0;
+    g.P.dead = 0;
     usaAtalho(0);
     r.certo = qtdP('poh', 1) == 4 && qtdP('poh', 3) == 5;
     g.S.inv = g.S.inv.filter((i) => i.s != 'poh' || i.t == 3);
@@ -1160,7 +1159,7 @@ async function luta(p) {
       d = (m) => hy(m.x - g.S.x, m.z - g.S.z),
       fim = (...L) => L.forEach((m) => (m.dead = 1e9));
     [g.S.x, g.S.z] = [-1, 30];
-    /* poção: espera, e a de mana não prende a de vida */
+    /* poção: uma atrás da outra, sem espera, e sem gastar quando já vai encher */
     g.S.inv = [];
     g.addPot('poh', 1, 5);
     g.addPot('pom', 0, 5);
@@ -1168,11 +1167,9 @@ async function luta(p) {
     pot('poh');
     pot('poh');
     pot('pom');
-    r.pot = g.count('poh') == 4 && g.count('pom') == 4 && g.P.pc == ESPERA.poh;
-    anda(ESPERA.poh + 0.1);
-    g.S.hp = 5;
-    pot('poh');
-    r.pot = r.pot && g.count('poh') == 3;
+    r.pot = g.count('poh') == 3 && g.count('pom') == 4;
+    for (let i = 0; i < 9; i++) pot('poh');
+    r.pot = r.pot && g.count('poh') > 0 && g.S.hp + g.P.hl.poh >= g.D.hp;
     g.S.hp = g.D.hp;
     /* foge e traz a família */
     Math.random = () => 0.5;
@@ -1304,7 +1301,7 @@ async function luta(p) {
     r.sem = r.sem && /X \d+, Y \d+/.test(textoObjetivo());
     return r;
   });
-  ok('poção: espera entre uma e outra, vida e mana separadas', r.pot);
+  ok('poção: sem espera, e não gasta à toa', r.pot);
   ok('jeitos: foge, longe, cerca, recua, fúria e escudo', !r.jeito.length, r.jeito.join(' | '));
   ok('esquiva perfeita dá contra-ataque e deixa o chefe tonto', r.perf && r.tonto);
   ok('sequência de abates: bônus, cura a cada 10 e acaba', r.seq);
@@ -1354,6 +1351,12 @@ async function resiste(p, passos = 2600, semente = 7) {
         },
         lugar: () => ([g.S.x, g.S.z] = lugares[ri(0, lugares.length - 1)]),
         hab: () => cast(ri(1, 6), g.S.x + R() * 6 - 3, g.S.z + R() * 6 - 3),
+        direito: () => {
+          const m = near(g.S.x, g.S.z, 12)[0];
+          escolheHab(ri(1, 6));
+          mouse = m ? scr(m.x, 1, m.z).slice(0, 2) : [ri(0, 1280), ri(0, 650)];
+          usaHab(true);
+        },
         mata: () =>
           near(g.S.x, g.S.z, 9)
             .slice(0, 3)
@@ -1472,7 +1475,7 @@ async function bot(p) {
       g.S.ag = g.D.ag;
       g.P.hl = { poh: 0, pom: 0 };
       g.P.cd = [0, 0, 0, 0, 0];
-      g.P.buff = g.P.pc = 0;
+      g.P.buff = 0;
       g.P.act = null;
     };
     /* o que é pego em cada opção */
@@ -1549,7 +1552,7 @@ async function bot(p) {
     }).every(Boolean);
   });
   ok('mouse em morador ou baú mostra a mão', cur);
-  /* mouse de verdade: esquerdo só seleciona, direito dá o golpe comum e nunca habilidade */
+  /* mouse de verdade: esquerdo dá o golpe comum, direito usa a habilidade escolhida com 1 a 6 */
   {
     const r = {},
       lugar = await p.evaluate(() => {
@@ -1574,34 +1577,82 @@ async function bot(p) {
         for (let i = 0; i < 60; i++) draw(0.05);
         return [a, b].map((m) => scr(m.x, m.t.s * 1.1, m.z).slice(0, 2));
       });
-    const ve = () =>
-      p.evaluate(() =>
-        [
-          alv.indexOf(P.sel),
-          alv.indexOf(P.tgt),
-          P.act ? P.act.k : -1,
-          P.path.length,
-          S.mp >= D.mp - 1,
-        ].join(),
+    const espera = (n, f) =>
+      p.waitForFunction(f, null, { timeout: 15000 }).then(
+        () => (r[n] = true),
+        () => (r[n] = false),
       );
-    await p.mouse.click(...lugar[0]);
-    await p.waitForTimeout(400);
-    r.veja = await ve();
-    r.seleciona = r.veja == '0,-1,-1,0,true' && (await p.evaluate(() => alv[0].hp == 1e6));
-    await p.mouse.move(640, 200);
-    await p.mouse.down({ button: 'right' });
-    r.selecionado = (await ve()).startsWith('0,0');
-    await p.waitForFunction(() => alv[0].hp < 1e6, null, { timeout: 15000 }).catch(() => (r.bate = false));
+    /* esquerdo: golpe comum, sem gastar mana, e segurando passa para o próximo */
+    await p.mouse.move(...lugar[0]);
+    await p.mouse.down();
+    await espera('esquerdoBate', () => P.tgt == alv[0] && alv[0].hp < 1e6 && S.mp >= D.mp - 1);
     await p.evaluate(() => kill(alv[0]));
-    await p.waitForFunction(() => P.tgt == alv[1], null, { timeout: 5000 }).catch(() => (r.proximo = false));
+    await espera('proximo', () => P.tgt == alv[1]);
+    await p.mouse.up();
+    /* 1 a 6 escolhem, e escolher não usa */
+    r.escolhe = [];
+    for (const t of ['1', '2', '3', '4']) {
+      await p.keyboard.press(t);
+      r.escolhe.push(await p.evaluate(() => habAtual()));
+    }
+    r.escolhe = r.escolhe.join() == '1,2,3,5' && (await p.evaluate(() => S.mp >= D.mp - 1));
+    /* direito: chega perto e usa a escolhida, e só ela */
+    await p.keyboard.press('1');
+    const onde = await p.evaluate(() => {
+      clr();
+      P.act = null;
+      P.sel = null;
+      drops.slice().forEach(rmDrop);
+      [S.x, S.z] = [30, 34];
+      Object.assign(alv[1], { x: 36, z: 31, hp: 1e6 });
+      window.usou = [];
+      P.cd.fill(0);
+      const c = cast;
+      cast = (i, ...a) => {
+        const d = hy(alv[1].x - S.x, alv[1].z - S.z),
+          v = c(i, ...a);
+        if (v) usou.push([i, d]);
+        return v;
+      };
+      for (let i = 0; i < 60; i++) draw(0.05);
+      return scr(alv[1].x, alv[1].t.s * 1.1, alv[1].z).slice(0, 2);
+    });
+    await p.mouse.move(...onde);
+    await p.mouse.down({ button: 'right' });
+    await espera('direitoUsa', () => usou.length > 1 && alv[1].hp < 1e6);
     await p.mouse.up({ button: 'right' });
-    r.semMana = await p.evaluate(() => S.mp >= D.mp - 1);
-    const mau = Object.keys(r).filter((k) => !r[k]);
-    ok(
-      'mouse: esquerdo seleciona sem atacar, direito dá o golpe comum',
-      !mau.length,
-      mau.join() + ' ' + r.veja,
+    r.soEla = await p.evaluate(() => usou.every(([i, d]) => i == 1 && d < 5));
+    /* nível 1, sem habilidade: o direito dá o golpe comum */
+    r.nivel1 = await p.evaluate(() => {
+      const nv = S.lvl;
+      S.lvl = 1;
+      clr();
+      mouse = [5, 300];
+      P.sel = alv[1];
+      usaHab(true);
+      const v = P.tgt == alv[1] && !P.hab;
+      S.lvl = nv;
+      return v;
+    });
+    /* arrastar na barra troca a tecla, e save estranho volta ao padrão */
+    const bt = async (k) => {
+      const c = await p.locator(`#sk [data-k="${k}"]`).boundingBox();
+      return [c.x + 20, c.y + 20];
+    };
+    await p.evaluate(() => ui());
+    await p.mouse.move(...(await bt(6)));
+    await p.mouse.down();
+    await p.mouse.move(...(await bt(3)), { steps: 5 });
+    await p.mouse.move(...(await bt(1)), { steps: 5 });
+    await p.mouse.up();
+    r.troca = await p.evaluate(
+      () =>
+        S.oh.join() == '6,2,3,5,4,1' &&
+        limpaSave({ v: 3, oh: [1, 1, 2], hab: 99 }).oh.join() == '1,2,3,5,4,6',
     );
+    await p.evaluate(() => (S.oh = ordemHab()));
+    const mau = Object.keys(r).filter((k) => !r[k]);
+    ok('mouse: esquerdo ataca, direito usa a habilidade escolhida em 1 a 6', !mau.length, mau.join());
     await p.evaluate(() => {
       clr();
       P.sel = null;

@@ -1,6 +1,8 @@
 /* passo */
 let hold = -1,
-  rh = false;
+  rh = false,
+  /* o esquerdo foi apertado em cima de um bicho */
+  caca = false;
 /* duração do bote dos monstros */
 const GOLPE = 0.5,
   /* tempo que o tiro leva até o jogador */
@@ -31,8 +33,6 @@ function goTo(x, z, dt) {
 }
 function step(dt) {
   P.at -= dt;
-  P.pc = Math.max(0, P.pc - dt);
-  P.pm = Math.max(0, P.pm - dt);
   ritmo(dt);
   for (let i = 1; i < SK.length; i++) P.cd[i] = Math.max(0, P.cd[i] - dt);
   if (P.buff > 0 && (P.buff -= dt) <= 0) calc();
@@ -103,12 +103,17 @@ function step(dt) {
       }
       if (P.act && P.act.t >= P.act.d) P.act = null;
     }
+    if (P.hab) soltaHab(dt);
     if (P.ton > 0) {
       /* derrubado: não anda nem ataca */
     } else if (!P.act && !shAtk() && wasd(dt)) {
     } else if (!P.act) {
       let go = true;
-      if (P.tgt) {
+      if (P.hab) {
+        goTo(P.hab.m.x, P.hab.m.z, dt);
+        /* sem caminho até ele: desiste */
+        if (!P.path.length) P.hab = null;
+      } else if (P.tgt) {
         const m = P.tgt,
           d = hy(m.x - S.x, m.z - S.z);
         if (m.dead) P.tgt = null;

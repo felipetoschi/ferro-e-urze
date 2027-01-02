@@ -978,13 +978,6 @@ button.on {
   border-left: 4px solid #ffc24a;
   border-radius: 4px;
 }
-#sk button[data-sl]::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0 0;
-  height: var(--esp, 0%);
-  background: #000b;
-}
 .brilha {
   border-color: #ffc24a !important;
   box-shadow: 0 0 12px #ffb02e;
@@ -1001,4 +994,21 @@ button.on {
 }
 #pn[data-p='ficha'] [data-a='dist'] {
   float: right;
+}
+
+/* barra: habilidades, itens e esquiva. A habilidade escolhida, do botão direito, fica com a borda acesa */
+#sk [data-sl] {
+  order: 8;
+}
+#sk [data-rl] {
+  order: 9;
+}
+#sk [data-sl='0'],
+#sk [data-rl] {
+  margin-left: 10px;
+}
+#sk [data-k].usa {
+  border-color: #ffd76b;
+  background: linear-gradient(#8a5a2c, #4a2c16);
+  box-shadow: 0 0 10px #ffb02e;
 }

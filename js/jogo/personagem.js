@@ -28,6 +28,8 @@ let S = {
   ms: null,
   mf: [],
   atl: [null, null, null],
+  hab: 1,
+  oh: [1, 2, 3, 5, 4, 6],
   cb: 0,
   ped: 0,
   ve: [],

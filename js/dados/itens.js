@@ -82,8 +82,6 @@ const SLOT = {
     tel: { n: 'Pergaminho de Retorno' },
   },
   TELC = 80;
-/* segundos de espera entre uma poção e outra: ela salva, mas não segura a luta sozinha */
-const ESPERA = { poh: 8, pom: 5 };
 const POT = [
     { n: 'pequena', f: 45, p: 0.38, c: 12 },
     { n: 'média', f: 100, p: 0.46, c: 40 },

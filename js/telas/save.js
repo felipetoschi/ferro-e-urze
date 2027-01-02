@@ -116,6 +116,8 @@ function limpaSave(o) {
     const m = typeof k == 'string' && /^(poh|pom|tel)(\d)$/.exec(k);
     return m && +m[2] < (m[1] == 'tel' ? 1 : pots(m[1]).length) ? k : null;
   });
+  n.oh = ordemHab(o.oh);
+  n.hab = int(o.hab, 1, SK.length - 1, 1);
   n.cb = int(o.cb, 0, Date.now() + VERME.min * 6e4, 0);
   n.gem = {};
   for (const k in GEM) n.gem[k] = int(o.gem?.[k], 0, 1e6, 0);
@@ -165,7 +167,7 @@ function aplicaSave(novo) {
   P.mont = false;
   clr();
   limpaCamp();
-  Object.assign(P, { seq: 0, perf: 0, inv: 0, pc: 0, pm: 0 });
+  Object.assign(P, { seq: 0, perf: 0, inv: 0 });
   sel = fsel = ssel = null;
   arrumaVerme();
   arrumaVeios();

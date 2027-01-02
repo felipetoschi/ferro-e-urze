@@ -74,7 +74,8 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/jogo/efeitos.js` | `P`, efeitos, números na tela, `log()`, `big()` |
 | `js/jogo/itens.js` | mochila, `store()`, `equip()`, `drop()`, `take()`, `rndItem()`, `fazUnico()` |
 | `js/jogo/combate.js` | `kill()` e drop, `gain()`, `hurt()`, `cast()`, `pot()`, `golpeia()` golpe comum por estilo, `hitP()`, `montar()`, `veloc()`, WASD, Shift |
-| `js/jogo/atalhos.js` | atalhos Q, R, T: `atalho(n)`, `arrumaAtalhos()` (em `upd()`), `poeAtalho()`, `tiraAtalho()`, `usaAtalho()` |
+| `js/jogo/atalhos.js` | itens da barra (Q, R, T): `atalho(n)`, `arrumaAtalhos()` (em `upd()`), `poeAtalho()`, `tiraAtalho()`, `usaAtalho()` |
+| `js/jogo/habilidades.js` | habilidade do botão direito: `TECHAB` teclas, `habs()`, `habAtual()`, `escolheHab()`, `trocaHab()`, `usaHab()`, `soltaHab()` |
 | `js/jogo/missoes.js` | `aceitaMissao()`, `contaMissao()` (chamada por `kill()`), `recebeMissao()` |
 | `js/jogo/passo.js` | `step(dt)`, inteligência dos monstros, `invade()` |
 | `js/jogo/viagem.js` | `comum()`, `sellJunk()`, `recall()`, `grab()`, `travel()` do Mover |
@@ -101,7 +102,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 **`S`: o que é salvo**
 
-`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}` = Bless, Soul, Chaos, Life (nomes escolhidos pelo dono; as letras ficaram para não quebrar saves); `inv` mochila; `eq` equipados por espaço; `bau` 3 a 5 páginas; `ped` pedaços do desmanche; `ve` hora em que cada veio de minério volta; `liv` abates por posição em `MOB` (Livro de caça); `cp` campanha, um `{e, n}` por entrada de `CAMP` (etapas no topo de `campanha.js`); `sk` sem uso desde a v2.9; `x` `z` posição; `q` gráficos (0 a 2); `mute` efeitos desligados; `mus` música ligada; `vm` volume da música (0 a 100); `cav` tem cavalo; `ms` missão `{i, n}` ou null (`p` lugares das caixas); `atl` atalhos Q, R, T (`'poh0'`, null = livre, false = o jogador esvaziou); `cb` hora em que o chefe da caverna volta; `mf` missões que já pagaram as joias da primeira vez; `v` versão do save (3).
+`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}` = Bless, Soul, Chaos, Life (nomes escolhidos pelo dono; as letras ficaram para não quebrar saves); `inv` mochila; `eq` equipados por espaço; `bau` 3 a 5 páginas; `ped` pedaços do desmanche; `ve` hora em que cada veio de minério volta; `liv` abates por posição em `MOB` (Livro de caça); `cp` campanha, um `{e, n}` por entrada de `CAMP` (etapas no topo de `campanha.js`); `sk` sem uso desde a v2.9; `x` `z` posição; `q` gráficos (0 a 2); `mute` efeitos desligados; `mus` música ligada; `vm` volume da música (0 a 100); `cav` tem cavalo; `ms` missão `{i, n}` ou null (`p` lugares das caixas); `hab` habilidade escolhida; `oh` ordem delas na barra; `atl` itens de Q, R, T (`'poh0'`, null = livre, false = o jogador esvaziou); `cb` hora em que o chefe da caverna volta; `mf` missões que já pagaram as joias da primeira vez; `v` versão do save (3).
 
 **Item:** `{id, s, t, l, luck, rel, o, gx, gy}`: `s` tipo em `SLOT`, `t` material (armadura 0 a 4 em `TIER`; o resto 0 a 3 em `TARMA`), `l` refino (0 a 11), `luck` sorte, `rel` relíquia, `w` estilo da arma (sem valor = espada, 1 machado, 2 lança, 3 adagas), `u` item único, `o` adicional (cada ponto vale 4), `gx` `gy` lugar na grade de 8 × 8; todo item ocupa 1 espaço. Pilhas usam `q` (até 100): `poh` vida, `pom` mana, `tel` pergaminho.
 
@@ -109,7 +110,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 **`P`: estado momentâneo do jogador**
 
-`path` caminho; `tgt` alvo; `npc` `pick` destino; `act` ação em curso (`k` 0 a 4 igual a `SK`, 5 esquiva, 6 Salto, 7 Onda de Corte); `cd` recargas; `buff` Brado; `dead` tempo caído; `sel` bicho selecionado; `hl` cura pendente; `mont` montado; `ven` `len` `fra` `ton` segundos de veneno, lentidão, fraqueza e derrubado; `rol` recarga da esquiva (`act.k` 5); `pc` `pm` espera das poções; `perf` contra-ataque pronto; `inv` proteção ao voltar; `calma` segundos sem luta; `seq` `seqT` sequência; `trava` `lenta` `treme` só da tela, no laço do `main.js`.
+`path` caminho; `tgt` alvo; `hab` habilidade pedida `{i, m, x, z}`, à espera de chegar perto; `npc` `pick` destino; `act` ação em curso (`k` 0 a 4 igual a `SK`, 5 esquiva, 6 Salto, 7 Onda de Corte); `cd` recargas; `buff` Brado; `dead` tempo caído; `sel` bicho selecionado; `hl` cura pendente; `mont` montado; `ven` `len` `fra` `ton` segundos de veneno, lentidão, fraqueza e derrubado; `rol` recarga da esquiva (`act.k` 5); `perf` contra-ataque pronto; `inv` proteção ao voltar; `calma` segundos sem luta; `seq` `seqT` sequência; `trava` `lenta` `treme` só da tela, no laço do `main.js`.
 
 **Monstro:** `t` dados em `MOB`, `g` modelo, `hp` `max`, `hx` `hz` casa, `ag` bravo, `dead` tempo para renascer, `el` dourado pequeno, `tmp` tempo da invasão, `gone` remover; `sw` tempo do bote, `gp` dano ainda por sair, `rc` tranco ao apanhar; `alfa` animal raro (`poeAlfa()`, `nomeMob()`, `tamanho()`); `camp` `[posição em CAMP, 'ninho' | 'guarda' | 'chefe' | 'cria', número do ninho]`, `fase` fúria do chefe.
 
@@ -126,7 +127,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - **Territórios:** as Teias são o anel em volta da vila (até `ANEL`), e os outros cinco são fatias medidas em graus a partir do norte (`SETOR`). `terr()` ondula as divisas. O chão e as folhas são tingidos pelas cores de `TERR`.
 - **Campanha:** os bichos dela nascem por `poeCamp()`, só quando a etapa pede, e não estão em `SPOT`.
 - Quem ataca primeiro, e a invasão dourada, só nasce a 50 ou mais do centro. Perto da vila só ficam passivos; o teste confere.
-- **Mouse**, a pedido do dono: esquerdo anda, seleciona e pega, nunca ataca; direito dá o golpe comum (`ataca()`), nunca habilidade.
+- **Mouse**, a pedido do dono: (v3.3) esquerdo anda, pega e ataca com o golpe comum (`ataca()`); direito usa a habilidade escolhida (`usaHab()`); 1 a 6 escolhem qual. Os itens da barra ficam em Q, R e T.
 - `ZOOM` limita a câmera: sempre perto, 3 voltas da roda.
 - `D.run`: sem bota +5 (`BOTA_CORRE`), `veloc()` dá 62,5% (`ANDA`). O cavalo não depende da bota.
 - **Caverna:** mesmo mundo, deslocada 300 no X, com grade própria (`GRC`). **Serra:** igual, deslocada −300 (`GRS`), ao ar livre. `desl(x)` diz o deslocamento; use `onde(x, z)` para escrever um lugar. `path()` para o outro lado leva até a porta. `trocaMundo()` muda luz e neblina e tira da cena os bichos do outro lado.
@@ -166,13 +167,15 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - Bonito (2): brilho, relevo, luzes e sombra em tudo. Médio (1) e Leve (0): desenho direto, sombra atualizada a cada 2 ou 3 quadros e manchas no lugar da sombra dos monstros.
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro.
 
-## Situação atual (v3.2)
+## Situação atual (v3.3)
 
 Pronto: 1 classe; floresta de 256 × 256 com 6 territórios (níveis 1 a 19), caverna e Serra Nevada (20 a 48); campanha completa das Teias (Aranha-Mãe) e do Brejo (Jacaré Ancião), com ninhos, guarda, chefe e fragmento; painel e linha de objetivo; chefes Mamute, Verme de Pedra e Alce Ancestral, ainda fora da campanha; invasão dourada, animais Alfa, cavalo, refino até +11, manto, relíquias, itens únicos, desmanche, baú, missões do Bento, Livro de caça, 4 estilos de arma, 6 habilidades, esquiva, veios de minério, reset, sons e músicas gravados, gráficos em 3 níveis, exportar e importar.
 
-Na v3.1 entraram: poção com espera, esquiva perfeita, sequência, jeitos de lutar, guarda com protetora, habilidades mais cedo (níveis 2, 5, 8, 12, 18 e 25).
+Na v3.1 entraram: esquiva perfeita, sequência, jeitos de lutar, guarda com protetora, habilidades mais cedo (níveis 2, 5, 8, 12, 18 e 25).
 
 Na v3.2: corrigida a trava perto dos ninhos (faltava o som deles), um erro em uma parte do quadro não para mais o jogo (`tenta()` em `main.js`), saíram seta e ajudas, e entrou o teste de resistência (`resiste()`), que joga ao acaso com som e textos ligados.
+
+Na v3.3: **poção sem tempo de espera**, ordem do dono ("não faz sentido"). Não pôr de volta; se um chefe ficar fácil demais, mexer no chefe. Mudaram também os controles (veja **Mouse**).
 
 **Plano combinado com o dono**, uma etapa por vez, para ele jogar e opinar antes da próxima:
 
