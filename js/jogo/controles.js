@@ -138,6 +138,7 @@ addEventListener('keydown', (e) => {
   else if (k == 'v' || k == 'i') open('mochila');
   else if (k == 'z') setAuto();
   else if (k == 'n') $('bM').click();
+  else if (k == 'b') $('bMu').click();
   else if (k == 'f') telaCheia();
   else if (k == 'escape') {
     if (!$('sv').hidden) $('sv').hidden = true;
@@ -166,6 +167,12 @@ $('bT').onclick = () => open('viajar');
 $('bM').onclick = () => {
   S.mute = !S.mute;
   ui();
+  if (pan == 'auto') show();
+};
+$('bMu').onclick = () => {
+  S.mus = !S.mus;
+  ui();
+  if (pan == 'auto') show();
 };
 document.addEventListener('click', (e) => {
   if (e.target.closest('button')) document.activeElement.blur();

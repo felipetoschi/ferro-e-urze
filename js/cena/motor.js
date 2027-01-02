@@ -373,6 +373,8 @@ const TM = (t, s, c = 0xffffff, o = {}) => {
   m.userData.tw = s;
   return m;
 };
+/* w balanço do vento; fade abre um buraco em volta do jogador quando a peça está na frente dele (só as paredes da caverna:
+   árvore esconde o jogador, a pedido do dono); leaf folha */
 const patch = (m, w, fade, leaf) => {
   m.onBeforeCompile = (s) => {
     s.uniforms.uT = uT;

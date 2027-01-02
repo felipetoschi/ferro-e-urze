@@ -22,6 +22,11 @@ function migraSave(o) {
 
 /* opção de pegar itens: até a v1.9 era só all, sim ou não */
 const pegaSave = (A) => ([0, 1, 2].includes(A?.pg) ? A.pg : A?.all === true ? 2 : 1);
+/* até a v2.0, mute calava também a música: quem estava com tudo desligado continua em silêncio */
+const musSave = (o) => ({
+  mus: o.mus !== false && !(o.vm === undefined && o.mute === true),
+  vm: Number.isFinite(o.vm) ? Math.round(cl(o.vm, 0, 100) / PASSOVOL) * PASSOVOL : VOLM,
+});
 /* refaz o save só com campos conhecidos: o texto pode vir de outra pessoa */
 function limpaSave(o) {
   if (!o || typeof o != 'object' || !o.v) return null;
@@ -66,7 +71,7 @@ function limpaSave(o) {
     x: 0,
     z: 6,
     mute: o.mute === true,
-    mus: o.mus !== false,
+    ...musSave(o),
     an: null,
   };
   n.lvl = int(o.lvl, 1, RESET, 1);
@@ -159,7 +164,7 @@ function aplicaSave(novo) {
 
 /* apaga o personagem e a cópia anterior e começa de novo. Ficam só gráficos, toque e som, que são do aparelho */
 function zeraJogo() {
-  const { q, tq, mute, mus } = S;
+  const { q, tq, mute, mus, vm } = S;
   for (const d of [...drops]) rmDrop(d);
   for (const m of mobs) {
     m.ag = false;
@@ -169,7 +174,7 @@ function zeraJogo() {
   P.an = false;
   pan = null;
   msg = '';
-  S = { ...JSON.parse(INICIAL), mute, mus };
+  S = { ...JSON.parse(INICIAL), mute, mus, vm };
   if (q !== undefined) S.q = q;
   if (tq !== undefined) S.tq = tq;
   kitInicial();

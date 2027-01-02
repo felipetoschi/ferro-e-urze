@@ -17,7 +17,7 @@ Abra o `index.html` no navegador. Precisa de internet, porque o Three.js e as fo
 | Z, P | Ligar o automático, salvar a posição dele |
 | C, V, X | Ficha, mochila, ajustes |
 | M | Mover para uma área |
-| N, F | Som, tela cheia |
+| N, B, F | Efeitos sonoros, música, tela cheia |
 
 Na vila ficam a ferreira (refino), o mercador (compra e venda), o Bento (missões de caça) e o baú, que guarda itens em 3 páginas.
 

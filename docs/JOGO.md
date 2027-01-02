@@ -40,14 +40,14 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | H | Montar e desmontar do cavalo |
 | Z / P | Ligar o automático / salvar a posição dele |
 | C / V / X | Ficha / mochila / ajustes |
-| M / N / F | Mover para uma área / som / tela cheia |
+| M / N / B / F | Mover para uma área / efeitos sonoros / música / tela cheia |
 | Roda do mouse | Zoom, sempre perto: 3 voltas do mais perto ao limite |
 
 **No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
 
 O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
 
-Na vila, o cavaleiro guarda a espada e o escudo nas costas. Quando cai uma joia, toca um "plim". Há uma música na vila, três na floresta e uma mais rápida na caverna; em Ajustes dá para desligar só a música, e N desliga todo o som.
+Na vila, o cavaleiro guarda a espada e o escudo nas costas. Quando cai uma joia, toca um "plim". As músicas mudam entre vila, floresta e caverna. Efeitos (N) e Música (B) ligam e desligam separados, e o volume da música fica em Ajustes. Quem passa atrás de uma árvore fica escondido por ela.
 
 ## 3. Personagem e fórmulas
 

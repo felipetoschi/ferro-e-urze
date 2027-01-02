@@ -4,7 +4,7 @@ const path = require('path');
 const vm = require('vm');
 
 const raiz = path.join(__dirname, '..');
-const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/missoes', 'dados/drop', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
+const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/missoes', 'dados/drop', 'dados/musicas', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false').replace('MELHORA_100 = true', 'MELHORA_100 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
@@ -99,7 +99,7 @@ ${tab(['Tecla', 'Ação'], [
   ['H', 'Montar e desmontar do cavalo'],
   ['Z / P', 'Ligar o automático / salvar a posição dele'],
   ['C / V / X', 'Ficha / mochila / ajustes'],
-  ['M / N / F', 'Mover para uma área / som / tela cheia'],
+  ['M / N / B / F', 'Mover para uma área / efeitos sonoros / música / tela cheia'],
   ['Roda do mouse', 'Zoom, sempre perto: 3 voltas do mais perto ao limite'],
 ])}
 
@@ -107,7 +107,7 @@ ${tab(['Tecla', 'Ação'], [
 
 O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
 
-Na vila, o cavaleiro guarda a espada e o escudo nas costas. Quando cai uma joia, toca um "plim". Há uma música na vila, três na floresta e uma mais rápida na caverna; em Ajustes dá para desligar só a música, e N desliga todo o som.
+Na vila, o cavaleiro guarda a espada e o escudo nas costas. Quando cai uma joia, toca um "plim". As músicas mudam entre vila, floresta e caverna. Efeitos (N) e Música (B) ligam e desligam separados, e o volume da música fica em Ajustes. Quem passa atrás de uma árvore fica escondido por ela.
 
 ## 3. Personagem e fórmulas
 

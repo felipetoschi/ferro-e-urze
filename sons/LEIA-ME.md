@@ -6,4 +6,18 @@ Autores: Kenney (kenney.nl), autores do OpenGameArt e do Freesound (pelo FSD50K)
 
 Para trocar ou incluir sons: mude a lista em `tools/gerar-sons.js`, rode-o e use o nome novo em `js/dados/sons.js`.
 
-As músicas não estão aqui: são próprias, feitas em código (`js/dados/musicas.js`).
+## Músicas
+
+`musica-<nome>.js`, também CC0, todas do OpenGameArt. O volume foi igualado.
+
+| Nome no jogo | Título | Autor | Página |
+| --- | --- | --- | --- |
+| cidade | Town Theme RPG | cynicmusic | https://opengameart.org/content/town-theme-rpg |
+| taverna | Medieval: The Old Tower Inn | RandomMind | https://opengameart.org/content/medieval-the-old-tower-inn |
+| exploracao | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration |
+| harpa | A New Town | cynicmusic | https://opengameart.org/content/a-new-town-rpg-theme |
+| agosto | Another August | cynicmusic | https://opengameart.org/content/another-august |
+| batalha | Medieval: Battle | RandomMind | https://opengameart.org/content/medieval-battle |
+| espadas | Prepare your swords | bojidar-bg | https://opengameart.org/content/prepare-your-swords |
+
+Para trocar: baixe o arquivo, mude a lista em `tools/gerar-musicas.js`, rode-o e ajuste `TRILHA` em `js/dados/musicas.js`.

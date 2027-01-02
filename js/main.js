@@ -27,7 +27,13 @@ function start(d) {
   const nw = !(o && o.v);
   if (!nw) {
     const b = S;
-    S = { ...b, ...o, gem: { ...b.gem, ...o.gem }, au: { ...b.au, ...o.au, pg: pegaSave(o.au) } };
+    S = {
+      ...b,
+      ...o,
+      gem: { ...b.gem, ...o.gem },
+      au: { ...b.au, ...o.au, pg: pegaSave(o.au) },
+      ...musSave(o),
+    };
     if (S.pot) {
       const q = S.pot;
       delete S.pot;

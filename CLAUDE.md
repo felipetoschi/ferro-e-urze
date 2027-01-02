@@ -8,7 +8,7 @@ RPG de ação 3D para um jogador, no navegador, com câmera de cima. Um cavaleir
 
 - Jogo online: https://felipetoschi.github.io/ferro-e-urze/ (GitHub Pages, branch `main`, raiz)
 - Também existe como artefato "Ferro e Urze" no Claude do dono, com os mesmos arquivos.
-- Tecnologia: HTML, CSS e JavaScript puro com Three.js r128. Sem build e sem imagens: texturas, modelos, ícones e músicas são feitos em código. Os efeitos sonoros são gravações CC0, em `sons/`.
+- Tecnologia: HTML, CSS e JavaScript puro com Three.js r128. Sem build e sem imagens: texturas, modelos e ícones são feitos em código. Os efeitos sonoros e as músicas são gravações CC0, em `sons/`.
 
 ## Regras do projeto
 
@@ -45,13 +45,13 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/dados/missoes.js` | `MISSOES`, `REFMIS` chance do refino do prêmio, `nivelMissao()`; `cav: 1` é a que dá o cavalo |
 | `js/dados/drop.js` | `REFMOB` refino do item que cai, `DROPJ` chance das joias, `PERDE` experiência perdida ao morrer |
 | `js/dados/sons.js` | `SOM` cada som: gravações, volume e velocidade; `b` + modelo é a voz do bicho |
-| `js/dados/musicas.js` | `MUSICAS` partituras e `TRILHA` o que toca em cada lugar |
+| `js/dados/musicas.js` | `TRILHA` o que toca em cada lugar, `PAUSAM` silêncio entre músicas, `VOLM` volume inicial |
 | `js/dados/habilidades.js` | `SK`, `need()` exp para subir, `mxp()` exp por monstro |
 | `js/dados/refino.js` | `chance()`, `cost()`, `mch()` chance do manto |
 | `js/dados/loja.js` | `SHOP()` do Tonho, `LOJA2(aba)` da Nina e `VENDE` até que material vendem |
 | `js/jogo/personagem.js` | `S`, `D`, `calc()`, `mk()`, `nm()`, `val()`, `price()`, requisitos |
 | `js/jogo/som.js` | `ligaSom()`, `toca(nome, {x, z})` gravação, `snd()` e `chord()` som em código de reserva, `plim()`, `sonsMundo(dt)` passos, bichos e ambiente |
-| `js/jogo/musica.js` | instrumentos feitos em código, `musica(dt)` |
+| `js/jogo/musica.js` | `musica(dt)`, `baixaMusica()` uma por vez, `paraMusica()` |
 | `js/cena/motor.js` | renderizador, luz, texturas, materiais, geometria, `bake()` |
 | `js/cena/mapa1.js` | chão, rio, floresta, lagos, vila, pontes |
 | `js/cena/caverna.js` | `cavD()` distância até a parede, relevo com luz pintada, boca na floresta, `trocaMundo()`, `luzCaverna()` |
@@ -85,7 +85,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 **`S`: o que é salvo**
 
-`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}` = Bless, Soul, Chaos, Life (nomes escolhidos pelo dono; as letras ficaram para não quebrar saves); `inv` mochila; `eq` equipados por espaço; `bau` 3 páginas; `au` opções do automático (`pg` pegar: 0 nada, 1 só o que vale, 2 tudo); `fx` posição salva do bot; `sk` habilidade escolhida; `x` `z` posição; `q` gráficos (0 a 2); `tq` botões de toque (sem valor = automático); `mute` som; `mus` música; `cav` tem cavalo; `ms` missão `{i, n}` ou null; `atl` atalhos Q, R, T (`'poh0'`, null = livre, false = o jogador esvaziou); `cb` hora em que o chefe da caverna volta; `v` versão do save (3).
+`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}` = Bless, Soul, Chaos, Life (nomes escolhidos pelo dono; as letras ficaram para não quebrar saves); `inv` mochila; `eq` equipados por espaço; `bau` 3 páginas; `au` opções do automático (`pg` pegar: 0 nada, 1 só o que vale, 2 tudo); `fx` posição salva do bot; `sk` habilidade escolhida; `x` `z` posição; `q` gráficos (0 a 2); `tq` botões de toque (sem valor = automático); `mute` efeitos desligados; `mus` música ligada; `vm` volume da música (0 a 100); `cav` tem cavalo; `ms` missão `{i, n}` ou null; `atl` atalhos Q, R, T (`'poh0'`, null = livre, false = o jogador esvaziou); `cb` hora em que o chefe da caverna volta; `v` versão do save (3).
 
 **Item:** `{id, s, t, l, luck, rel, o, gx, gy}`: `s` tipo em `SLOT`, `t` material (armadura 0 a 4 em `TIER`; o resto 0 a 3 em `TARMA`), `l` refino (0 a 11), `luck` sorte, `rel` relíquia, `o` adicional (cada ponto vale 4), `gx` `gy` lugar na grade de 8 × 8; todo item ocupa 1 espaço. Pilhas usam `q` (até 100): `poh` vida, `pom` mana, `tel` pergaminho.
 
@@ -112,6 +112,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - `D.run`: sem bota +5 (`BOTA_CORRE`), `veloc()` dá 62,5% (`ANDA`). O cavalo não depende da bota.
 - **Caverna:** mesmo mundo, deslocada 300 no X, com grade própria (`GRC`). `desl(x)` diz o deslocamento; use `onde(x, z)` para escrever um lugar. `path()` para o outro lado leva até a porta. `trocaMundo()` muda luz e neblina e tira da cena os bichos do outro lado.
 - Item de monstro vem de +0 a +6 (`REFMOB`). `rndItem(l, rel, true)` é o prêmio de missão, com chances melhores (`REFMIS`).
+- Árvore esconde o jogador, a pedido do dono. Só as paredes da caverna abrem um buraco em volta dele (`fade` em `patch()`).
 - Sem o automático, nada é pego sozinho, nem moeda.
 - `sons/pacote.js` é baixado depois do primeiro toque. `toca()` devolve false se a gravação não está pronta: use `toca('x') || snd(...)`. Ele é gerado por `tools/gerar-sons.js`.
 - `rvD(x, z)` é a distância até a muralha; o rio vai de 2,2 a 6. Só as pontes liberam a passagem (`brL`, `brY`).
@@ -123,7 +124,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - **Monstro:** entrada no fim de `MOB` (a posição na lista é usada por `SPOT`, pelas missões, pela invasão e pelo menu Mover) e pontos em `SPOT`. Modelo novo: medidas em `QUAD` se tiver quatro patas, ou um bloco `if (t.k == '...')` em `model()`.
 - **Item ou material:** `itens.js`. Material novo entra no fim de `TIER` ou `TARMA` e precisa de valor nos `v` de `SLOT` (e em `SW`, se for arma). No meio da lista, muda os saves: suba `v` e trate em `migraSave()`.
 - **Missão:** entrada no fim de `MISSOES` (a posição fica salva em `S.ms.i`).
-- **Som:** gravação na lista de `tools/gerar-sons.js` (só CC0), nome em `SOM` e `toca()`. **Música:** partitura em `MUSICAS` e nome em `TRILHA`; o teste confere se a melodia fecha com os compassos.
+- **Som:** gravação na lista de `tools/gerar-sons.js` (só CC0), nome em `SOM` e `toca()`. **Música:** arquivo CC0 na lista de `tools/gerar-musicas.js`, nome em `TRILHA` e crédito em `sons/LEIA-ME.md`.
 - **Habilidade:** `SK`, efeito em `cast()`, poses em `HABIL`, ícone em `hud.js`.
 - **Painel:** função em `VP` que devolve `[título, html]`. `<!--|-->` separa as duas colunas. Os botões usam `data-*`, tratados no `onclick` de `#pn`.
 - **Mapa 2:** siga o modelo da caverna: outro deslocamento em X, grade própria em `desl()` e `blk()`, portas e `trocaMundo()`.
@@ -144,9 +145,9 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro. Em celular, o padrão é Médio.
 - Medida em celular, Médio, com monstros na tela: cerca de 540 chamadas e 750 mil triângulos no quadro com sombra. Evite passar disso.
 
-## Situação atual (v2.0)
+## Situação atual (v2.1)
 
-Pronto: 1 classe, 1 mapa (níveis 1 a 15), 8 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, caverna com 3 salas (níveis 20 a 38) e o chefe Verme de Pedra (40), zerar o jogo, atalhos Q/R/T configuráveis, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina, lojas só até o Couro, cavalo por missão, dois toques no celular, sons gravados, 5 músicas, automático que caça o Mamute e com três opções de pegar itens.
+Pronto: 1 classe, 1 mapa (níveis 1 a 15), 8 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, caverna com 3 salas (níveis 20 a 38) e o chefe Verme de Pedra (40), zerar o jogo, atalhos Q/R/T configuráveis, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina, lojas só até o Couro, cavalo por missão, dois toques no celular, sons gravados, 7 músicas gravadas, efeitos e música com controle separado, automático que caça o Mamute e com três opções de pegar itens.
 
 Pontos em aberto:
 
@@ -155,14 +156,10 @@ Pontos em aberto:
 - **Melhora em 100%:** `MELHORA_100`, no mesmo arquivo, faz refino, adicional e manto nunca falharem. Voltar para `false` antes de abrir ao público.
 - Na floresta, com poção, o automático quase não morre. Na caverna ele gasta de 3 a 11 poções por minuto.
 - O automático vence o Mamute no nível 15 com Couro +4 e cerca de 50 poções; no 12 quase consegue.
-- Os sons e as músicas não foram ouvidos por quem programou: volume e escolha dependem do dono.
+- Os sons e as músicas não foram ouvidos por quem programou: volume e escolha dependem do dono. As músicas da v2.0, feitas em código, ele achou chatas.
+- Para baixar do OpenGameArt, a sessão precisa usar o ambiente "ferro-e-urze", que libera o site.
 - Do nível 40 ao 50 só há o chefe da caverna e a sala 3.
 - No nível 1, o automático abate cerca de 50 em 5 minutos no teste (eram 115 na v1.3): rever a experiência.
 - No celular, os painéis ainda ficam pequenos.
-
-## Próximas alterações (só anotadas: não executar até o dono mandar)
-
-1. **Separar som e música.** Hoje o botão de som (tecla N, `S.mute`) desliga os efeitos e também a música. O dono quer poder desligar só os efeitos, só a música ou os dois.
-   - Plano: `S.mute` passa a valer só para os efeitos e `S.mus` só para a música; tirar `S.mute` da condição em `musica()`. Dois botões, um de cada, com o estado visível. Save antigo com `mute` ligado deve continuar todo em silêncio (`mus` vira false na migração, uma vez só). Ajustar teste, `docs/JOGO.md` e o texto da tecla N.
 
 Ordem sugerida: equilíbrio, mapa 2, cooperativo para 2 e segunda classe.

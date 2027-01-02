@@ -222,7 +222,7 @@ const fm = (t, w, al = 0.35) => {
       envMapIntensity: 0.35,
     }),
     w,
-    1,
+    0,
     1,
   );
   m.userData.dep = new T.MeshDepthMaterial({
@@ -308,7 +308,7 @@ const barkM = patch(
     envMapIntensity: 0.25,
   }),
   0,
-  1,
+  0,
   0,
 );
 const mossM = () => {

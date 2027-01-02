@@ -655,11 +655,6 @@ async function bot(p) {
     r.sons = falta.map((x) => x[0]).concat(MOB.filter((m) => !SOM['b' + m.k]).map((m) => m.n));
     /* todo toca('nome') do código existe */
     r.toca = toca('golpe') && vozes > 0;
-    r.mel = Object.values(MUSICAS).every((M) =>
-      M.partes.every(
-        (q) => q.mel.split(' ').reduce((a, x) => a + +x.split(':')[1], 0) == q.ac.split(' ').length * M.c,
-      ),
-    );
     const em = (x, z) => {
       g.S.x = x;
       g.S.z = z;
@@ -669,23 +664,76 @@ async function bot(p) {
       return MU?.nome;
     };
     const fl = Array.from({ length: 8 }, () => em(0, 40));
-    r.lugar = em(0, 3) == 'praca' && em(CAVX, 70) == 'fundo' && new Set(fl).size > 1;
+    r.lugar = TRILHA.vila.includes(em(0, 3)) && TRILHA.caverna.includes(em(CAVX, 70)) && new Set(fl).size > 1;
     r.repete = fl.some((n, i) => i && n == fl[i - 1]);
-    r.rapida = Object.entries(MUSICAS).every(
-      ([n, M]) => n == 'fundo' || M.base == 'seis' || M.bpm < MUSICAS.fundo.bpm,
-    );
-    g.S.mus = false;
+    /* efeitos e música são independentes */
+    $('bM').click();
     musica(0.01);
-    r.desliga = MU === null && limpaSave(g.S).mus === false && limpaSave({ v: 3 }).mus === true;
-    g.S.mus = true;
+    r.soMusica = g.S.mute && g.S.mus && MU !== null;
+    $('bM').click();
+    $('bMu').click();
+    musica(0.01);
+    r.soEfeitos = !g.S.mute && !g.S.mus && MU === null && toca('golpe') && vozes > 0;
+    $('bMu').click();
+    open('auto');
+    const v0 = g.S.vm;
+    document.querySelector('#pn [data-mu="+"]').click();
+    document.querySelector('#pn [data-mu="+"]').click();
+    document.querySelector('#pn [data-mu="-"]').click();
+    r.vol = g.S.vm == v0 + PASSOVOL;
+    for (let i = 0; i < 12; i++) document.querySelector('#pn [data-mu="-"]').click();
+    musica(0.01);
+    r.zero = g.S.vm == 0 && MU === null;
+    g.S.vm = VOLM;
+    open('auto');
+    const sv = (o) => {
+      const n = limpaSave({ v: 3, ...o });
+      return [+n.mute, +n.mus, n.vm].join();
+    };
+    r.save =
+      [
+        sv({}),
+        sv({ mute: true }),
+        sv({ mute: true, mus: true, vm: 70 }),
+        sv({ mus: false, vm: 999 }),
+        sv({ vm: 'x' }),
+      ].join(' ') == `0,1,${VOLM} 1,0,${VOLM} 1,1,70 0,0,100 0,1,${VOLM}`;
+    r.arvore = [leafM, needM, barkM].every((m) => m.customProgramCacheKey().slice(-2, -1) == '0');
     return r;
   });
   ok('sons: todas as gravações existem e tocam', !s.sons.length && s.toca, s.sons.join());
-  ok(
-    'música: uma por lugar, sem repetir, e desliga',
-    s.mel && s.lugar && !s.repete && s.rapida && s.desliga,
-    JSON.stringify(s),
-  );
+  ok('música: conforme o lugar, sem repetir', s.lugar && !s.repete);
+  ok('efeitos e música desligam separados, com volume', s.soMusica && s.soEfeitos && s.vol && s.zero);
+  ok('som antigo desligado continua em silêncio', s.save);
+  ok('árvore esconde o jogador', s.arvore);
+  const ms = await p.evaluate(async () => {
+    const r = [];
+    await Promise.all(
+      Object.values(TRILHA)
+        .flat()
+        .map(
+          (n) =>
+            new Promise((f) =>
+              baixaMusica(n, (b) => {
+                const x = b && b.getChannelData(0);
+                let m = 0;
+                if (x) for (let i = 0; i < x.length; i += 7) m = Math.max(m, Math.abs(x[i]));
+                if (!b || b.duration < 50 || m < 0.1) r.push(n);
+                f();
+              }),
+            ),
+        ),
+    );
+    return r;
+  });
+  ok('todas as músicas baixam e têm som', !ms.length, ms.join());
+  /* toca de verdade, no laço do jogo */
+  await p.evaluate(() => {
+    pausaM = 0;
+    paraMusica(0.1);
+  });
+  await p.waitForFunction(() => MU && MU.o && MU.g.gain.value > 0.2, null, { timeout: 20000 });
+  ok('música toca sozinha no jogo', true);
 }
 (async () => {
   const nav = await chromium.launch({

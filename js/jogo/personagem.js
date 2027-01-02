@@ -35,6 +35,7 @@ let S = {
   z: 6,
   mute: false,
   mus: true,
+  vm: VOLM,
   cav: false,
   kills: 0,
   ms: null,
