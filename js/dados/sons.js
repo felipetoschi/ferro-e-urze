@@ -99,6 +99,8 @@ const SOM = {
   fogo: { f: ['campfire-2'], v: 0.3 },
   /* voz de cada bicho: b + modelo (k em MOB) */
   bspider: { f: nums('squish-', [1, 3, 4, 5]), v: 0.3, r: 1.25 },
+  /* ninho da campanha */
+  bninho: { f: nums('squish-', [1, 3, 4, 5]), v: 0.35, r: 0.65 },
   bscorpion: { f: nums('squish-', [1, 3, 4, 5]), v: 0.42, r: 0.8 },
   bfrog: { f: nums('frog-', [1, 2, 3]), v: 0.4 },
   bsnake: { f: nums('hiss-', [1, 2, 4]), v: 0.5 },

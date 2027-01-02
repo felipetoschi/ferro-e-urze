@@ -6,6 +6,7 @@ const anelSel = new T.Mesh(
 anelSel.visible = false;
 sc.add(anelSel);
 function draw(dt) {
+  bolhas();
   tm += dt;
   if (onde3 != lado(S.x)) trocaMundo();
   animaJogador(dt);

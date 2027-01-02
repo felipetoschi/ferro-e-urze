@@ -131,8 +131,6 @@ function take(d) {
   }
   toca(d.gold ? 'moeda' : d.gem ? 'brilha' : 'pega') || snd(700, 0.08, 'triangle', 0.06, 1100);
   rmDrop(d);
-  if (d.it && !isP(d.it)) sugere(d.it);
-  guiaFeito('pega');
   upd();
 }
 /* top: sempre o melhor material (chefe da caverna). q: recompensa de missão, sempre do melhor material. O refino vai de +0 a +6: no monstro pela tabela REFMOB, na missão pela REFMIS, mais generosa */

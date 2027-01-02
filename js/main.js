@@ -17,6 +17,16 @@ function kitInicial() {
   /* tl: já recebeu os pergaminhos dados a saves muito antigos */
   S.tl = 1;
 }
+/* roda uma parte do quadro; se ela falhar, anota o erro uma vez e o resto do jogo segue */
+const ERROS = new Set();
+function tenta(f, ...a) {
+  try {
+    return f(...a);
+  } catch (e) {
+    if (!ERROS.has(e.message)) console.error('Ferro e Urze:', e);
+    ERROS.add(e.message);
+  }
+}
 function start(d) {
   let o = d && d.v ? d : null;
   if (!o)
@@ -32,11 +42,10 @@ function start(d) {
       ...o,
       gem: { ...b.gem, ...o.gem },
       cp: cpSave(o.cp),
-      gd: gdSave(o.gd),
       ...musSave(o),
     };
     /* até a v2.9 havia automático e controles de toque: o que eles guardavam sai do save */
-    for (const k of ['au', 'fx', 'an', 'tq']) delete S[k];
+    for (const k of ['au', 'fx', 'an', 'tq', 'gd']) delete S[k];
     if (S.pot) {
       const q = S.pot;
       delete S.pot;
@@ -75,33 +84,33 @@ function start(d) {
   let l = performance.now(),
     u = 0;
   const loop = (n) => {
+    /* o próximo quadro é pedido primeiro: um erro no meio não para o jogo */
+    requestAnimationFrame(loop);
     const dt = cl((n - l) / 1000, 0, 0.05);
     l = n;
     /* botão direito preso: acabou um, ataca o próximo */
-    if (rh && !P.tgt) ataca();
+    if (rh && !P.tgt) tenta(ataca);
     if (hold >= 0 && (hold += dt) > 0.22) {
       hold = 0.08;
-      order(...mouse, false);
+      tenta(order, ...mouse, false);
     }
-    /* impacto trava a imagem por um instante; esquiva perfeita e o primeiro aviso no chão deixam o tempo lento */
+    /* impacto trava a imagem por um instante; a esquiva perfeita deixa o tempo lento */
     let v = 1;
     if (P.trava > 0) v = 0.05;
-    else if (guiaPara()) v = 0.1;
     else if (P.lenta > 0) v = 0.3;
     P.trava -= dt;
     P.lenta -= dt;
     P.treme = Math.max(0, P.treme - dt * 1.6);
-    step(dt * v);
-    draw(dt * v);
-    guia(dt);
-    sonsMundo(dt);
-    musica(dt);
+    tenta(step, dt * v);
+    tenta(draw, dt * v);
+    tenta(pintaSeq);
+    tenta(sonsMundo, dt);
+    tenta(musica, dt);
     if ((u += dt) > 0.1) {
       u = 0;
-      atualizaCursor();
-      ui();
+      tenta(atualizaCursor);
+      tenta(ui);
     }
-    requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }

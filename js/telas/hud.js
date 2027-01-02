@@ -82,7 +82,6 @@ function ui() {
         k = SK[n];
       /* sem disabled: botão desligado não recebe o mouse, e a dica não abriria */
       b.hidden = S.lvl < k.lv;
-      b.classList.toggle('nova', !sabe('h' + n));
       b.setAttribute('aria-disabled', S.lvl < k.lv);
       b.lastChild.style.height = (P.cd[n] / k.cd) * 100 + '%';
     } else if (b.dataset.sl) {
@@ -111,4 +110,20 @@ function ui() {
     $('tn').textContent = nomeMob(m) + ', nível ' + m.t.l;
     $('tb').style.width = Math.max(0, (m.hp / m.max) * 100) + '%';
   }
+}
+/* sequência de abates, no canto direito. A cada quadro */
+let seqN = 0;
+function pintaSeq() {
+  const q = $('seq');
+  q.hidden = P.seq < 2;
+  if (P.seq > 1) {
+    if (seqN != P.seq) {
+      q.firstChild.textContent = '×' + P.seq;
+      q.classList.remove('pu');
+      void q.offsetWidth;
+      q.classList.add('pu');
+    }
+    q.lastChild.firstChild.style.width = (P.seqT / SEQ.t) * 100 + '%';
+  }
+  seqN = P.seq;
 }

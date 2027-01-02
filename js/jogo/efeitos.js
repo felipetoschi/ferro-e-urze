@@ -41,8 +41,6 @@ const P = {
   trava: 0,
   lenta: 0,
   treme: 0,
-  /* item melhor que acabou de entrar na mochila */
-  sug: null,
 };
 /* efeitos */
 const fx = [],

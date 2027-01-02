@@ -38,8 +38,7 @@ function textoCamp(k) {
   if (s.e == 4) return `pegar o fragmento em ${em}`;
   return 'território vencido';
 }
-/* na tela, sem coordenada: a seta mostra o caminho */
-const curto = (t) => (t[0].toUpperCase() + t.slice(1)).replace(/ \(?(em )?X \d+, Y \d+\)?/, '');
+const curto = (t) => t[0].toUpperCase() + t.slice(1);
 /* nível que falta para a etapa de agora, ou 0 */
 const faltaNivel = (k) => {
   const s = S.cp[k],
@@ -85,10 +84,7 @@ function contaCampanha(m) {
       if (ninhosCaidos(k) == CAMP[k].ninho.L.length) passaEtapa(k);
       else log(`Ninho destruído: ${ninhosCaidos(k)} de ${CAMP[k].ninho.L.length}.`, '#ffd76b');
     }
-    if (m.t.prot) {
-      guiaFeito('prot');
-      big('As outras perderam a proteção!');
-    }
+    if (m.t.prot) big('As outras perderam a proteção!');
     if (tipo == 'guarda' && s.e == 2 && daCamp(k, 'guarda').every((m) => m.dead)) passaEtapa(k);
     if (tipo == 'chefe' && s.e == 3) passaEtapa(k);
     return;

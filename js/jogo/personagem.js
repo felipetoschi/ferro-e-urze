@@ -32,7 +32,6 @@ let S = {
   ped: 0,
   ve: [],
   liv: [],
-  gd: [],
   cp: CAMP.map(() => ({ e: 0, n: 0 })),
 };
 /* cópia do começo, para zerar o jogo */

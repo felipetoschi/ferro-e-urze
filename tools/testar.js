@@ -1131,7 +1131,7 @@ async function campanhas(p) {
   ok('campanha: save estragado é limpo', r.mau);
   ok('Mover leva a cada território e respeita o nível', r.mover);
 }
-/* v3.1: luta que pede reação e guia que ensina mostrando, em uma sexta página */
+/* v3.1: luta que pede reação, em uma sexta página */
 async function luta(p) {
   const r = await p.evaluate(() => {
     const g = __g,
@@ -1283,7 +1283,7 @@ async function luta(p) {
     fere(50);
     r.volta = r.volta && g.S.hp == h0;
     Math.random = rnd;
-    /* espaço pega tudo em volta de uma vez, e o item melhor vira sugestão que o G veste */
+    /* espaço pega tudo em volta de uma vez, */
     for (const q of [...drops]) rmDrop(q);
     g.S.eq = {};
     g.S.inv = [];
@@ -1291,62 +1291,17 @@ async function luta(p) {
     for (let i = 0; i < 4; i++) drop(g.S.x, g.S.z, { gold: 10 });
     drop(g.S.x, g.S.z, { it: g.mk('elmo', 0, 3) });
     grab();
-    r.sug = g.S.gold == 40 && !drops.length && g.P.sug?.s == 'elmo';
-    usaSugestao();
-    g.store(g.mk('elmo', 0, 0));
-    sugere(g.S.inv[0]);
-    r.sug = r.sug && g.S.eq.elmo?.l == 3 && !g.P.sug;
+    r.sug = g.S.gold == 40 && !drops.length && g.S.inv[0]?.s == 'elmo';
     g.S.pts = 100;
     const f0 = g.S.str;
     distribui();
     r.sug = r.sug && !g.S.pts && g.S.str == f0 + 45;
-    /* guia: cada aviso aparece na hora e some depois de feito; nada estranho entra no save */
-    g.fast = false;
-    g.S.gd = [];
-    g.S.kills = 0;
-    g.S.lvl = 1;
-    g.S.inv = [];
-    g.S.hp = g.D.hp;
-    for (const m of g.mobs) m.dead = 1e9;
-    guia(0.01);
-    const el = $('guia');
-    r.guia = !el.hidden && el.textContent == 'WASD';
-    guiaFeito('anda');
-    g.S.kills = 0;
-    a = poe('Aranha Pequena', 4, 0);
-    a.ag = false;
-    guia(0.01);
-    r.guia = r.guia && el.textContent == 'Segure';
-    g.S.kills = 1;
-    guia(0.01);
-    r.guia = r.guia && el.hidden;
-    const q = zona({ x: g.S.x, z: g.S.z, r: 2, av: 1, m: Object.assign(a, { ag: true }), f: () => {} });
-    q.t = 0.6;
-    g.P.rol = 0;
-    g.S.ag = g.D.ag;
-    guia(0.01);
-    r.guia = r.guia && el.textContent == 'ERole!' && guiaPara();
-    g.P.act = null;
-    rolar(1, 0);
-    r.guia = r.guia && !guiaPara() && g.S.gd.join() == 'anda,bate,esq';
-    tiraZona(ZON.indexOf(q));
-    r.guia =
-      r.guia &&
-      limpaSave(JSON.parse(JSON.stringify(g.S))).gd.join() == 'anda,bate,esq' &&
-      !limpaSave({ v: 3, gd: ['<b>', 5, '__proto__', 'h9'] }).gd.length;
-    /* seta: aponta sempre para um alvo que existe, em toda etapa */
-    r.seta = CAMP.every((c, k) =>
-      [0, 1, 2, 3, 4].every((e) => {
-        g.S.lvl = 30;
-        CAMP.forEach((_, j) => (g.S.cp[j] = { e: j < k ? 5 : j == k ? e : 0, n: 0 }));
-        for (const m of g.mobs) if (!m.camp && !m.t.boss) m.dead = 0;
-        [g.S.x, g.S.z] = [0, 6];
-        const t = alvoObjetivo();
-        g.S.lvl = 1;
-        const baixo = alvoObjetivo();
-        return t && g.path(0, 6, t.x, t.z).length && baixo && (!baixo.t?.l || baixo.t.l <= 2 || !e);
-      }),
-    );
+    /* a pedido do dono: nada de seta, tecla flutuante ou ajuda na tela */
+    r.sem =
+      !document.querySelector('#guia, #sug, kbd') && !('gd' in g.S) && typeof alvoObjetivo == 'undefined';
+    g.S.cp = cpSave();
+    g.S.cp[0].e = 1;
+    r.sem = r.sem && /X \d+, Y \d+/.test(textoObjetivo());
     return r;
   });
   ok('poção: espera entre uma e outra, vida e mana separadas', r.pot);
@@ -1355,9 +1310,130 @@ async function luta(p) {
   ok('sequência de abates: bônus, cura a cada 10 e acaba', r.seq);
   ok('guarda: quem protege precisa cair primeiro', r.prot);
   ok('caiu: volta na entrada do território, protegido', r.volta);
-  ok('espaço pega tudo, G veste o melhor e a ficha distribui', r.sug);
-  ok('guia: a tecla aparece na hora e some depois de feita', r.guia);
-  ok('seta: leva ao objetivo em toda etapa', r.seta);
+  ok('espaço pega tudo e a ficha distribui', r.sug);
+  ok('sem seta nem ajuda na tela, objetivo com coordenada', r.sem);
+}
+/* resistência: joga ao acaso em todo lugar, com som e textos ligados. Nenhum erro pode aparecer */
+async function resiste(p, passos = 2600, semente = 7) {
+  await p.mouse.click(400, 300);
+  await p.waitForFunction(() => AC && Object.keys(BUF).length > 20, null, { timeout: 30000 }).catch(() => {});
+  const r = await p.evaluate(
+    async ([passos, semente]) => {
+      const g = __g,
+        erros = new Map();
+      let sm = semente,
+        fez = '';
+      Math.random = () => (sm = (sm * 16807) % 2147483647) / 2147483647;
+      const t = (nome, f) => {
+          try {
+            f();
+          } catch (e) {
+            const k = e.message + ' | ' + (e.stack.split('\n')[1] || '').trim();
+            if (!erros.has(k)) erros.set(k, nome + ' ' + fez);
+          }
+        },
+        lugares = [
+          ...TERR.slice(0, 6).map((t) => t.ent),
+          ...CAMP.flatMap((c) => [c.toca, ...c.ninho.L]),
+          ...SPOTC.filter((_, i) => i % 9 == 0).map(([, x, z]) => [x + CAVX, z]),
+          ...SPOTS.filter((_, i) => i % 9 == 0).map(([, x, z]) => [x + SERX, z]),
+          [0, 6],
+          MAMUTE,
+        ];
+      ren.render = () => {};
+      comp && (comp.render = () => {});
+      const vai = {
+        /* começa por todos os bichos que a campanha põe no mapa: foi onde o ninho travou o jogo */
+        camp: () => {
+          const k = ri(0, CAMP.length - 1),
+            e = ri(0, 5);
+          g.S.cp[k] = { e, n: 0 };
+          limpaCamp();
+          [g.S.x, g.S.z] =
+            e == 1 ? CAMP[k].ninho.L[ri(0, 3)].map((v) => v + 2) : CAMP[k].toca.map((v) => v + 2);
+        },
+        lugar: () => ([g.S.x, g.S.z] = lugares[ri(0, lugares.length - 1)]),
+        hab: () => cast(ri(1, 6), g.S.x + R() * 6 - 3, g.S.z + R() * 6 - 3),
+        mata: () =>
+          near(g.S.x, g.S.z, 9)
+            .slice(0, 3)
+            .forEach((m) => hurt(m, 30, { x: 0, z: 1 })),
+        fim: () => near(g.S.x, g.S.z, 9)[0] && kill(near(g.S.x, g.S.z, 9)[0]),
+        bravo: () => near(g.S.x, g.S.z, 12).forEach((m) => (m.ag = true)),
+        rola: () => rolar(R() - 0.5, R() - 0.5),
+        bate: () => ataca(),
+        pega: () => grab(),
+        poe: () => drop(g.S.x, g.S.z, { it: rndItem(ri(1, 48), R() < 0.3) }),
+        veste: () =>
+          g.S.inv.filter((i) => !isP(i) && canEq(i))[0] &&
+          equip(g.S.inv.filter((i) => !isP(i) && canEq(i))[0]),
+        bebe: () => pot(R() < 0.5 ? 'poh' : 'pom'),
+        painel: () => open(Object.keys(VP)[ri(0, Object.keys(VP).length - 1)]),
+        monta: () => montar(),
+        invade: () => R() < 0.1 && invade(),
+        cai: () => R() < 0.3 && fere(1e9),
+        nivel: () => ((g.S.lvl = ri(1, 50)), calc()),
+        move: () => travel(ri(-3, 5)),
+        salva: () => aplicaSave(limpaSave(JSON.parse(JSON.stringify(g.S)))),
+      };
+      g.S.cav = true;
+      for (let i = 0; i < passos; i++) {
+        g.S.str = g.S.vit = g.S.agi = 300;
+        g.S.gold = 1e6;
+        g.S.mp = g.D.mp;
+        g.S.ag = g.D.ag;
+        if (i % 3 == 0) {
+          const k = Object.keys(vai);
+          fez = i % 60 == 0 ? 'camp' : k[ri(0, k.length - 1)];
+          t('ação', vai[fez]);
+        }
+        g.tm += 0.05;
+        t('step', () => step(0.05));
+        t('draw', () => draw(0.05));
+        t('som', () => sonsMundo(0.05));
+        t('ui', () => i % 2 || ui());
+        t('seq', pintaSeq);
+        t('cursor', () => atualizaCursor());
+        if (![g.S.hp, g.S.mp, g.S.x, g.S.z, g.S.gold, g.S.xp].every(Number.isFinite))
+          erros.set('número quebrado ' + fez, i);
+        if (i % 40 == 0) await new Promise((f) => setTimeout(f));
+      }
+      const soa = [...new Set([...mobs.map((m) => m.t.k), 'ninho'])].filter((k) => !SOM['b' + k]);
+      return {
+        e: [...erros].map((x) => x.join(' <- ')),
+        soa,
+        som: !!AC && Object.keys(BUF).length > 20,
+        laco: [...ERROS],
+      };
+    },
+    [passos, semente],
+  );
+  ok(
+    'resistência: ' + passos + ' passos ao acaso sem erro',
+    !r.e.length && !r.laco.length && r.som,
+    [r.som, ...r.e, ...r.laco].join('\n  '),
+  );
+  ok('todo bicho do mapa tem voz, até o ninho', !r.soa.length, r.soa.join());
+}
+/* um erro em uma parte do quadro não para o jogo */
+async function naoPara(p) {
+  const n = await p.evaluate(async () => {
+    const a = tm,
+      w = console.error;
+    console.error = () => {};
+    SOM.bninho = null;
+    const s = sonsMundo;
+    mobs.unshift(null);
+    await new Promise((f) => setTimeout(f, 1200));
+    mobs.shift();
+    const falhou = ERROS.size;
+    const b = tm;
+    await new Promise((f) => setTimeout(f, 1200));
+    ERROS.clear();
+    console.error = w;
+    return [falhou > 0, tm > b];
+  });
+  ok('erro em uma parte não para o jogo', n[0] && n[1], n.join());
 }
 /* v2.0, em uma quarta página: começo, morte, drop, moradores, sons e música */
 async function bot(p) {
@@ -2003,6 +2079,9 @@ async function bot(p) {
   }
   await outra;
   await luta(await abre());
+  const pr = await abre();
+  await resiste(pr);
+  await naoPara(await abre());
   await p.setViewportSize({ width: 800, height: 400 });
   ok(
     'menu lateral não entra na barra',

@@ -99,7 +99,6 @@ ${tab(['Tecla', 'Ação'], [
   ['1 a 6', 'Usar habilidade, na direção do monstro selecionado ou do mouse'],
   ['Q / R / T', 'Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila'],
   ['Espaço', 'Pegar tudo o que está em volta; sem nada perto, o item mais próximo, até 16 de distância'],
-  ['G', 'Vestir o item melhor que acabou de ser pego'],
   ['E', `Esquivar: rolamento de ${v(J.ROLA.dist)} de distância na direção das teclas. Gasta ${J.ROLA.ag} de vigor, recarrega em ${v(J.ROLA.cd)} s, e nada acerta durante ele`],
   ['H', 'Montar e desmontar do cavalo'],
   ['C / V / X / L / O', 'Ficha / mochila / ajustes / Livro de caça / objetivos'],
@@ -148,7 +147,6 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 - **Calma:** 3 segundos sem bicho bravo por perto, e a vida e a mana voltam depressa.
 - **Cair:** volta na entrada do território, ou na porta da caverna ou da serra, com 4 segundos de proteção.
 
-**O jogo ensina mostrando:** a seta dourada leva ao objetivo, e a tecla certa aparece em cima do lugar na hora em que serve, só até ser usada uma vez. No primeiro aviso vermelho, o tempo quase para até você rolar.
 
 **Experiência**
 

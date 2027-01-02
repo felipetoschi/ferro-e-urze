@@ -510,7 +510,6 @@ $('pn').onclick = (e) => {
   if (d.s) {
     const n = Math.min(+d.n, S.pts);
     S[d.s] += n;
-    guiaFeito('pontos');
     S.pts -= n;
     return upd();
   }
@@ -672,3 +671,17 @@ $('pn').onclick = (e) => {
     upd();
   }
 };
+/* pontos de nível, na proporção de um cavaleiro equilibrado */
+const RECEITA = { str: 0.45, agi: 0.2, vit: 0.3, ene: 0.05 };
+function distribui() {
+  const n = S.pts;
+  for (const k in RECEITA) {
+    const q = Math.min(S.pts, Math.round(n * RECEITA[k]));
+    S[k] += q;
+    S.pts -= q;
+  }
+  S.str += S.pts;
+  S.pts = 0;
+  toca('nivel');
+  upd();
+}

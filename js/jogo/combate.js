@@ -121,7 +121,7 @@ function hurt(m, k) {
   if (m.dead) return;
   m.ag = true;
   const miss = 1 - cl(0.45 + (0.5 * D.acc) / (m.t.l * 7 + 12), 0.4, 0.98);
-  if (R() < miss) return float(m.x, 2.4, m.z, 'errou', '#cdb4bd');
+  if (!m.t.fixo && R() < miss) return float(m.x, 2.4, m.z, 'errou', '#cdb4bd');
   const ps = peso(m),
     ca = contraAtaque(m),
     x = R() < D.ex,
@@ -173,7 +173,6 @@ function cast(i, ax, az) {
     return false;
   }
   P.mont = false;
-  guiaFeito('h' + i);
   S.mp -= mp;
   S.ag -= k.ag;
   P.cd[i] = recarga(i);
@@ -238,7 +237,6 @@ function pot(k, t) {
   if (h ? S.hp >= D.hp : S.mp >= D.mp) return;
   if (!--i.q) S.inv.splice(S.inv.indexOf(i), 1);
   P[esp] = ESPERA[k];
-  if (h) guiaFeito('vida');
   const c = pots(k)[i.t];
   P.hl[k] += h ? c.f + D.hp * c.p : c.f * 0.5 + D.mp * (c.p + 0.1);
   toca(h && !i.t ? 'come' : 'bebe') || snd(h ? 300 : 380, 0.18, 'sine', 0.09, 620);

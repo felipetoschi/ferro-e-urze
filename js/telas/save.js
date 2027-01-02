@@ -20,11 +20,6 @@ function migraSave(o) {
   return o;
 }
 
-/* o que o guia já ensinou */
-const gdSave = (L) =>
-  [...new Set(Array.isArray(L) ? L : [])].filter(
-    (k) => typeof k == 'string' && (Object.hasOwn(GUIA, k) || /^h[1-6]$/.test(k)),
-  );
 /* campanha: etapa e andamento de cada território */
 const cpSave = (L) =>
   CAMP.map((c, k) => {
@@ -129,7 +124,6 @@ function limpaSave(o) {
   n.ve = VEIO.map((_, i) => int(o.ve?.[i], 0, Date.now() + MINA.min * 6e4, 0));
   n.liv = MOB.map((_, i) => int(o.liv?.[i], 0, 1e9, 0));
   n.cp = cpSave(o.cp);
-  n.gd = gdSave(o.gd);
   n.ped = int(o.ped, 0, 1e9, 0);
   n.eq = {};
   for (const k of [
@@ -171,7 +165,7 @@ function aplicaSave(novo) {
   P.mont = false;
   clr();
   limpaCamp();
-  Object.assign(P, { seq: 0, perf: 0, inv: 0, pc: 0, pm: 0, sug: null });
+  Object.assign(P, { seq: 0, perf: 0, inv: 0, pc: 0, pm: 0 });
   sel = fsel = ssel = null;
   arrumaVerme();
   arrumaVeios();

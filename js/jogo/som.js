@@ -56,8 +56,8 @@ const ULT = {},
    Devolve false se a gravação não está pronta: quem chama toca o som feito em código */
 function toca(n, { x, z, v = 1, r = 1 } = {}) {
   if (S.mute || !AC || fast || document.hidden) return true;
-  const L = [].concat(SOM[n]);
-  if (!L.every((s) => s.f.some((f) => BUF[f]))) return false;
+  const L = [].concat(SOM[n] || []);
+  if (!L.length || !L.every((s) => s.f.some((f) => BUF[f]))) return false;
   const t = AC.currentTime;
   if (t - (ULT[n]?.t ?? -1) < 0.05) return true;
   let lado = 0;

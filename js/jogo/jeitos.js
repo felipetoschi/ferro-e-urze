@@ -78,7 +78,6 @@ function viraPara(m, dt) {
 /* quanto o golpe do jogador vale, conforme o lado e o escudo */
 function peso(m) {
   if (protetora(m)) {
-    guiaVe('prot', protetora(m));
     float(m.x, 2.4 * m.t.s, m.z, 'protegido', '#c8a0ff');
     return 0.12;
   }
@@ -86,14 +85,12 @@ function peso(m) {
   if (m.t.j == 'escudo' && !(m.to > 0) && !m.pr && !m.co) {
     const l = ladoDe(m);
     if (l > 0.3 && m.ag) {
-      guiaVe('costas', m);
       float(m.x, 2.4 * m.t.s, m.z, 'bloqueou', '#b8c4cc');
       toca('metal', { x: m.x, z: m.z });
       return 0.35;
     }
     if (l < -0.1) {
       k *= 1.7;
-      guiaFeito('costas');
       float(m.x, 2.8 * m.t.s, m.z, 'nas costas!', '#ffd76b');
     }
   }
