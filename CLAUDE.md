@@ -22,6 +22,7 @@ RPG de ação 3D para um jogador, no navegador, com câmera de cima. Um cavaleir
 8. **Sem jogo automático.** O dono mandou tirar por completo na v3.0: nada de bot, de coleta sozinha ou de jogo em segundo plano.
 9. **Só computador.** O dono cancelou a versão de celular na v3.0: sem controles de toque, sem tela adaptada, sem modelos leves.
 10. **O jogo precisa de desafio e de objetivo claro.** O próximo passo fica sempre na tela. Dificuldade é bicho que se comporta diferente, não só mais vida e dano.
+11. **Divertido e intuitivo.** Ordem do dono: ninguém deve precisar ler como jogar. Regra nova se ensina mostrando, no `js/telas/guia.js`, com a tecla e no máximo três palavras, na hora em que serve. Nada de texto de instrução ao abrir.
 
 ## Rotina de cada mudança
 
@@ -78,7 +79,8 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/jogo/passo.js` | `step(dt)`, inteligência dos monstros, `invade()` |
 | `js/jogo/viagem.js` | `comum()`, `sellJunk()`, `recall()`, `grab()`, `travel()` do Mover |
 | `js/jogo/caverna.js` | `portas()` da caverna e da serra, volta do chefe (`verme()`, `esperaVerme()`, `arrumaVerme()`), nome do trecho |
-| `js/jogo/golpes.js` | `zona({x, z, r, av, m, f})` aviso no chão, `tremor()`, `especial()` golpe do bicho, `aplica()` efeitos ruins, `rolar()` esquiva, `autoEsquiva()` |
+| `js/jogo/golpes.js` | `zona({x, z, r, av, m, f})` aviso no chão, `tremor()`, `especial()` golpe do bicho, `aplica()` efeitos ruins, `rolar()` esquiva |
+| `js/jogo/jeitos.js` | `jeito()` como cada bicho se move (`j` em `MOB`), `peso()` escudo, costas e protetora, `esquivaPerfeita()`, `contraAtaque()`, sequência, `ritmo(dt)` |
 | `js/jogo/saltos.js` | Salto (`passoSalto()`) e Onda de Corte (`P.cortes`, `voaCortes()`) |
 | `js/jogo/veios.js` | `minera(dt)` quebra o veio de quem fica parado ao lado, `arrumaVeios()` |
 | `js/jogo/livro.js` | `contaLivro()`, chamada por `kill()` |
@@ -93,13 +95,14 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/telas/save.js` | exportar e importar, `limpaSave()`, `migraSave()`, `zeraJogo()` |
 | `js/telas/cursor.js` | cursores e `dropAt()` |
 | `js/jogo/controles.js` | mouse, teclado, tela cheia |
+| `js/telas/guia.js` | `GUIA` teclas na hora certa, `alvoObjetivo()` e seta, `sugere()` item melhor, `distribui()` pontos |
 | `js/main.js` | salvar, `start()`, laço principal, segundo plano, `window.__g` para testes |
 
 ## Nomes curtos
 
 **`S`: o que é salvo**
 
-`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}` = Bless, Soul, Chaos, Life (nomes escolhidos pelo dono; as letras ficaram para não quebrar saves); `inv` mochila; `eq` equipados por espaço; `bau` 3 a 5 páginas; `ped` pedaços do desmanche; `ve` hora em que cada veio de minério volta; `liv` abates por posição em `MOB` (Livro de caça); `cp` campanha, um `{e, n}` por entrada de `CAMP` (etapas no topo de `campanha.js`); `sk` sem uso desde a v2.9; `x` `z` posição; `q` gráficos (0 a 2); `mute` efeitos desligados; `mus` música ligada; `vm` volume da música (0 a 100); `cav` tem cavalo; `ms` missão `{i, n}` ou null (`p` lugares das caixas); `atl` atalhos Q, R, T (`'poh0'`, null = livre, false = o jogador esvaziou); `cb` hora em que o chefe da caverna volta; `mf` missões que já pagaram as joias da primeira vez; `v` versão do save (3).
+`lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}` = Bless, Soul, Chaos, Life (nomes escolhidos pelo dono; as letras ficaram para não quebrar saves); `inv` mochila; `eq` equipados por espaço; `bau` 3 a 5 páginas; `ped` pedaços do desmanche; `ve` hora em que cada veio de minério volta; `liv` abates por posição em `MOB` (Livro de caça); `cp` campanha, um `{e, n}` por entrada de `CAMP` (etapas no topo de `campanha.js`); `gd` o que o guia já ensinou; `sk` sem uso desde a v2.9; `x` `z` posição; `q` gráficos (0 a 2); `mute` efeitos desligados; `mus` música ligada; `vm` volume da música (0 a 100); `cav` tem cavalo; `ms` missão `{i, n}` ou null (`p` lugares das caixas); `atl` atalhos Q, R, T (`'poh0'`, null = livre, false = o jogador esvaziou); `cb` hora em que o chefe da caverna volta; `mf` missões que já pagaram as joias da primeira vez; `v` versão do save (3).
 
 **Item:** `{id, s, t, l, luck, rel, o, gx, gy}`: `s` tipo em `SLOT`, `t` material (armadura 0 a 4 em `TIER`; o resto 0 a 3 em `TARMA`), `l` refino (0 a 11), `luck` sorte, `rel` relíquia, `w` estilo da arma (sem valor = espada, 1 machado, 2 lança, 3 adagas), `u` item único, `o` adicional (cada ponto vale 4), `gx` `gy` lugar na grade de 8 × 8; todo item ocupa 1 espaço. Pilhas usam `q` (até 100): `poh` vida, `pom` mana, `tel` pergaminho.
 
@@ -107,7 +110,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 **`P`: estado momentâneo do jogador**
 
-`path` caminho; `tgt` alvo; `npc` `pick` destino; `act` ação em curso (`k` 0 a 4 igual a `SK`, 5 esquiva, 6 Salto, 7 Onda de Corte); `cd` recargas; `buff` Brado; `dead` tempo caído; `sel` bicho selecionado; `hl` cura pendente; `mont` montado; `ven` `len` `fra` `ton` segundos de veneno, lentidão, fraqueza e derrubado; `rol` recarga da esquiva (`act.k` 5).
+`path` caminho; `tgt` alvo; `npc` `pick` destino; `act` ação em curso (`k` 0 a 4 igual a `SK`, 5 esquiva, 6 Salto, 7 Onda de Corte); `cd` recargas; `buff` Brado; `dead` tempo caído; `sel` bicho selecionado; `hl` cura pendente; `mont` montado; `ven` `len` `fra` `ton` segundos de veneno, lentidão, fraqueza e derrubado; `rol` recarga da esquiva (`act.k` 5); `pc` `pm` espera das poções; `perf` contra-ataque pronto; `inv` proteção ao voltar; `calma` segundos sem luta; `seq` `seqT` sequência; `trava` `lenta` `treme` só da tela, no laço do `main.js`; `sug` item sugerido.
 
 **Monstro:** `t` dados em `MOB`, `g` modelo, `hp` `max`, `hx` `hz` casa, `ag` bravo, `dead` tempo para renascer, `el` dourado pequeno, `tmp` tempo da invasão, `gone` remover; `sw` tempo do bote, `gp` dano ainda por sair, `rc` tranco ao apanhar; `alfa` animal raro (`poeAlfa()`, `nomeMob()`, `tamanho()`); `camp` `[posição em CAMP, 'ninho' | 'guarda' | 'chefe' | 'cria', número do ninho]`, `fase` fúria do chefe.
 
@@ -143,7 +146,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - **Golpe especial:** entrada em `ESP` e o nome dela em `es` do bicho. Sempre com aviso no chão; o teste confere cada um.
 - **Missão:** entrada no fim de `MISSOES` (a posição fica salva em `S.ms.i`).
 - **Som:** gravação na lista de `tools/gerar-sons.js` (só CC0), nome em `SOM` e `toca()`. **Música:** arquivo CC0 na lista de `tools/gerar-musicas.js`, nome em `TRILHA` e crédito em `sons/LEIA-ME.md`.
-- **Habilidade:** fim de `SK` (com `d`, o texto da dica), efeito em `cast()`, poses em `HABIL`, ícone em `SI` e lugar em `ORDSK` (`hud.js`), botão `#ta .hN` no CSS.
+- **Habilidade:** fim de `SK` (com `d`, o texto da dica), efeito em `cast()`, poses em `HABIL`, ícone em `SI` e lugar em `ORDSK` (`hud.js`), e a chave `hN` já entra sozinha no guia.
 - **Campanha de mais um território:** entrada no fim de `CAMP` (a posição fica salva em `S.cp`), chefe no fim de `MOB` com `boss` e `ter`, toca a 50 ou mais do centro, enfeite em `js/cena/territorios.js`. Os testes já conferem tudo sozinhos.
 - **Painel:** função em `VP` que devolve `[título, html]`. `<!--|-->` separa as duas colunas. Os botões usam `data-*`, tratados no `onclick` de `#pn`.
 - **Outro mapa:** siga o modelo da serra: deslocamento em X, valor novo em `lado()`, grade em `grade()`, entrada em `PORTAS` e luz em `trocaMundo()`. Textura nova em `js/cena` gasta sorteio de `sr()`: guarde e devolva `sd`, senão a floresta muda de lugar.
@@ -163,9 +166,11 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - Bonito (2): brilho, relevo, luzes e sombra em tudo. Médio (1) e Leve (0): desenho direto, sombra atualizada a cada 2 ou 3 quadros e manchas no lugar da sombra dos monstros.
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro.
 
-## Situação atual (v3.0)
+## Situação atual (v3.1)
 
 Pronto: 1 classe; floresta de 256 × 256 com 6 territórios (níveis 1 a 19), caverna e Serra Nevada (20 a 48); campanha completa das Teias (Aranha-Mãe) e do Brejo (Jacaré Ancião), com ninhos, guarda, chefe e fragmento; painel e linha de objetivo; chefes Mamute, Verme de Pedra e Alce Ancestral, ainda fora da campanha; invasão dourada, animais Alfa, cavalo, refino até +11, manto, relíquias, itens únicos, desmanche, baú, missões do Bento, Livro de caça, 4 estilos de arma, 6 habilidades, esquiva, veios de minério, reset, sons e músicas gravados, gráficos em 3 níveis, exportar e importar.
+
+Na v3.1 entraram: poção com espera, esquiva perfeita, sequência, jeitos de lutar, guarda com protetora, habilidades mais cedo (níveis 2, 5, 8, 12, 18 e 25), guia visual e sugestão de item.
 
 **Plano combinado com o dono**, uma etapa por vez, para ele jogar e opinar antes da próxima:
 
@@ -179,7 +184,7 @@ Pontos em aberto:
 - **Botões de subir nível:** `BOTOES_NIVEL` em `js/dados/config.js` mostra na Ficha os botões de teste (`sobeTeste()`). Voltar para `false` antes de abrir ao público.
 - Preços em moedas estão normais. `TUDO_A_1 = true`, no mesmo arquivo, volta tudo para 1 moeda. Preço novo passa por `preco()`.
 - **Refino:** valem as chances reais. `MELHORA_100` começa desligado; o botão "Refino 100%", ao lado dos de subir nível, liga até recarregar a página.
-- Chefes medidos na v3.0 com um jogador simulado: Aranha-Mãe no nível 7 a 8 com Couro cai em 40 a 50 s, com 10 a 20 poções; Jacaré Ancião no nível 20 com Bronze +5, em 75 s e 12 a 20 poções. No nível 14 ele quase sempre vence o jogador.
+- Chefes medidos na v3.1 com um jogador simulado: no nível indicado em `pede`, quem esquiva quase sempre vence (Aranha-Mãe em 40 s, Jacaré em 60 s) e quem só bebe poção costuma cair. Falta a opinião do dono jogando.
 - Dano de monstro sai em `step()`, nunca em `draw()`.
 - Os sons e as músicas não foram ouvidos por quem programou: volume e escolha dependem do dono. As músicas da v2.0, feitas em código, ele achou chatas.
 - Para baixar do OpenGameArt, a sessão precisa usar o ambiente "ferro-e-urze", que libera o site.

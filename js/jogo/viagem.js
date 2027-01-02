@@ -20,14 +20,14 @@ function recall() {
   if (!--i.q) S.inv.splice(S.inv.indexOf(i), 1);
   travel(-1);
 }
+/* Espaço: tudo o que está em volta, de uma vez; sem nada em volta, o mais próximo */
 function grab() {
   if (P.dead) return;
-  const d = drops
-    .filter((d) => !(d.full > 0) && hy(d.x - S.x, d.z - S.z) < 16)
-    .sort((a, b) => hy(a.x - S.x, a.z - S.z) - hy(b.x - S.x, b.z - S.z))[0];
-  if (d) {
-    eff(ringG, d.x, d.z, 0.8, 0xfff0a0, 0, 0.3, 0.2);
-    take(d);
+  const d = (q) => hy(q.x - S.x, q.z - S.z),
+    L = drops.filter((q) => !(q.full > 0) && d(q) < 16).sort((a, b) => d(a) - d(b));
+  for (const q of L.filter((q, i) => !i || d(q) < 7)) {
+    eff(ringG, q.x, q.z, 0.8, 0xfff0a0, 0, 0.3, 0.2);
+    take(q);
   }
 }
 /* t: posição em TERR, -1 vila, -2 porta da caverna, -3 da serra */

@@ -38,6 +38,14 @@ function textoCamp(k) {
   if (s.e == 4) return `pegar o fragmento em ${em}`;
   return 'território vencido';
 }
+/* na tela, sem coordenada: a seta mostra o caminho */
+const curto = (t) => (t[0].toUpperCase() + t.slice(1)).replace(/ \(?(em )?X \d+, Y \d+\)?/, '');
+/* nível que falta para a etapa de agora, ou 0 */
+const faltaNivel = (k) => {
+  const s = S.cp[k],
+    n = CAMP[k].pede[s.e] || 0;
+  return S.lvl < n ? n : 0;
+};
 /* o que fazer agora: o território em que se está; fora deles, o primeiro que falta */
 function objetivo() {
   const t = terrAqui();
@@ -49,7 +57,9 @@ const textoObjetivo = () => {
   const k = objetivo();
   return k < 0
     ? `Fragmentos ${fragmentos()}/${FRAGS}. Os outros territórios ainda vão ganhar chefe`
-    : `${TERR[CAMP[k].i].n}: ${textoCamp(k)}`;
+    : faltaNivel(k)
+      ? `Chegue ao nível ${faltaNivel(k)}`
+      : curto(textoCamp(k));
 };
 function passaEtapa(k) {
   const c = CAMP[k],
@@ -74,6 +84,10 @@ function contaCampanha(m) {
       s.n |= 1 << j;
       if (ninhosCaidos(k) == CAMP[k].ninho.L.length) passaEtapa(k);
       else log(`Ninho destruído: ${ninhosCaidos(k)} de ${CAMP[k].ninho.L.length}.`, '#ffd76b');
+    }
+    if (m.t.prot) {
+      guiaFeito('prot');
+      big('As outras perderam a proteção!');
     }
     if (tipo == 'guarda' && s.e == 2 && daCamp(k, 'guarda').every((m) => m.dead)) passaEtapa(k);
     if (tipo == 'chefe' && s.e == 3) passaEtapa(k);
@@ -120,7 +134,7 @@ function passoCamp(m, dt) {
     }
     if ((m.cr = (m.cr ?? 0.4) - dt) < 0) {
       m.cr = CRIA.cada;
-      soltaCria(m, c.ninho.sai, CRIA.q, Math.max(2, c.ninho.l - 2));
+      soltaCria(m, c.ninho.sai, CRIA.q, Math.max(2, c.ninho.l - 4));
     }
     return true;
   }
@@ -132,7 +146,7 @@ function passoCamp(m, dt) {
         m.fase = f;
         big(m.t.n + ' está em fúria!');
         voz(m, { v: 1.3, r: 0.7 }) || snd(90, 0.8, 'sawtooth', 0.1, 50);
-        soltaCria(m, c.ninho.sai, f + 1, Math.max(3, m.t.l - 4));
+        soltaCria(m, c.ninho.sai, f + 1, Math.max(2, Math.round(m.t.l * 0.5)));
       }
     }
   }
@@ -179,11 +193,12 @@ function campanha(dt) {
         const g = c.guarda,
           a = (j / g.q) * 6.28 + 0.5;
         poeCamp(g.m, c.toca[0] + Math.cos(a) * 4, c.toca[1] + Math.sin(a) * 4, [k, 'guarda'], {
-          n: g.n,
+          n: j ? g.n : g.p,
           l: g.l,
-          s: MOB[g.m].s * 1.25,
+          s: MOB[g.m].s * (j ? 1.25 : 1.05),
           ag: 1,
-          vi: 3,
+          /* a primeira protege as outras: fica atrás, e é fraca */
+          ...(j ? { vi: 3.5 } : { vi: 1.6, prot: 1, j: 'longe', rg: 5.5, sc: 0xc8a0ff }),
         });
       }
     /* fugir ou cair no meio: a guarda volta inteira */

@@ -249,6 +249,8 @@ function rolar(x, z) {
   }
   const n = hy(x, z) || 1;
   S.ag -= ROLA.ag;
+  esquivaPerfeita();
+  guiaFeito('esq');
   P.rol = ROLA.cd;
   P.mont = false;
   P.len = 0;

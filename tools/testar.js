@@ -788,7 +788,7 @@ async function caverna(p) {
       usa(6, 34, 36, 1);
       r.corte = apanhou(L[0]) && apanhou(L[1]) && !apanhou(L[2]) && !apanhou(L[3]) && !g.P.cortes.length;
       r.corteT = L.map((m) => 1e6 - m.hp).join() + ' ' + g.P.cortes.length;
-      g.S.lvl = 39;
+      g.S.lvl = SK[6].lv - 1;
       r.corte =
         r.corte &&
         !usa(6, 34, 36, 0.1) &&
@@ -943,11 +943,26 @@ async function caverna(p) {
     });
   const c0 = await cabe();
   await p.click('[data-ma="2"]');
+  /* o painel só se refaz depois que o botão do mouse solta */
+  await p.waitForTimeout(80);
   if (process.env.BENTO) await p.screenshot({ path: process.env.BENTO });
+  const c1d = await p.evaluate(() =>
+    [
+      $('pn').getBoundingClientRect().bottom,
+      $('hud').getBoundingClientRect().top,
+      $('pn').scrollHeight,
+      $('pn').clientHeight,
+      msAba,
+    ].join('/'),
+  );
   const c1 = (await cabe()) && (await p.locator('#pn [data-ms]').count()) == 6;
   await p.click('#pn [data-ms="12"]');
   const c3 = await p.evaluate(() => [__g.S.ms?.i, __g.S.lvl, pan, __g.P.dead].join());
-  ok('Bento: abas Floresta e Caverna cabem e aceitam', c0 && c1 && c3.startsWith('12,'), [c0, c1, c3].join());
+  ok(
+    'Bento: abas Floresta e Caverna cabem e aceitam',
+    c0 && c1 && c3.startsWith('12,'),
+    [c0, c1, c3, c1d].join(),
+  );
   await p.evaluate(() => __g.open('viajar'));
   if (process.env.MOVER) await p.screenshot({ path: process.env.MOVER });
   const c2 = await cabe();
@@ -1116,6 +1131,234 @@ async function campanhas(p) {
   ok('campanha: save estragado é limpo', r.mau);
   ok('Mover leva a cada território e respeita o nível', r.mover);
 }
+/* v3.1: luta que pede reação e guia que ensina mostrando, em uma sexta página */
+async function luta(p) {
+  const r = await p.evaluate(() => {
+    const g = __g,
+      r = { jeito: [] },
+      rnd = Math.random;
+    g.fast = true;
+    for (const m of g.mobs) m.dead = 1e9;
+    g.S.lvl = 20;
+    g.S.vit = 400;
+    calc();
+    g.S.hp = g.D.hp;
+    const anda = (s, f) => {
+        for (let i = 0; i < s * 20 && !f?.(); i++) {
+          g.tm += 0.05;
+          evT = 999;
+          g.step(0.05);
+        }
+      },
+      poe = (n, dx, dz) => {
+        const m = g.mobs.find((m) => m.t.n == n && m.dead);
+        revive(m, false);
+        Object.assign(m, { x: g.S.x + dx, z: g.S.z + dz, ag: true, agA: true, ec: 999, to: 0 });
+        [m.hx, m.hz] = [m.x, m.z];
+        return m;
+      },
+      d = (m) => hy(m.x - g.S.x, m.z - g.S.z),
+      fim = (...L) => L.forEach((m) => (m.dead = 1e9));
+    [g.S.x, g.S.z] = [-1, 30];
+    /* poção: espera, e a de mana não prende a de vida */
+    g.S.inv = [];
+    g.addPot('poh', 1, 5);
+    g.addPot('pom', 0, 5);
+    g.S.hp = g.S.mp = 5;
+    pot('poh');
+    pot('poh');
+    pot('pom');
+    r.pot = g.count('poh') == 4 && g.count('pom') == 4 && g.P.pc == ESPERA.poh;
+    anda(ESPERA.poh + 0.1);
+    g.S.hp = 5;
+    pot('poh');
+    r.pot = r.pot && g.count('poh') == 3;
+    g.S.hp = g.D.hp;
+    /* foge e traz a família */
+    Math.random = () => 0.5;
+    let a = poe('Aranha Pequena', 3, 0),
+      b = poe('Aranha Pequena', 9, 0);
+    b.ag = b.agA = false;
+    a.hp = a.max * 0.2;
+    anda(1);
+    if (d(a) < 4 || !b.ag) r.jeito.push('foge ' + d(a).toFixed(1));
+    fim(a, b);
+    /* mantém distância */
+    a = poe('Aranha-Tecelã', 2, 0);
+    a.rv = -9;
+    anda(0.9);
+    if (d(a) < 3) r.jeito.push('longe ' + d(a).toFixed(1));
+    fim(a);
+    /* lobos: dois mordem, os outros rodeiam */
+    const L = [0, 1, 2, 3, 4].map((i) =>
+      poe('Lobo Cinzento', Math.cos(i * 1.25) * 6, Math.sin(i * 1.25) * 6),
+    );
+    L.forEach((m) => (m.rv = -1));
+    anda(0.6);
+    if (L.filter((m) => m.vez).length != CERCO) r.jeito.push('cerca ' + L.filter((m) => m.vez).length);
+    fim(...L);
+    /* morde e sai */
+    a = poe('Onça-Pintada', 1.5, 0);
+    a.at = 0;
+    anda(0.9);
+    if (d(a) < 2.6) r.jeito.push('recua ' + d(a).toFixed(1));
+    fim(a);
+    /* fúria na metade da vida */
+    a = poe('Urso Pardo', 2, 0);
+    a.hp = a.max * 0.45;
+    anda(0.1);
+    if (!a.bravo) r.jeito.push('furia');
+    fim(a);
+    /* escudo: de frente quase nada, pelas costas mais, e vira devagar */
+    a = poe('Búfalo do Banhado', 2, 0);
+    a.fr = Math.atan2(g.S.x - a.x, g.S.z - a.z);
+    const frente = peso(a);
+    a.fr += Math.PI;
+    const costas = peso(a);
+    viraPara(a, 0.1);
+    if (!(frente < 0.5 && costas > 1.5) || ladoDe(a) > 0) r.jeito.push('escudo ' + [frente, costas]);
+    fim(a);
+    /* esquiva perfeita: na última hora dá contra-ataque; cedo demais, não */
+    const rola = (falta) => {
+      const m = poe('Javali', 6, 0);
+      Object.assign(g.P, { rol: 0, act: null, perf: 0, ton: 0 });
+      g.S.ag = g.D.ag;
+      const q = zona({ x: g.S.x, z: g.S.z, r: 2, av: 1, m, f: () => {} });
+      q.t = 1 - falta;
+      rolar(1, 0);
+      const ok = g.P.perf > 0;
+      tiraZona(ZON.indexOf(q));
+      fim(m);
+      return ok;
+    };
+    r.perf = rola(0.2) && !rola(0.8);
+    g.P.act = null;
+    a = poe('Javali', 2, 0);
+    a.hp = a.max = 1e6;
+    g.D.acc = 1e6;
+    RECUO = 0;
+    hurt(a, 1);
+    const n1 = 1e6 - a.hp;
+    g.P.perf = 2;
+    hurt(a, 1);
+    r.perf = r.perf && 1e6 - a.hp - n1 > n1 * 2 && g.P.perf == 0;
+    /* três contra-ataques deixam o chefe tonto */
+    const B = spawn(29, g.S.x + 3, g.S.z, 8);
+    B.hp = B.max = 1e7;
+    B.ag = true;
+    for (let i = 0; i < PERFEITA.quebra; i++) {
+      g.P.perf = 2;
+      hurt(B, 1);
+    }
+    r.tonto = B.to == PERFEITA.tonto;
+    B.gone = 1;
+    fim(a);
+    RECUO = 0.7;
+    /* sequência */
+    g.P.seq = 0;
+    for (let i = 0; i < 9; i++) contaSeq();
+    const nove = bonusSeq();
+    g.S.hp = g.D.hp * 0.5;
+    contaSeq();
+    r.seq = nove > 1.3 && g.S.hp > g.D.hp * 0.7 && g.P.seq == 10;
+    anda(SEQ.t + 0.2);
+    r.seq = r.seq && !g.P.seq;
+    /* quem protege: as outras quase não sentem até ela cair */
+    g.S.cp[0] = { e: 2, n: 0 };
+    [g.S.x, g.S.z] = CAMP[0].toca;
+    anda(0.4);
+    const G = daCamp(0, 'guarda'),
+      pr = G.find((m) => m.t.prot),
+      ou = G.find((m) => !m.t.prot);
+    r.prot = !!pr && peso(ou) < 0.2 && peso(pr) == 1;
+    kill(pr);
+    r.prot = r.prot && peso(ou) == 1;
+    limpaCamp();
+    /* caiu: volta na entrada do território, protegido */
+    g.P.inv = 0;
+    fere(1e9);
+    anda(3.1);
+    r.volta = !g.P.dead && hy(g.S.x - TERR[0].ent[0], g.S.z - TERR[0].ent[1]) < 1 && g.P.inv > 0;
+    const h0 = g.S.hp;
+    fere(50);
+    r.volta = r.volta && g.S.hp == h0;
+    Math.random = rnd;
+    /* espaço pega tudo em volta de uma vez, e o item melhor vira sugestão que o G veste */
+    for (const q of [...drops]) rmDrop(q);
+    g.S.eq = {};
+    g.S.inv = [];
+    g.S.gold = 0;
+    for (let i = 0; i < 4; i++) drop(g.S.x, g.S.z, { gold: 10 });
+    drop(g.S.x, g.S.z, { it: g.mk('elmo', 0, 3) });
+    grab();
+    r.sug = g.S.gold == 40 && !drops.length && g.P.sug?.s == 'elmo';
+    usaSugestao();
+    g.store(g.mk('elmo', 0, 0));
+    sugere(g.S.inv[0]);
+    r.sug = r.sug && g.S.eq.elmo?.l == 3 && !g.P.sug;
+    g.S.pts = 100;
+    const f0 = g.S.str;
+    distribui();
+    r.sug = r.sug && !g.S.pts && g.S.str == f0 + 45;
+    /* guia: cada aviso aparece na hora e some depois de feito; nada estranho entra no save */
+    g.fast = false;
+    g.S.gd = [];
+    g.S.kills = 0;
+    g.S.lvl = 1;
+    g.S.inv = [];
+    g.S.hp = g.D.hp;
+    for (const m of g.mobs) m.dead = 1e9;
+    guia(0.01);
+    const el = $('guia');
+    r.guia = !el.hidden && el.textContent == 'WASD';
+    guiaFeito('anda');
+    g.S.kills = 0;
+    a = poe('Aranha Pequena', 4, 0);
+    a.ag = false;
+    guia(0.01);
+    r.guia = r.guia && el.textContent == 'Segure';
+    g.S.kills = 1;
+    guia(0.01);
+    r.guia = r.guia && el.hidden;
+    const q = zona({ x: g.S.x, z: g.S.z, r: 2, av: 1, m: Object.assign(a, { ag: true }), f: () => {} });
+    q.t = 0.6;
+    g.P.rol = 0;
+    g.S.ag = g.D.ag;
+    guia(0.01);
+    r.guia = r.guia && el.textContent == 'ERole!' && guiaPara();
+    g.P.act = null;
+    rolar(1, 0);
+    r.guia = r.guia && !guiaPara() && g.S.gd.join() == 'anda,bate,esq';
+    tiraZona(ZON.indexOf(q));
+    r.guia =
+      r.guia &&
+      limpaSave(JSON.parse(JSON.stringify(g.S))).gd.join() == 'anda,bate,esq' &&
+      !limpaSave({ v: 3, gd: ['<b>', 5, '__proto__', 'h9'] }).gd.length;
+    /* seta: aponta sempre para um alvo que existe, em toda etapa */
+    r.seta = CAMP.every((c, k) =>
+      [0, 1, 2, 3, 4].every((e) => {
+        g.S.lvl = 30;
+        CAMP.forEach((_, j) => (g.S.cp[j] = { e: j < k ? 5 : j == k ? e : 0, n: 0 }));
+        for (const m of g.mobs) if (!m.camp && !m.t.boss) m.dead = 0;
+        [g.S.x, g.S.z] = [0, 6];
+        const t = alvoObjetivo();
+        g.S.lvl = 1;
+        const baixo = alvoObjetivo();
+        return t && g.path(0, 6, t.x, t.z).length && baixo && (!baixo.t?.l || baixo.t.l <= 2 || !e);
+      }),
+    );
+    return r;
+  });
+  ok('poção: espera entre uma e outra, vida e mana separadas', r.pot);
+  ok('jeitos: foge, longe, cerca, recua, fúria e escudo', !r.jeito.length, r.jeito.join(' | '));
+  ok('esquiva perfeita dá contra-ataque e deixa o chefe tonto', r.perf && r.tonto);
+  ok('sequência de abates: bônus, cura a cada 10 e acaba', r.seq);
+  ok('guarda: quem protege precisa cair primeiro', r.prot);
+  ok('caiu: volta na entrada do território, protegido', r.volta);
+  ok('espaço pega tudo, G veste o melhor e a ficha distribui', r.sug);
+  ok('guia: a tecla aparece na hora e some depois de feita', r.guia);
+  ok('seta: leva ao objetivo em toda etapa', r.seta);
+}
 /* v2.0, em uma quarta página: começo, morte, drop, moradores, sons e música */
 async function bot(p) {
   const r = await p.evaluate(() => {
@@ -1251,6 +1494,7 @@ async function bot(p) {
           Object.assign(m, { x: 32 + i * 2, z: 35 - i * 3, hx: 32, hz: 35, to: 1e9, hp: 1e6, max: 1e6 });
         });
         window.alv = [a, b];
+        P.treme = P.trava = P.lenta = 0;
         for (let i = 0; i < 60; i++) draw(0.05);
         return [a, b].map((m) => scr(m.x, m.t.s * 1.1, m.z).slice(0, 2));
       });
@@ -1266,7 +1510,8 @@ async function bot(p) {
       );
     await p.mouse.click(...lugar[0]);
     await p.waitForTimeout(400);
-    r.seleciona = (await ve()) == '0,-1,-1,0,true' && (await p.evaluate(() => alv[0].hp == 1e6));
+    r.veja = await ve();
+    r.seleciona = r.veja == '0,-1,-1,0,true' && (await p.evaluate(() => alv[0].hp == 1e6));
     await p.mouse.move(640, 200);
     await p.mouse.down({ button: 'right' });
     r.selecionado = (await ve()).startsWith('0,0');
@@ -1276,7 +1521,11 @@ async function bot(p) {
     await p.mouse.up({ button: 'right' });
     r.semMana = await p.evaluate(() => S.mp >= D.mp - 1);
     const mau = Object.keys(r).filter((k) => !r[k]);
-    ok('mouse: esquerdo seleciona sem atacar, direito dá o golpe comum', !mau.length, mau.join());
+    ok(
+      'mouse: esquerdo seleciona sem atacar, direito dá o golpe comum',
+      !mau.length,
+      mau.join() + ' ' + r.veja,
+    );
     await p.evaluate(() => {
       clr();
       P.sel = null;
@@ -1615,6 +1864,17 @@ async function bot(p) {
   await p.evaluate(() => __g.open('mochila'));
   /* dica das habilidades, até da que ainda não abriu, sem cobrir a barra */
   const sem = [];
+  /* habilidade travada não aparece na barra */
+  const so = await p.evaluate(() => {
+    const nv = S.lvl;
+    S.lvl = 1;
+    ui();
+    const n = [...document.querySelectorAll('#sk [data-k]')].filter((b) => !b.hidden).length;
+    S.lvl = 50;
+    ui();
+    return [n, [...document.querySelectorAll('#sk [data-k]')].every((b) => !b.hidden), ((S.lvl = 50), nv)];
+  });
+  ok('barra mostra só as habilidades liberadas', so[0] == 0 && so[1]);
   for (const [s, re] of [
     ...(await p.evaluate(() =>
       SK.slice(1).map((k, i) => [`[data-k="${i + 1}"]`, k.n + '.*de mana.*Recarga']),
@@ -1742,6 +2002,7 @@ async function bot(p) {
     await p.evaluate(() => __g.open('ficha'));
   }
   await outra;
+  await luta(await abre());
   await p.setViewportSize({ width: 800, height: 400 });
   ok(
     'menu lateral não entra na barra',

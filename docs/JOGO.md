@@ -36,7 +36,8 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | Shift (segurar) | Atacar o mais perto |
 | 1 a 6 | Usar habilidade, na direção do monstro selecionado ou do mouse |
 | Q / R / T | Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila |
-| Espaço | Pegar o item mais próximo, até 16 de distância |
+| Espaço | Pegar tudo o que está em volta; sem nada perto, o item mais próximo, até 16 de distância |
+| G | Vestir o item melhor que acabou de ser pego |
 | E | Esquivar: rolamento de 4,8 de distância na direção das teclas. Gasta 12 de vigor, recarrega em 1,6 s, e nada acerta durante ele |
 | H | Montar e desmontar do cavalo |
 | C / V / X / L / O | Ficha / mochila / ajustes / Livro de caça / objetivos |
@@ -77,6 +78,15 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 - Dano recebido: dano do monstro × 100 ÷ (100 + defesa × 1,5).
 - Ao cair, você perde 1/3 da experiência que tinha juntado no nível, sem nunca perder nível, e volta à vila em 3 segundos.
 
+**Reagir vale a pena**
+
+- **Esquiva perfeita:** rolar no último instante, antes do aviso encher ou da mordida acertar. O tempo fica lento, o vigor volta, a poção recarrega 2 segundos e o próximo golpe vale 2,2 vezes, sempre crítico. Três desses contra-ataques deixam um chefe tonto por 3 segundos, levando 50% a mais de dano.
+- **Sequência:** cada abate até 7 segundos depois do outro soma 5% de experiência, até 50%. A cada 10 seguidos, recupera 25% da vida e libera a poção.
+- **Calma:** 3 segundos sem bicho bravo por perto, e a vida e a mana voltam depressa.
+- **Cair:** volta na entrada do território, ou na porta da caverna ou da serra, com 4 segundos de proteção.
+
+**O jogo ensina mostrando:** a seta dourada leva ao objetivo, e a tecla certa aparece em cima do lugar na hora em que serve, só até ser usada uma vez. No primeiro aviso vermelho, o tempo quase para até você rolar.
+
 **Experiência**
 
 - Para subir: (6 + nível × 0,7) × (10 + nível² × 1,2).
@@ -102,12 +112,12 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 | Habilidade | Nível | Mana | Vigor | Recarga | Efeito |
 | --- | --- | --- | --- | --- | --- |
 | Corte | 1 | 0 | 0 | velocidade de ataque | Ataque comum |
-| Meia-lua | 3 | 6 | 4 | 0,9 s | Corte em arco na frente, dano × 1,5 |
-| Rodopio | 10 | 11 | 8 | 1,3 s | Giro em volta, dano × 1,4 |
-| Investida | 20 | 14 | 14 | 4 s | Avanço que atravessa inimigos, dano × 2,3 |
-| Brado | 30 | 30 | 20 | 30 s | +30% de dano e defesa por 25 s |
-| Salto | 25 | 16 | 15 | 6 s | Pula até 8,5 de distância e bate em volta na queda, dano × 2,4; atordoa por 1,2 s, menos chefe |
-| Onda de Corte | 40 | 20 | 14 | 5 s | Corte que voa 12 de distância e atravessa todos, dano × 2,8 |
+| Meia-lua | 2 | 6 | 4 | 0,9 s | Corte em arco na frente, dano × 1,5 |
+| Rodopio | 5 | 11 | 8 | 1,3 s | Giro em volta, dano × 1,4 |
+| Investida | 8 | 14 | 14 | 4 s | Avanço que atravessa inimigos, dano × 2,3 |
+| Brado | 18 | 30 | 20 | 30 s | +30% de dano e defesa por 25 s |
+| Salto | 12 | 16 | 15 | 6 s | Pula até 8,5 de distância e bate em volta na queda, dano × 2,4; atordoa por 1,2 s, menos chefe |
+| Onda de Corte | 25 | 20 | 14 | 5 s | Corte que voa 12 de distância e atravessa todos, dano × 2,8 |
 
 A recarga da Meia-lua e do Rodopio diminui com a velocidade de ataque.
 
@@ -142,17 +152,28 @@ O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são
 | Leopardo-das-Neves | 38 a 43 | 1.891 | 231 a 347 | 1.930 | 369 | Ataca primeiro | Perto | Serra, garganta |
 | Urso Branco | 45 a 48 | 2.479 | 270 a 405 | 2.660 | 432 | Ataca primeiro | Perto | Serra, topo |
 | Alce Ancestral | 48 | 35.332 | 289 a 434 | 69.370 | 4.900 | Ataca primeiro | Perto | Serra, topo |
-| Aranha-Tecelã | 3 | 53 | 12 a 19 | 20 | 20 | Passivo | Perto | Teias, 18 lugares |
+| Aranha-Tecelã | 3 | 53 | 12 a 19 | 20 | 20 | Passivo | À distância (5,5) | Teias, 18 lugares |
 | Aranha-Saltadora | 5 | 79 | 18 a 27 | 40 | 30 | Passivo | Perto | Teias, 18 lugares |
 | Sapo-Boi | 9 | 143 | 28 a 42 | 107 | 50 | Passivo | Perto | Brejo, 14 lugares |
 | Sucuri | 13 | 223 | 39 a 58 | 212 | 70 | Passivo | Perto | Brejo, 12 lugares |
 | Aranha-Mãe | 8 | 2.772 | 19 a 29 | 1.041 | 900 | Ataca primeiro | Perto | Toca, X 194, Y 168 |
-| Jacaré Ancião | 20 | 8.844 | 55 a 83 | 5.880 | 2.100 | Ataca primeiro | Perto | Toca, X 22, Y 234 |
+| Jacaré Ancião | 18 | 7.612 | 35 a 53 | 4.785 | 1.900 | Ataca primeiro | Perto | Toca, X 22, Y 234 |
 
 - **Lugares:** são 257 monstros na floresta, cada um no território da sua família. Renascem perto do seu ponto em 5 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
 - **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
 - **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
 - **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
+
+### Jeitos de lutar
+
+| Jeito | O que faz | Quem |
+| --- | --- | --- |
+| foge | Ferido, corre e traz a família | Aranha Pequena, Sapo do Brejo |
+| longe | Atira e recua quando você chega perto | Cobra Verde, Aranha-Rainha, Aranha-Tecelã |
+| recua | Morde e sai de perto | Onça-Pintada, Morcego Gigante, Leopardo-das-Neves |
+| cerca | Dois atacam e os outros rodeiam | Lobo Cinzento, Lobo Branco |
+| fúria | Na metade da vida, fica rápido | Leão, Urso Pardo, Urso Branco |
+| escudo | De frente, leva só 35% do dano; pelas costas, 70% a mais. Vira devagar | Escorpião, Búfalo do Banhado, Jacaré-Açu, Carneiro da Serra, Sapo-Boi |
 
 ### Golpes especiais
 
@@ -312,12 +333,12 @@ Dá para usar 2 anéis. Anel e colar sobem 0,8% por nível de refino, arredondad
 
 | Item | Vida | Mana | Preço da vida ou da mana |
 | --- | --- | --- | --- |
-| Maçã | 20 + 8% | - | 5 |
-| Poção pequena | 35 + 14% | 17,5 + 24% | 12 |
-| Poção média | 80 + 24% | 40 + 34% | 40 |
-| Poção grande | 150 + 38% | 75 + 48% | 110 |
+| Maçã | 25 + 30% | - | 5 |
+| Poção pequena | 45 + 38% | 22,5 + 48% | 12 |
+| Poção média | 100 + 46% | 50 + 56% | 40 |
+| Poção grande | 180 + 55% | 90 + 65% | 110 |
 
-Até 100 por espaço. Intervalo de meio segundo entre um uso e outro.
+Até 100 por espaço. Espera de 8 segundos entre uma cura e outra, e de 5 entre uma de mana e outra. Uma não prende a outra.
 
 **Atalhos Q, R e T:** o primeiro de cada tipo que entra na mochila vai sozinho para o seu atalho (cura no Q, mana no R, pergaminho no T). Para trocar, arraste o item da mochila até a barra, ou clique nele e escolha Q, R ou T. Para tirar, botão direito no atalho, ou clique de novo na letra. Atalho esvaziado por você não volta a encher sozinho. Se o item do atalho acabar, ele usa outro do mesmo tipo até você repor.
 
@@ -540,14 +561,14 @@ O mundo é dividido em 8 territórios, cada um de uma família de bichos.
 Em cada território, na ordem e sem precisar aceitar com ninguém:
 
 1. **Caçar** os bichos da família.
-2. **Destruir os ninhos.** Atacado, o ninho solta 2 crias a cada 5 segundos, até 6 vivas. Cria dá experiência, mas não larga nada. Quem se afasta encontra o ninho inteiro de novo; o que já caiu fica caído.
-3. **Vencer a guarda** na toca do chefe. Cair ou fugir faz a guarda voltar inteira.
+2. **Destruir os ninhos.** Atacado, o ninho solta 2 crias a cada 4 segundos, até 6 vivas. Cria dá experiência, mas não larga nada. Quem se afasta encontra o ninho inteiro de novo; o que já caiu fica caído.
+3. **Vencer a guarda** na toca do chefe. Uma delas, com o cristal dourado, protege as outras: enquanto ela vive, as outras levam só 12% do dano. Cair ou fugir faz a guarda voltar inteira.
 4. **Derrotar o chefe**, que só aparece depois disso, e pegar o fragmento. O fragmento não some do chão e fica salvo.
 
 | Território | Caça | Ninhos | Guarda | Chefe | Toca |
 | --- | --- | --- | --- | --- | --- |
-| Teias | 25 | X 171, Y 101<br>X 90, Y 96<br>X 92, Y 165<br>X 161, Y 166 | 3× Guardiã das Teias, nível 6 | Aranha-Mãe, nível 8 | X 194, Y 168 |
-| Brejo | 35 | X 64, Y 170<br>X 44, Y 202<br>X 76, Y 220<br>X 22, Y 180 | 3× Guarda do Brejo, nível 18 | Jacaré Ancião, nível 20 | X 22, Y 234 |
+| Teias | 20 | X 171, Y 101<br>X 90, Y 96<br>X 92, Y 165<br>X 161, Y 166 | 4× Guardiã das Teias, nível 6 | Aranha-Mãe, nível 8 | X 194, Y 168 |
+| Brejo | 30 | X 64, Y 170<br>X 44, Y 202<br>X 76, Y 220<br>X 22, Y 180 | 3× Guarda do Brejo, nível 14 | Jacaré Ancião, nível 18 | X 22, Y 234 |
 
 - **Prêmio das três primeiras missões:** 400, 800 e 1.200 moedas em Teias; 2.500, 5.000 e 7.500 moedas em Brejo, mais 1 Bless cada.
 - **Chefes:** a mordida é fraca, mas os golpes com aviso no chão valem 3 vezes mais. Com metade da vida, e de novo com um quarto, entram em fúria: chamam crias e atacam mais vezes. Dão 1 relíquia garantida e joias, e voltam 5 minutos depois.

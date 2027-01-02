@@ -133,6 +133,7 @@ addEventListener('keydown', (e) => {
     cast(+k, ...(m && hy(m.x - S.x, m.z - S.z) < 12 ? [m.x, m.z] : ground(...mouse)));
   } else if (k == 't') usaAtalho(2);
   else if (k == 'e') rolar();
+  else if (k == 'g') usaSugestao();
   else if (k == 'h') montar();
   else if (k == 'm') open('viajar');
   else if (k == 'x') open('ajustes');

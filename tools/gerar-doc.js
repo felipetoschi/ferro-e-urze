@@ -8,7 +8,7 @@ const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/territ
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, TERR, CAMP, CRIA, VOLTA, PESO, FRAGS, terr, SPOTS, ALCE, PASSO, ALTURA, trechoSer, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, queda, MAO, ALFA, LIVROQ, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, ESPERA, TERR, CAMP, CRIA, VOLTA, PESO, FRAGS, terr, SPOTS, ALCE, PASSO, ALTURA, trechoSer, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, queda, MAO, ALFA, LIVROQ, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const xy = (x, z) => `X ${x + J.HALF}, Y ${z + J.HALF}`;
@@ -98,7 +98,8 @@ ${tab(['Tecla', 'Ação'], [
   ['Shift (segurar)', 'Atacar o mais perto'],
   ['1 a 6', 'Usar habilidade, na direção do monstro selecionado ou do mouse'],
   ['Q / R / T', 'Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila'],
-  ['Espaço', 'Pegar o item mais próximo, até 16 de distância'],
+  ['Espaço', 'Pegar tudo o que está em volta; sem nada perto, o item mais próximo, até 16 de distância'],
+  ['G', 'Vestir o item melhor que acabou de ser pego'],
   ['E', `Esquivar: rolamento de ${v(J.ROLA.dist)} de distância na direção das teclas. Gasta ${J.ROLA.ag} de vigor, recarrega em ${v(J.ROLA.cd)} s, e nada acerta durante ele`],
   ['H', 'Montar e desmontar do cavalo'],
   ['C / V / X / L / O', 'Ficha / mochila / ajustes / Livro de caça / objetivos'],
@@ -140,6 +141,15 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 - Dano recebido: dano do monstro × 100 ÷ (100 + defesa × 1,5).
 - Ao cair, você perde 1/${Math.round(1 / J.PERDE)} da experiência que tinha juntado no nível, sem nunca perder nível, e volta à vila em 3 segundos.
 
+**Reagir vale a pena**
+
+- **Esquiva perfeita:** rolar no último instante, antes do aviso encher ou da mordida acertar. O tempo fica lento, o vigor volta, a poção recarrega 2 segundos e o próximo golpe vale 2,2 vezes, sempre crítico. Três desses contra-ataques deixam um chefe tonto por 3 segundos, levando 50% a mais de dano.
+- **Sequência:** cada abate até 7 segundos depois do outro soma 5% de experiência, até 50%. A cada 10 seguidos, recupera 25% da vida e libera a poção.
+- **Calma:** 3 segundos sem bicho bravo por perto, e a vida e a mana voltam depressa.
+- **Cair:** volta na entrada do território, ou na porta da caverna ou da serra, com 4 segundos de proteção.
+
+**O jogo ensina mostrando:** a seta dourada leva ao objetivo, e a tecla certa aparece em cima do lugar na hora em que serve, só até ser usada uma vez. No primeiro aviso vermelho, o tempo quase para até você rolar.
+
 **Experiência**
 
 - Para subir: (6 + nível × 0,7) × (10 + nível² × 1,2).
@@ -170,6 +180,10 @@ ${tab(['Monstro', 'Nível', 'Vida', 'Dano', 'Exp', 'Moedas', 'Atitude', 'Alcance
 - **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
 - **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
 - **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
+
+### Jeitos de lutar
+
+${tab(['Jeito', 'O que faz', 'Quem'], [['foge', 'Ferido, corre e traz a família'], ['longe', 'Atira e recua quando você chega perto'], ['recua', 'Morde e sai de perto'], ['cerca', 'Dois atacam e os outros rodeiam'], ['furia', 'Na metade da vida, fica rápido'], ['escudo', 'De frente, leva só 35% do dano; pelas costas, 70% a mais. Vira devagar']].map(([j, d]) => [j == 'furia' ? 'fúria' : j, d, MOB.filter((m) => m.j == j).map((m) => m.n).join(', ')]))}
 
 ### Golpes especiais
 
@@ -254,7 +268,7 @@ ${tab(['Bônus', 'Efeito'], [
 
 ${tab(['Item', 'Vida', 'Mana', 'Preço da vida ou da mana'], J.POTV.map((p, i) => [i ? 'Poção ' + p.n : p.n, `${p.f} + ${pct(p.p)}`, i ? `${v(p.f / 2)} + ${pct(p.p + 0.1)}` : '-', p.c]))}
 
-Até 100 por espaço. Intervalo de meio segundo entre um uso e outro.
+Até 100 por espaço. Espera de ${J.ESPERA.poh} segundos entre uma cura e outra, e de ${J.ESPERA.pom} entre uma de mana e outra. Uma não prende a outra.
 
 **Atalhos Q, R e T:** o primeiro de cada tipo que entra na mochila vai sozinho para o seu atalho (cura no Q, mana no R, pergaminho no T). Para trocar, arraste o item da mochila até a barra, ou clique nele e escolha Q, R ou T. Para tirar, botão direito no atalho, ou clique de novo na letra. Atalho esvaziado por você não volta a encher sozinho. Se o item do atalho acabar, ele usa outro do mesmo tipo até você repor.
 
@@ -343,7 +357,7 @@ Em cada território, na ordem e sem precisar aceitar com ninguém:
 
 1. **Caçar** os bichos da família.
 2. **Destruir os ninhos.** Atacado, o ninho solta ${J.CRIA.q} crias a cada ${J.CRIA.cada} segundos, até ${J.CRIA.max} vivas. Cria dá experiência, mas não larga nada. Quem se afasta encontra o ninho inteiro de novo; o que já caiu fica caído.
-3. **Vencer a guarda** na toca do chefe. Cair ou fugir faz a guarda voltar inteira.
+3. **Vencer a guarda** na toca do chefe. Uma delas, com o cristal dourado, protege as outras: enquanto ela vive, as outras levam só 12% do dano. Cair ou fugir faz a guarda voltar inteira.
 4. **Derrotar o chefe**, que só aparece depois disso, e pegar o fragmento. O fragmento não some do chão e fica salvo.
 
 ${tab(['Território', 'Caça', 'Ninhos', 'Guarda', 'Chefe', 'Toca'], J.CAMP.map((c) => [J.TERR[c.i].n, c.caca, c.ninho.L.map((l) => xy(...l)).join('<br>'), `${c.guarda.q}× ${c.guarda.n}, nível ${c.guarda.l}`, `${MOB[c.chefe].n}, nível ${MOB[c.chefe].l}`, xy(...c.toca)]))}

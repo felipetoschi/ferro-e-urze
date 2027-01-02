@@ -66,8 +66,11 @@ function draw(dt) {
   for (const d of drops) d.m.rotation.y += dt * 2;
   desenhaZonas();
   const k = (innerWidth < innerHeight ? 44 : 34) * zoom;
-  cam.position.set(S.x + k * 0.5, k * 0.78, S.z + k * 0.5);
-  cam.lookAt(S.x, 1, S.z);
+  const tr = P.treme * P.treme * 1.6,
+    tx = Math.sin(performance.now() * 0.071) * tr,
+    tz = Math.cos(performance.now() * 0.093) * tr;
+  cam.position.set(S.x + k * 0.5 + tx, k * 0.78, S.z + k * 0.5 + tz);
+  cam.lookAt(S.x + tx, 1, S.z + tz);
   cam.updateMatrixWorld();
   {
     const a = Math.round(S.x * 4) / 4,

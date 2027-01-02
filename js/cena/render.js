@@ -285,7 +285,10 @@ function revive(m, alfa) {
   m.rc = 0;
   m.ec = undefined;
   m.to = 0;
-  m.agA = m.ch = false;
+  m.agA = m.ch = m.vez = m.bravo = false;
+  m.fg = undefined;
+  m.rv = m.qb = 0;
+  m.fr = m.fr ?? R() * 6;
   paraGolpe(m);
   m.g.visible = true;
   m.g.scale.setScalar(tamanho(m));

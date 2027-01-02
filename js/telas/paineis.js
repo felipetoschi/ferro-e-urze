@@ -231,7 +231,7 @@ const VP = {
   },
   ficha: () => [
     'Ficha',
-    `<p>Nível <b class="ok">${S.lvl}</b>, pontos livres: <b class="ok">${S.pts}</b></p>` +
+    `<p>Nível <b class="ok">${S.lvl}</b>, pontos livres: <b class="ok">${S.pts}</b> <button data-a="dist" class="${S.pts ? 'on' : ''}" ${S.pts ? '' : 'disabled'}>Distribuir por mim</button></p>` +
       [
         [
           'str',
@@ -510,6 +510,7 @@ $('pn').onclick = (e) => {
   if (d.s) {
     const n = Math.min(+d.n, S.pts);
     S[d.s] += n;
+    guiaFeito('pontos');
     S.pts -= n;
     return upd();
   }
@@ -560,6 +561,7 @@ $('pn').onclick = (e) => {
   const a = d.a;
   if (a == 'x') return open(pan);
   if (a == 'livro') return open('livro');
+  if (a == 'dist') return distribui();
   if (a == 'm100') {
     MELHORA_100 = BOTOES_NIVEL && !MELHORA_100;
     return show();

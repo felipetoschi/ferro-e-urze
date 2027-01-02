@@ -32,6 +32,7 @@ function start(d) {
       ...o,
       gem: { ...b.gem, ...o.gem },
       cp: cpSave(o.cp),
+      gd: gdSave(o.gd),
       ...musSave(o),
     };
     /* até a v2.9 havia automático e controles de toque: o que eles guardavam sai do save */
@@ -70,15 +71,7 @@ function start(d) {
   S.hp = Math.max(1, S.hp);
   upd();
   $('load').remove();
-  if (nw) {
-    log(
-      'Botão esquerdo: andar, selecionar e pegar. Botão direito: atacar. Também dá para andar com WASD e usar as habilidades com 1 a 6.',
-    );
-    log(
-      'O mapa é dividido em territórios. O primeiro são as Teias, em volta da vila. Veja o que fazer em Objetivos (O).',
-    );
-    log('Junte as primeiras moedas caçando e compre o resto na vila.');
-  }
+  if (nw) big('Ferro e Urze');
   let l = performance.now(),
     u = 0;
   const loop = (n) => {
@@ -90,8 +83,17 @@ function start(d) {
       hold = 0.08;
       order(...mouse, false);
     }
-    step(dt);
-    draw(dt);
+    /* impacto trava a imagem por um instante; esquiva perfeita e o primeiro aviso no chão deixam o tempo lento */
+    let v = 1;
+    if (P.trava > 0) v = 0.05;
+    else if (guiaPara()) v = 0.1;
+    else if (P.lenta > 0) v = 0.3;
+    P.trava -= dt;
+    P.lenta -= dt;
+    P.treme = Math.max(0, P.treme - dt * 1.6);
+    step(dt * v);
+    draw(dt * v);
+    guia(dt);
     sonsMundo(dt);
     musica(dt);
     if ((u += dt) > 0.1) {

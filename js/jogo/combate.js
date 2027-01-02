@@ -1,4 +1,7 @@
 /* combate */
+const b0 = (m) => m.t.boss || m.t.gd == 2;
+/* recuo do bicho ao levar golpe forte */
+let RECUO = 0.7;
 function kill(m) {
   if (m.t.boss && m.t.cav) S.cb = Date.now() + VERME.min * 6e4;
   /* os do começo voltam mais depressa */
@@ -8,6 +11,9 @@ function kill(m) {
   contaMissao(m);
   contaLivro(m);
   contaCampanha(m);
+  contaSeq();
+  P.trava = Math.max(P.trava, b0(m) ? 0.22 : 0.035);
+  P.treme = Math.max(P.treme, b0(m) ? 0.9 : 0.22);
   if (P.tgt == m) P.tgt = null;
   if (P.sel == m) P.sel = null;
   const l = m.t.l,
@@ -18,7 +24,8 @@ function kill(m) {
       mxp(l) *
         (b ? (m.t.ter ? 12 : 25) : m.camp?.[1] == 'guarda' ? 4 : m.el ? 5 : m.alfa ? ALFA.exp : 1) *
         D.exp *
-        MAO,
+        MAO *
+        bonusSeq(),
     ),
   );
   if (D.vamp) S.hp = Math.min(D.hp, S.hp + D.hp * D.vamp);
@@ -115,13 +122,17 @@ function hurt(m, k) {
   m.ag = true;
   const miss = 1 - cl(0.45 + (0.5 * D.acc) / (m.t.l * 7 + 12), 0.4, 0.98);
   if (R() < miss) return float(m.x, 2.4, m.z, 'errou', '#cdb4bd');
-  const x = R() < D.ex,
-    c = !x && R() < D.crit,
+  const ps = peso(m),
+    ca = contraAtaque(m),
+    x = R() < D.ex,
+    c = !x && (ca > 1 || R() < D.crit),
     d = Math.max(
       1,
       Math.floor(
         (x ? D.max * 1.6 : c ? D.max * 1.35 : D.min + R() * (D.max - D.min)) *
           k *
+          ps *
+          ca *
           (P.fra > 0 ? FRACO : 1) *
           (100 / (100 + m.t.l * 1.1)),
       ),
@@ -130,7 +141,13 @@ function hurt(m, k) {
   m.hit = 0.07;
   m.rc = 0.28;
   toca(x || c ? 'critico' : 'acerto', { x: m.x, z: m.z });
-  float(m.x, 2.2 * m.t.s + 0.4, m.z, fmt(d), x ? '#7dffb0' : c ? '#ffd76b' : '#fff');
+  float(m.x, 2.2 * m.t.s + 0.4, m.z, fmt(d), x ? '#7dffb0' : c ? '#ffd76b' : '#fff', x || c);
+  if (x || c || k > 1) {
+    P.trava = Math.max(P.trava, 0.03);
+    P.treme = Math.max(P.treme, 0.2);
+    const a = Math.atan2(m.x - S.x, m.z - S.z);
+    if (!m.t.boss && !m.t.fixo && ps >= 1) empurra(m, m.x + Math.sin(a) * RECUO, m.z + Math.cos(a) * RECUO);
+  }
   spark(m.x, 1, m.z, 0xffe0b0, 3);
   if (m.hp <= 0) kill(m);
 }
@@ -156,6 +173,7 @@ function cast(i, ax, az) {
     return false;
   }
   P.mont = false;
+  guiaFeito('h' + i);
   S.mp -= mp;
   S.ag -= k.ag;
   P.cd[i] = recarga(i);
@@ -207,20 +225,20 @@ function cast(i, ax, az) {
 }
 /* t: tamanho certo (atalho ou mochila); sem t, usa a maior */
 function pot(k, t) {
-  if (P.dead || P.pc > 0) return;
+  const h = k == 'poh',
+    esp = h ? 'pc' : 'pm';
+  if (P.dead) return;
+  if (P[esp] > 0) return h && float(S.x, 3.2, S.z, Math.ceil(P[esp]) + ' s', '#ffb0a8');
   const L = S.inv.filter((i) => i.s == k && (t === undefined || i.t == t)).sort((a, b) => b.t - a.t),
     i = L[0];
   if (!i) {
-    P.pc = 1;
-    return log(
-      'Acabou a poção de ' + (k == 'poh' ? 'vida' : 'mana') + '. Compre com o Tonho, na vila.',
-      '#ff9a8d',
-    );
+    P[esp] = 1;
+    return log('Acabou a poção de ' + (h ? 'vida' : 'mana') + '. O Tonho vende, na vila.', '#ff9a8d');
   }
-  const h = k == 'poh';
   if (h ? S.hp >= D.hp : S.mp >= D.mp) return;
   if (!--i.q) S.inv.splice(S.inv.indexOf(i), 1);
-  P.pc = 0.5;
+  P[esp] = ESPERA[k];
+  if (h) guiaFeito('vida');
   const c = pots(k)[i.t];
   P.hl[k] += h ? c.f + D.hp * c.p : c.f * 0.5 + D.mp * (c.p + 0.1);
   toca(h && !i.t ? 'come' : 'bebe') || snd(h ? 300 : 380, 0.18, 'sine', 0.09, 620);
@@ -236,13 +254,14 @@ function hitP(m) {
 }
 /* tira d de vida do jogador; devolve false se ele esquivou */
 function fere(d) {
-  if (P.dead) return;
+  if (P.dead || P.inv > 0) return;
   /* rolando, nada acerta */
   if (P.act?.k == 5) {
     float(S.x, 3, S.z, 'esquivou', '#8ff0de');
     return false;
   }
   S.hp -= d;
+  P.treme = Math.max(P.treme, cl((d / D.hp) * 3, 0.2, 0.9));
   P.dor = 0.25;
   float(S.x, 2.8, S.z, '-' + d, '#ff8a7a');
   toca('apanha') || snd(110, 0.08, 'square', 0.03, 60);
@@ -250,6 +269,7 @@ function fere(d) {
     S.hp = 0;
     P.dead = 3;
     limpaEfeitos();
+    P.seq = P.perf = 0;
     P.mont = false;
     P.hl = { poh: 0, pom: 0 };
     clr();

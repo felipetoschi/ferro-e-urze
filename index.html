@@ -9,7 +9,8 @@
 <canvas id="c"></canvas>
 <div id="top"><h1>Ferro e Urze</h1><p id="who"></p><p id="gold"></p><p id="zone"></p><p id="obj"></p><p id="qst"></p><p id="est"></p></div>
 <div id="tg" hidden><span id="tn"></span><div class="bar"><i id="tb"></i></div></div>
-<div id="xy"></div><div id="menu"><button id="bC">Ficha (C)</button><button id="bV">Mochila (V)</button><button id="bO">Objetivos (O)</button><button id="bX">Ajustes (X)</button><button id="bT">Mover (M)</button><button id="bG">Pegar (espaço)</button><button id="bH">Cavalo (H)</button><button id="bM">Efeitos (N)</button><button id="bMu">Música (B)</button><button id="bF">Tela cheia (F)</button></div>
+<div id="xy"></div><div id="menu"><button id="bC">Ficha (C)</button><button id="bV">Mochila (V)</button><button id="bO">Objetivos (O)</button><button id="bX">Ajustes (X)</button><button id="bT">Mover (M)</button><button id="bG" hidden>Pegar (espaço)</button><button id="bH">Cavalo (H)</button><button id="bM" hidden>Efeitos (N)</button><button id="bMu" hidden>Música (B)</button><button id="bF">Tela cheia (F)</button></div>
+<div id="guia" hidden></div><button id="sug" hidden></button><div id="seq" hidden><b></b><i><u></u></i></div>
 <div id="log"></div><div id="big"></div><div id="lb"></div>
 <div id="hud"><div class="orb" id="hp"><i></i><b></b></div><div class="hs"><span id="agt"></span><div class="bar" id="ag"><i></i></div></div><div id="sk"></div><div class="hs"><span id="xt"></span><div class="bar" id="xp"><i></i></div></div><div class="orb" id="mp"><i></i><b></b></div></div>
 <section id="sv" hidden><header><h2>Save do personagem</h2><button id="svx">Fechar</button></header><p id="sva"></p><textarea id="svt" rows="5" spellcheck="false" aria-label="Código do save" placeholder="Para importar, cole aqui o código do save"></textarea><p><b>Exportar</b></p><div class="row"><button id="sve">Mostrar código</button><button id="svc">Copiar código</button><button id="svb">Baixar arquivo</button></div><p><b>Importar</b></p><div class="row"><label for="svf" class="bt">Abrir arquivo</label><input type="file" id="svf" accept=".txt,text/plain"><button id="svi">Importar</button><button id="svu" hidden>Voltar ao anterior</button></div></section>
@@ -60,6 +61,7 @@
 <script src="js/jogo/viagem.js"></script>
 <script src="js/jogo/caverna.js"></script>
 <script src="js/jogo/golpes.js"></script>
+<script src="js/jogo/jeitos.js"></script>
 <script src="js/jogo/saltos.js"></script>
 <script src="js/jogo/veios.js"></script>
 <script src="js/jogo/livro.js"></script>
@@ -75,5 +77,6 @@
 <script src="js/telas/save.js"></script>
 <script src="js/telas/cursor.js"></script>
 <script src="js/jogo/controles.js"></script>
+<script src="js/telas/guia.js"></script>
 <script src="js/main.js"></script>
 </body></html>

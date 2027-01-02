@@ -12,7 +12,8 @@ Abra o `index.html` no navegador. Precisa de internet, porque o Three.js e as fo
 | Botão direito ou Shift (segurar) | Atacar com o golpe comum |
 | 1 a 6 | Habilidades |
 | Q, R, T | Atalhos da barra (cura, mana e pergaminho, ou o que você puser) |
-| Espaço | Pegar item |
+| Espaço | Pegar tudo em volta |
+| G | Vestir o item melhor que acabou de pegar |
 | E | Esquivar (rolamento) |
 | H | Montar e desmontar do cavalo |
 | C, V, X, L, O | Ficha, mochila, ajustes, Livro de caça, objetivos |

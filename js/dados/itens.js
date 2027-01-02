@@ -82,13 +82,15 @@ const SLOT = {
     tel: { n: 'Pergaminho de Retorno' },
   },
   TELC = 80;
+/* segundos de espera entre uma poção e outra: ela salva, mas não segura a luta sozinha */
+const ESPERA = { poh: 8, pom: 5 };
 const POT = [
-    { n: 'pequena', f: 35, p: 0.14, c: 12 },
-    { n: 'média', f: 80, p: 0.24, c: 40 },
-    { n: 'grande', f: 150, p: 0.38, c: 110 },
+    { n: 'pequena', f: 45, p: 0.38, c: 12 },
+    { n: 'média', f: 100, p: 0.46, c: 40 },
+    { n: 'grande', f: 180, p: 0.55, c: 110 },
   ],
   /* a vida tem um item a mais, a maçã, antes da poção pequena */
-  POTV = [{ n: 'Maçã', f: 20, p: 0.08, c: 5 }, ...POT],
+  POTV = [{ n: 'Maçã', f: 25, p: 0.3, c: 5 }, ...POT],
   pots = (s) => (s == 'poh' ? POTV : POT),
   ACC = ['#c9865a', '#e6a04a', '#d5e4ee', '#b48cff'];
 const RELS = {

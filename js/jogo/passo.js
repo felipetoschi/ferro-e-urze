@@ -31,7 +31,9 @@ function goTo(x, z, dt) {
 }
 function step(dt) {
   P.at -= dt;
-  P.pc -= dt;
+  P.pc = Math.max(0, P.pc - dt);
+  P.pm = Math.max(0, P.pm - dt);
+  ritmo(dt);
   for (let i = 1; i < SK.length; i++) P.cd[i] = Math.max(0, P.cd[i] - dt);
   if (P.buff > 0 && (P.buff -= dt) <= 0) calc();
   P.mv = false;
@@ -40,8 +42,11 @@ function step(dt) {
   if (P.dead) {
     if ((P.dead -= dt) <= 0) {
       P.dead = 0;
-      S.x = 0;
-      S.z = 6;
+      /* volta perto de onde caiu: na entrada do território ou na porta da caverna e da serra */
+      const l = lado(S.x);
+      [S.x, S.z] = inTown(S.x, S.z) ? [0, 6] : l ? PORTAS[l].ca.s : TERR[terr(S.x, S.z)].ent;
+      P.inv = 4;
+      P.seq = 0;
       S.hp = D.hp;
       S.mp = D.mp;
       clr();
@@ -49,8 +54,8 @@ function step(dt) {
     }
   } else {
     const tw = inTown(S.x, S.z);
-    S.hp = Math.min(D.hp, S.hp + D.hp * (tw ? 0.12 : 0.003) * dt);
-    S.mp = Math.min(D.mp, S.mp + (tw ? D.mp * 0.15 : 0.6 + D.mp * 0.02) * dt);
+    S.hp = Math.min(D.hp, S.hp + D.hp * (tw ? 0.12 : P.calma > 3 ? 0.07 : 0.003) * dt);
+    S.mp = Math.min(D.mp, S.mp + (tw ? D.mp * 0.15 : 0.6 + D.mp * (P.calma > 3 ? 0.08 : 0.02)) * dt);
     S.ag = Math.min(D.ag, S.ag + D.ag * 0.075 * dt);
     for (const k of ['poh', 'pom'])
       if (P.hl[k] > 0) {
@@ -209,7 +214,7 @@ function step(dt) {
     if (m.camp && passoCamp(m, dt)) continue;
     const d = hy(S.x - m.x, S.z - m.z),
       hd = hy(m.x - m.hx, m.z - m.hz),
-      safe = inTown(S.x, S.z) || P.dead;
+      safe = inTown(S.x, S.z) || P.dead || P.inv > 0;
     m.mv = false;
     /* o tiro acerta aqui, e não no desenho */
     if (m.tiro > 0 && (m.tiro -= dt) <= 0 && !safe) hitP(m);
@@ -219,7 +224,8 @@ function step(dt) {
       if (!safe && m.t.rg) {
         m.tiro = TIRO;
         if (fx.length < 140) fx.push(shot(m));
-      } else if (!safe) hitP(m);
+      } else if (!safe && d < (m.t.rg || 2.4 + m.t.s * 0.9)) hitP(m);
+      depoisDaMordida(m);
     }
     if (m.t.ag && !m.ag && !safe && d < (m.t.gd ? 11 : 6.5)) m.ag = true;
     if (m.ag && !m.agA) chama(m);
@@ -237,21 +243,23 @@ function step(dt) {
     let sp = 1.3;
     if (m.ag && m.t.boss && m.t.cav && !safe) tremor(m, dt);
     if (m.ag && especial(m, dt, d)) continue;
-    if (m.ag) {
+    const vj = m.ag && !safe ? jeito(m, dt, d) : 0;
+    if (vj) sp = vj;
+    else if (m.ag) {
       const rg = m.t.rg || 1.5 + m.t.s * 0.7;
       if (d < rg) {
         m.tx = m.x;
         m.tz = m.z;
-        m.fr = Math.atan2(S.x - m.x, S.z - m.z);
-        if (m.at <= 0) {
-          m.at = m.t.boss ? 1.3 : 1.7;
+        const mira = viraPara(m, dt);
+        if (m.at <= 0 && mira) {
+          m.at = m.t.boss ? 1.3 : m.bravo ? 1 : 1.7;
           m.sw = GOLPE;
           m.gp = true;
         }
       } else {
         m.tx = S.x;
         m.tz = S.z;
-        sp = m.t.boss ? 4 : 3.9;
+        sp = m.t.boss ? 4 : m.bravo ? 5 : 3.9;
       }
     } else if ((m.wt -= dt) <= 0) {
       m.wt = 3 + R() * 5;
@@ -263,7 +271,8 @@ function step(dt) {
       dd = hy(dx, dz);
     if (dd > 0.2) {
       m.mv = true;
-      m.fr = Math.atan2(dx, dz);
+      if (m.ag && m.t.j == 'escudo') viraPara(m, dt);
+      else m.fr = Math.atan2(dx, dz);
       const s = Math.min(dd, sp * dt),
         nx = m.x + (dx / dd) * s,
         nz = m.z + (dz / dd) * s;

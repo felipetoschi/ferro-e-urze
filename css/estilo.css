@@ -924,3 +924,151 @@ button.on {
   text-decoration: none;
   opacity: 0.22;
 }
+
+/* ===== guia: teclas na hora certa ===== */
+[hidden] {
+  display: none !important;
+}
+kbd {
+  display: inline-block;
+  min-width: 34px;
+  padding: 3px 8px 5px;
+  margin: 2px;
+  font:
+    800 20px/1.1 'Alegreya Sans',
+    sans-serif;
+  text-align: center;
+  color: #2a1a10;
+  background: linear-gradient(#fff4d8, #e0bd7c);
+  border: 1px solid #6b4a20;
+  border-bottom-width: 4px;
+  border-radius: 7px;
+}
+#guia {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
+  font-weight: 800;
+  font-size: 21px;
+  white-space: nowrap;
+  color: #fff3d0;
+  background: #1c120ee0;
+  border: 2px solid #ffc24a;
+  border-radius: 12px;
+  box-shadow: 0 0 18px #ffb02e88;
+  pointer-events: none;
+}
+.wasd {
+  text-align: center;
+  line-height: 1;
+}
+.rato {
+  width: 28px;
+  height: 38px;
+}
+#sug {
+  position: fixed;
+  left: 50%;
+  bottom: 74px;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border: 2px solid #7dffb0;
+  box-shadow: 0 0 16px #7dffb066;
+  text-align: left;
+}
+#sug svg {
+  width: 40px;
+  height: 40px;
+}
+#sug b,
+#sug i {
+  display: block;
+  font-style: normal;
+}
+#sug i {
+  color: #7dffb0;
+  font-size: 18px;
+}
+#seq {
+  position: fixed;
+  right: 150px;
+  top: 34%;
+  width: 110px;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 3px 8px #000c;
+}
+#seq b {
+  display: block;
+  font:
+    700 58px/1 'Grenze Gotisch',
+    serif;
+  color: #ffb35a;
+}
+#seq.pu b {
+  animation: pulo 0.25s;
+}
+#seq i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: #0008;
+  overflow: hidden;
+}
+#seq u {
+  display: block;
+  height: 100%;
+  background: #ffb35a;
+}
+@keyframes pulo {
+  0% {
+    transform: scale(1.7);
+  }
+}
+.fl.forte {
+  font-size: 30px;
+}
+#top #obj {
+  display: inline-block;
+  margin: 4px 0;
+  padding: 3px 10px;
+  font-size: 18px;
+  color: #ffe08a;
+  background: #1c120eb0;
+  border-left: 4px solid #ffc24a;
+  border-radius: 4px;
+}
+#sk button[data-sl]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: var(--esp, 0%);
+  background: #000b;
+}
+#sk .nova,
+.brilha {
+  border-color: #ffc24a !important;
+  box-shadow: 0 0 12px #ffb02e;
+}
+#tg.chefe {
+  top: 16px;
+  width: min(460px, 40vw);
+  font:
+    700 26px/1.1 'Grenze Gotisch',
+    serif;
+}
+#tg.chefe .bar {
+  height: 16px;
+}
+#pn[data-p='ficha'] [data-a='dist'] {
+  float: right;
+}

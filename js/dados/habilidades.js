@@ -3,7 +3,7 @@ const SK = [
   { n: 'Corte', lv: 1, mp: 0, cd: 0, d: 'Ataque comum.' },
   {
     n: 'Meia-lua',
-    lv: 3,
+    lv: 2,
     mp: 6,
     ag: 4,
     rg: 3.6,
@@ -13,7 +13,7 @@ const SK = [
   },
   {
     n: 'Rodopio',
-    lv: 10,
+    lv: 5,
     mp: 11,
     ag: 8,
     rg: 3.4,
@@ -23,7 +23,7 @@ const SK = [
   },
   {
     n: 'Investida',
-    lv: 20,
+    lv: 8,
     mp: 14,
     ag: 14,
     rg: 7,
@@ -31,11 +31,11 @@ const SK = [
     m: 2.3,
     d: 'Avança correndo e atravessa os inimigos no caminho.',
   },
-  { n: 'Brado', lv: 30, mp: 30, ag: 20, rg: 99, cd: 30, d: '+30% de dano e defesa por 25 s.' },
+  { n: 'Brado', lv: 18, mp: 30, ag: 20, rg: 99, cd: 30, d: '+30% de dano e defesa por 25 s.' },
   /* r raio da pancada; to segundos de atordoamento (chefe não atordoa) */
   {
     n: 'Salto',
-    lv: 25,
+    lv: 12,
     mp: 16,
     ag: 15,
     rg: 8.5,
@@ -48,7 +48,7 @@ const SK = [
   /* rg distância que o corte voa; r meia largura */
   {
     n: 'Onda de Corte',
-    lv: 40,
+    lv: 25,
     mp: 20,
     ag: 14,
     rg: 12,

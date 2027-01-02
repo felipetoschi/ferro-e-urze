@@ -81,11 +81,16 @@ function ui() {
       const n = +b.dataset.k,
         k = SK[n];
       /* sem disabled: botão desligado não recebe o mouse, e a dica não abriria */
-      b.classList.toggle('off', S.lvl < k.lv);
+      b.hidden = S.lvl < k.lv;
+      b.classList.toggle('nova', !sabe('h' + n));
       b.setAttribute('aria-disabled', S.lvl < k.lv);
       b.lastChild.style.height = (P.cd[n] / k.cd) * 100 + '%';
-    } else if (b.dataset.sl) pintaAtalho(b, +b.dataset.sl);
-    else b.lastChild.style.height = (P.rol / ROLA.cd) * 100 + '%';
+    } else if (b.dataset.sl) {
+      pintaAtalho(b, +b.dataset.sl);
+      const k = atalho(+b.dataset.sl)?.s,
+        f = k == 'poh' ? P.pc / ESPERA.poh : k == 'pom' ? P.pm / ESPERA.pom : 0;
+      b.style.setProperty('--esp', f * 100 + '%');
+    } else b.lastChild.style.height = (P.rol / ROLA.cd) * 100 + '%';
   });
   $('ag').firstChild.style.width = (S.ag / D.ag) * 100 + '%';
   $('agt').textContent = 'Vigor ' + fmt(S.ag) + ' / ' + fmt(D.ag);
@@ -96,7 +101,11 @@ function ui() {
   $('bMu').classList.toggle('on', S.mus);
   $('bC').textContent = S.pts ? `Ficha +${S.pts}` : 'Ficha (C)';
   if ((pan == 'bau' || emLoja() || pan == 'forja' || pan == 'missao') && !inTown(S.x, S.z)) open(pan);
-  const m = P.tgt || P.sel || hov;
+  /* chefe em luta aparece sempre, com a barra grande */
+  const ch = mobs.find((m) => m.t.boss && m.ag && !m.dead && hy(m.x - S.x, m.z - S.z) < 26),
+    m = ch || P.tgt || P.sel || hov;
+  $('tg').classList.toggle('chefe', !!ch);
+  $('bC').classList.toggle('brilha', S.pts > 0);
   $('tg').hidden = !m || m.dead;
   if (m) {
     $('tn').textContent = nomeMob(m) + ', nível ' + m.t.l;

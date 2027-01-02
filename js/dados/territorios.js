@@ -59,13 +59,14 @@ const SETOR = [
 ];
 /* campanha: cada território tem 3 missões, o chefe e o fragmento.
    i território, bi posições em MOB que contam na caça, caca quantos,
-   ninho {n nome, v desenho, l nível, L lugares, sai o que nasce dele}, guarda {n nome, m bicho, l nível, q quantos},
-   chefe posição em MOB, toca lugar dele, frag nome e cor do fragmento, o moedas de cada missão */
+   ninho {n nome, v desenho, l nível, L lugares, sai o que nasce dele}, guarda {n nome, p nome de quem protege, m bicho, l nível, q quantos},
+   pede nível que o jogo espera em cada etapa, chefe posição em MOB, toca lugar dele, frag nome e cor do fragmento, o moedas de cada missão */
 const CAMP = [
   {
     i: 0,
     bi: [0, 25, 26],
-    caca: 25,
+    caca: 20,
+    pede: [1, 3, 5, 7],
     ninho: {
       n: 'Ninho de Aranhas',
       v: 0,
@@ -78,7 +79,7 @@ const CAMP = [
         [33, 38],
       ],
     },
-    guarda: { n: 'Guardiã das Teias', m: 26, l: 6, q: 3 },
+    guarda: { n: 'Guardiã das Teias', p: 'Protetora das Teias', m: 26, l: 6, q: 4 },
     chefe: 29,
     toca: [66, 40],
     frag: ['Fragmento das Teias', '#d9c8ff'],
@@ -87,11 +88,12 @@ const CAMP = [
   {
     i: 1,
     bi: [1, 2, 16, 27, 28],
-    caca: 35,
+    caca: 30,
+    pede: [5, 9, 13, 16],
     ninho: {
       n: 'Ninho do Brejo',
       v: 1,
-      l: 14,
+      l: 11,
       sai: 2,
       L: [
         [-64, 42],
@@ -100,7 +102,7 @@ const CAMP = [
         [-106, 52],
       ],
     },
-    guarda: { n: 'Guarda do Brejo', m: 16, l: 18, q: 3 },
+    guarda: { n: 'Guarda do Brejo', p: 'Protetor do Brejo', m: 16, l: 14, q: 3 },
     chefe: 30,
     toca: [-106, 106],
     frag: ['Fragmento do Brejo', '#8ff07a'],
@@ -110,7 +112,7 @@ const CAMP = [
 /* quantos fragmentos abrem o último chefe */
 const FRAGS = TERR.length;
 /* crias: de quantos em quantos segundos o ninho atacado solta, quantas por vez e o máximo vivo */
-const CRIA = { cada: 5, q: 2, max: 6 };
+const CRIA = { cada: 4, q: 2, max: 6 };
 /* chefe da campanha: minutos para voltar depois de vencido */
 const VOLTA = 5;
 /* os golpes avisados do chefe valem tantas vezes mais: a mordida dele é fraca, e quem não esquiva é que cai */

@@ -29,6 +29,20 @@ const P = {
   rol: 0,
   /* segundos quebrando um veio */
   mina: 0,
+  /* espera da poção de mana (pc é a de vida), contra-ataque, proteção ao voltar e calma depois da luta, em segundos */
+  pm: 0,
+  perf: 0,
+  inv: 0,
+  calma: 9,
+  /* abates em sequência e o tempo para o próximo */
+  seq: 0,
+  seqT: 0,
+  /* só para a tela: tempo parado no impacto, câmera lenta e tremor */
+  trava: 0,
+  lenta: 0,
+  treme: 0,
+  /* item melhor que acabou de entrar na mochila */
+  sug: null,
 };
 /* efeitos */
 const fx = [],
@@ -82,10 +96,11 @@ const scr = (x, y, z) => {
   return [((v3.x + 1) / 2) * innerWidth, ((1 - v3.y) / 2) * innerHeight, v3.z < 1];
 };
 let fast = false;
-const float = (x, y, z, t, c) => {
+/* forte: letra maior */
+const float = (x, y, z, t, c, forte) => {
   if (fast || fls.length > 40) return;
   const e = document.createElement('div');
-  e.className = 'fl';
+  e.className = forte ? 'fl forte' : 'fl';
   e.textContent = t;
   e.style.color = c;
   $('lb').append(e);
