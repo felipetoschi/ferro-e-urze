@@ -31,19 +31,18 @@ const bichoEm = (x, y) =>
     mobs.filter((m) => m.g.visible),
     36,
   );
-/* golpe comum: no bicho sob o mouse, senão no selecionado, senão no mais perto */
+/* golpe comum: no bicho sob o mouse, senão no mais perto */
 function ataca() {
   if (P.dead) return;
   const d = (m) => hy(m.x - S.x, m.z - S.z),
     m =
       bichoEm(...mouse) ||
-      P.sel ||
       near(S.x, S.z, 9)
         .filter((m) => !(m.nt > tm))
         .sort((a, b) => d(a) - d(b))[0];
   if (!m) return;
   clr();
-  P.tgt = P.sel = m;
+  P.tgt = m;
 }
 /* mouse: esquerdo anda, ataca e pega; direito usa a habilidade escolhida. Um funciona com o outro apertado */
 let bot = 0;
@@ -72,7 +71,7 @@ function order(x, y, first) {
     clr();
     const m = bichoEm(x, y);
     if (m) {
-      P.tgt = P.sel = m;
+      P.tgt = m;
       hold = -1;
       caca = true;
       return;
@@ -148,7 +147,6 @@ addEventListener('keydown', (e) => {
   else if (k == 'escape') {
     if (!$('sv').hidden) $('sv').hidden = true;
     else if (pan) open(pan);
-    else P.sel = null;
   }
 });
 addEventListener('keyup', (e) => {

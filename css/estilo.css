@@ -641,24 +641,9 @@ button.on {
 #log {
   bottom: 66px;
 }
-#qst {
-  color: #ffd76b;
-}
 #obj {
   color: #c8f0a0;
   max-width: 46ch;
-}
-/* painel de objetivos: altura fixa, para nada sair do lugar */
-.obj {
-  height: 62px;
-  overflow: hidden;
-  line-height: 1.25;
-  border-top: 1px solid var(--ln);
-  padding-top: 5px;
-}
-.obt {
-  height: 66px;
-  overflow: hidden;
 }
 #menu {
   top: 12px;
@@ -831,10 +816,6 @@ button.on {
 [data-p='forja'] .inf {
   height: 340px;
 }
-.mat {
-  height: 112px;
-  overflow: hidden;
-}
 .zer {
   height: 48px;
 }
@@ -862,20 +843,6 @@ button.on {
 .it.uni {
   border-color: #ffb35a !important;
   box-shadow: inset 0 0 8px #ffb35a88 !important;
-}
-/* as abas do Bento têm alturas diferentes: o painel fica com a da maior */
-#pn[data-p='missao'] .c2 {
-  min-height: 440px;
-}
-#pn[data-p='missao'] .mat {
-  height: 124px;
-}
-#pn[data-p='missao'] .abas {
-  grid-template-columns: repeat(4, auto);
-}
-#pn[data-p='missao'] .abas button {
-  padding-inline: 4px;
-  white-space: nowrap;
 }
 /* Livro de caça */
 .lvt {
@@ -955,7 +922,8 @@ button.on {
   font-size: 30px;
 }
 /* objetivo, logo abaixo de onde você está: as duas coordenadas juntas, para comparar */
-#top #obj {
+#top #obj,
+#top #qst {
   width: fit-content;
   margin: 4px 0;
   padding: 3px 10px;
@@ -965,22 +933,15 @@ button.on {
   border-left: 4px solid #ffc24a;
   border-radius: 4px;
 }
-.brilha {
-  border-color: #ffc24a !important;
-  box-shadow: 0 0 12px #ffb02e;
-}
-#tg.chefe {
+#tg {
   top: 16px;
   width: min(460px, 40vw);
   font:
     700 26px/1.1 'Grenze Gotisch',
     serif;
 }
-#tg.chefe .bar {
+#tg .bar {
   height: 16px;
-}
-#pn[data-p='ficha'] [data-a='dist'] {
-  float: right;
 }
 
 /* barra: habilidades, itens e esquiva. A habilidade escolhida, do botão direito, fica com a borda acesa */
@@ -998,4 +959,54 @@ button.on {
   border-color: #ffd76b;
   background: linear-gradient(#8a5a2c, #4a2c16);
   box-shadow: 0 0 10px #ffb02e;
+}
+
+/* a secundária é mais discreta e azul; a principal, dourada */
+#top #qst {
+  font-size: 15px;
+  color: #bfe0ff;
+  border-left-color: #5fa8e8;
+}
+#top #qst[hidden] {
+  display: none;
+}
+.atr {
+  flex-wrap: nowrap;
+}
+.atr b {
+  min-width: 3.5em;
+  text-align: right;
+  margin-right: 8px;
+}
+/* altura fixa, para nada sair do lugar quando a missão muda */
+.ms {
+  height: 190px;
+  overflow: hidden;
+  padding: 10px 14px;
+  background: #1c120eb0;
+  border-left: 4px solid #ffc24a;
+  border-radius: 4px;
+}
+.ms h2 {
+  font-size: 24px;
+  color: #ffe08a;
+}
+.ms.sec {
+  border-left-color: #5fa8e8;
+}
+.ms.sec h2 {
+  color: #bfe0ff;
+}
+/* nome do bicho sob o mouse */
+#nome {
+  position: fixed;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 15px;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 4px #000;
+  pointer-events: none;
 }

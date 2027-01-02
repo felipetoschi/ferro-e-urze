@@ -1,10 +1,15 @@
 /* desenho */
-const anelSel = new T.Mesh(
-  new T.RingGeometry(0.86, 1, 40).rotateX(-1.571),
-  new T.MeshBasicMaterial({ color: C(0xff5a3a), transparent: true, opacity: 0.9, depthWrite: false }),
-);
-anelSel.visible = false;
-sc.add(anelSel);
+/* nome e nível em cima do bicho que está sob o mouse, e só isso: nada é selecionado, a pedido do dono */
+function nomeHov() {
+  const e = $('nome'),
+    m = hov && !hov.dead && hov.g.visible ? hov : null,
+    p = m && scr(m.x, 2.1 * tamanho(m) + 0.5, m.z);
+  e.hidden = !p || !p[2];
+  if (e.hidden) return;
+  const t = nomeMob(m) + ', nível ' + m.t.l;
+  if (e.textContent != t) e.textContent = t;
+  e.style.transform = `translate(-50%, -100%) translate(${p[0]}px, ${Math.max(22, p[1])}px)`;
+}
 function draw(dt) {
   bolhas();
   tm += dt;
@@ -23,23 +28,10 @@ function draw(dt) {
     spark(x, y, z, GLOW(S.eq.arma.l)[0], 1);
   }
   for (const m of mobs) animaMonstro(m, dt);
-  /* anel no bicho selecionado; longe demais, solta */
-  const e = P.sel;
-  if (e && (e.dead || hy(e.x - S.x, e.z - S.z) > 30)) P.sel = null;
-  anelSel.visible = !!P.sel;
-  if (P.sel) {
-    anelSel.position.set(e.x, 0.09, e.z);
-    anelSel.scale.setScalar(0.7 + tamanho(e) * 0.85 + Math.sin(tm * 5) * 0.05);
-  }
   lid.rotation.x += ((pan == 'bau' ? -1.25 : 0) - lid.rotation.x) * Math.min(1, dt * 7);
   for (const n of NPC) {
     if (!n.h) continue;
     animaMorador(n);
-    if (n.av) {
-      n.av.visible = !S.ms || missaoPronta();
-      n.av.position.y = 2.75 + Math.sin(tm * 3) * 0.08;
-      n.av.rotation.y = tm * 1.5;
-    }
   }
 
   for (let i = fx.length; i--;) {
@@ -72,6 +64,8 @@ function draw(dt) {
     tz = Math.cos(performance.now() * 0.093) * tr;
   cam.position.set(S.x + k * 0.5 + tx, k * 0.78, S.z + k * 0.5 + tz);
   cam.lookAt(S.x + tx, 1, S.z + tz);
+  cam.updateMatrixWorld();
+  nomeHov();
   cam.updateMatrixWorld();
   {
     const a = Math.round(S.x * 4) / 4,

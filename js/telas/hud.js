@@ -76,6 +76,7 @@ $('sk').addEventListener('pointerdown', (e) => {
   addEventListener('pointerup', fim);
   addEventListener('pointercancel', fim);
 });
+let uiMs = '';
 function ui() {
   $('hp').firstChild.style.height = (S.hp / D.hp) * 100 + '%';
   $('hp').lastChild.textContent = fmt(Math.ceil(S.hp));
@@ -83,24 +84,26 @@ function ui() {
   $('mp').lastChild.textContent = fmt(S.mp);
   const n = need(S.lvl);
   $('xp').firstChild.style.width = (S.xp / n) * 100 + '%';
-  $('xt').textContent = S.lvl >= RESET ? 'Nível máximo: pode resetar' : `Exp ${fmt(S.xp)} / ${fmt(n)}`;
+  $('xt').textContent = S.lvl >= RESET ? 'Nível máximo' : `Exp ${fmt(S.xp)} / ${fmt(n)}`;
   $('who').textContent = `Cavaleiro, nível ${S.lvl}${S.res ? `, ${S.res} reset${S.res > 1 ? 's' : ''}` : ''}`;
   $('gold').textContent = fmt(S.gold) + ' moedas';
   $('zone').textContent = inTown(S.x, S.z)
-    ? 'Vila (área segura)'
+    ? 'Vila'
     : naCav(S.x)
       ? textoCaverna()
       : naSer(S.x)
         ? textoSerra()
         : ((t) => `${t.n}, nível ${t.nv[0]} a ${t.nv[1]}`)(TERR[terr(S.x, S.z)]);
-  $('obj').textContent = textoObjetivo();
+  $('obj').textContent = 'Principal: ' + textoObjetivo();
   $('est').textContent = textoEfeitos();
-  const q = missao();
-  $('qst').textContent = !q
-    ? ''
-    : missaoPronta()
-      ? 'Missão cumprida: fale com o Bento'
-      : 'Missão: ' + textoMissao();
+  $('qst').hidden = !S.ms;
+  $('qst').textContent = S.ms ? 'Secundária: ' + curto(textoMissao()) : '';
+  /* painel de missões aberto acompanha o andamento */
+  const ms = $('obj').textContent + $('qst').textContent;
+  if (ms != uiMs) {
+    uiMs = ms;
+    if (pan == 'objetivos') show();
+  }
   const hs = habs(),
     hab = habAtual();
   SB.forEach((b) => {
@@ -127,16 +130,13 @@ function ui() {
   $('bM').classList.toggle('on', !S.mute);
   $('bMu').classList.toggle('on', S.mus);
   $('bC').textContent = S.pts ? `Ficha +${S.pts}` : 'Ficha (C)';
-  if ((pan == 'bau' || emLoja() || pan == 'forja' || pan == 'missao') && !inTown(S.x, S.z)) open(pan);
-  /* chefe em luta aparece sempre, com a barra grande */
-  const ch = mobs.find((m) => m.t.boss && m.ag && !m.dead && hy(m.x - S.x, m.z - S.z) < 26),
-    m = ch || P.tgt || P.sel || hov;
-  $('tg').classList.toggle('chefe', !!ch);
-  $('bC').classList.toggle('brilha', S.pts > 0);
-  $('tg').hidden = !m || m.dead;
-  if (m) {
-    $('tn').textContent = nomeMob(m) + ', nível ' + m.t.l;
-    $('tb').style.width = Math.max(0, (m.hp / m.max) * 100) + '%';
+  if ((pan == 'bau' || emLoja() || pan == 'forja') && !inTown(S.x, S.z)) open(pan);
+  /* barra de vida só do chefe em luta */
+  const ch = mobs.find((m) => m.t.boss && m.ag && !m.dead && hy(m.x - S.x, m.z - S.z) < 26);
+  $('tg').hidden = !ch;
+  if (ch) {
+    $('tn').textContent = nomeMob(ch) + ', nível ' + ch.t.l;
+    $('tb').style.width = Math.max(0, (ch.hp / ch.max) * 100) + '%';
   }
 }
 /* sequência de abates, no canto direito. A cada quadro */

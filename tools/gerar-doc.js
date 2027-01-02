@@ -8,7 +8,7 @@ const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/territ
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, TERR, CAMP, CRIA, VOLTA, PESO, FRAGS, terr, SPOTS, ALCE, PASSO, ALTURA, trechoSer, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, queda, MAO, ALFA, LIVROQ, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, TERR, CAMP, CRIA, VOLTA, PESO, FRAGS, terr, SPOTS, ALCE, PASSO, ALTURA, trechoSer, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, trecho, queda, MAO, ALFA, LIVROQ, AGRIDE, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const xy = (x, z) => `X ${x + J.HALF}, Y ${z + J.HALF}`;
@@ -93,7 +93,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 
 ${tab(['Tecla', 'Ação'], [
   ['WASD', 'Andar'],
-  ['Botão esquerdo', 'Andar, atacar o monstro com o golpe comum, pegar item e falar com morador. Segurando em um monstro, passa para o próximo'],
+  ['Botão esquerdo', 'Andar, atacar o monstro com o golpe comum, pegar item e falar com morador. Nada é selecionado: o mouse em cima do monstro mostra o nome e o nível. Segurando em um monstro, passa para o próximo'],
   ['Botão direito', 'Usar a habilidade escolhida no monstro sob o mouse (chega perto, se preciso); sem ele, no que você está atacando ou na direção do mouse. Segurando, repete. Antes da primeira habilidade, dá o golpe comum'],
   ['Shift (segurar)', 'Atacar o mais perto'],
   ['1 a 6', 'Escolher a habilidade do botão direito. Clicar na barra também escolhe, e arrastar uma em cima da outra troca as teclas'],
@@ -175,7 +175,7 @@ O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são
 ${tab(['Monstro', 'Nível', 'Vida', 'Dano', 'Exp', 'Moedas', 'Atitude', 'Alcance', 'Lugares'], mobs)}
 
 - **Lugares:** são ${SPOT.length} monstros na floresta, cada um no território da sua família. Renascem perto do seu ponto em 5 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
-- **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
+- **Área segura em volta da vila:** a invasão dourada só nasce a 50 ou mais do centro. Do nível ${J.AGRIDE} em diante, todo bicho ataca primeiro; abaixo disso, só se defende.
 - **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
 - **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
 
@@ -326,7 +326,7 @@ ${emTeste ? '> **Modo de teste ligado:** no jogo, lojas, Mover e refino cobram 1
 
 ${tab(['Produto', 'Preço'], loja1.map((p) => [produto(p), n(p.c)]))}
 
-**Cavalo:** não se vende e não cai de monstro. É o prêmio de uma missão do Bento, no nível 15 (veja Missões). H monta e desmonta. Anda ${Math.round((CAVALO.vel - 1) * 100)}% mais rápido; atacar, usar habilidade ou cair desmonta.
+**Cavalo:** não se vende e não cai de monstro. É o prêmio de uma missão secundária, no nível 15 (veja Missões). H monta e desmonta. Anda ${Math.round((CAVALO.vel - 1) * 100)}% mais rápido; atacar, usar habilidade ou cair desmonta.
 
 **Nina, a colecionadora** (vila, perto da saída sul): vende armas, armaduras e acessórios. As duas lojas só vendem até a armadura de Couro e a arma do mesmo nível, a de Madeira. Joias só vêm de monstros e missões.
 
@@ -393,23 +393,21 @@ Os arquivos são carregados em ordem pelo \`index.html\` e compartilham as mesma
 
 ## 14. Missões
 
-O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de avisos (${xy(-6, 3)}). Uma missão por vez; dá para desistir e para repetir quantas vezes quiser, menos a do cavalo. O andamento aparece no canto de cima.
+Há sempre duas missões, que aparecem e pagam sozinhas: uma **principal** e uma **secundária**. Ninguém aceita nem entrega nada. Nenhuma pede mais de 10 bichos, e cada uma só acontece uma vez. As duas ficam na tela e no botão Missões (O).
 
-${tab(['Abater', 'Quantidade', 'Pede nível', 'Moedas', 'Prêmio'], J.MISSOES.filter((q) => !q.tipo).map((q) => [MOB[q.m].n, q.q, J.nivelMissao(q), q.cav ? '-' : n(q.o), q.cav ? '1 cavalo (uma vez só)' : Object.keys(q.g).map((k) => `${q.g[k]}× ${GEM[k].n}`).join(', ')]))}
+**Principal:** a campanha, um território por vez (seção 12). Depois dela, os chefes:
 
-**Especiais:**
+${tab(['Chefe', 'Nível', 'Moedas', 'Joias'], J.MISSOES.filter((q) => q.pr).sort((a, b) => J.nivelMissao(a) - J.nivelMissao(b)).map((q) => [MOB[q.m].n, J.nivelMissao(q), n(q.o), Object.keys(q.g).map((k) => `${q.g[k]}× ${GEM[k].n}`).join(', ')]))}
 
-${tab(['Missão', 'Como fazer', 'Pede nível', 'Moedas', 'Prêmio'], J.MISSOES.filter((q) => q.tipo).map((q) => [J.tituloMissao(q), J.ESPECIAL[q.tipo][1], J.nivelMissao(q), n(q.o), Object.keys(q.g).map((k) => `${q.g[k]}× ${GEM[k].n}`).join(', ')]))}
+**Secundárias:** vem a de nível mais alto que o jogador alcança, sem repetir os bichos da principal quando dá. As que ficaram para trás vêm depois.
 
-A horda começa em ${xy(...J.HORDA.p)}, com ondas de ${J.HORDA.ondas.join(', ')} bichos perto do seu nível; o último grupo traz um Alfa. Cair ou se afastar mais de ${J.HORDA.sai} perde a tentativa, não a missão. Nas especiais, o item do prêmio segue o nível do jogador. Os lugares das caixas são sorteados a cada vez.
+${tab(['Missão', 'Nível', 'Moedas', 'Prêmio'], J.MISSOES.filter((q) => !q.pr).sort((a, b) => J.nivelMissao(a) - J.nivelMissao(b)).map((q) => [J.tituloMissao(q), J.nivelMissao(q), q.cav ? '-' : n(q.o), q.cav ? '1 cavalo' : Object.keys(q.g).map((k) => `${q.g[k]}× ${GEM[k].n}`).join(', ')]))}
 
-As joias da tabela são da primeira vez. Quem repete ganha ${Object.keys(J.REPETE[0]).map((k) => `${J.REPETE[0][k]}× ${GEM[k].n}`).join(', ')} (nos chefes, ${Object.keys(J.REPETE[1]).map((k) => `${J.REPETE[1][k]}× ${GEM[k].n}`).join(', ')}), além das moedas e do item.
+A horda começa em ${xy(...J.HORDA.p)}, com ondas de ${J.HORDA.ondas.join(', ')} bichos perto do seu nível; o último grupo traz um Alfa. Cair ou se afastar mais de ${J.HORDA.sai} perde a tentativa, não a missão. Nas especiais, o item do prêmio segue o nível do jogador. Os lugares das caixas são sorteados. Na missão do Alfa, se não houver nenhum vivo, um bicho da floresta vira Alfa.
 
-Toda missão, menos a do cavalo, dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino:
+Toda missão, menos a do cavalo e as da campanha, dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino. Com a mochila cheia, ele cai no chão.
 
 ${tab(J.REFMIS.map((_, i) => '+' + i), [J.REFMIS.map(pct)])}
-
-O painel do Bento tem cinco abas: Floresta, 11+ (floresta do nível 11 em diante), Caverna, Serra e Especiais.
 
 ## 15. Caverna
 

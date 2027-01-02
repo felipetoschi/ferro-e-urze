@@ -92,36 +92,69 @@ async function novos(p) {
       ms.every((i) => i.l <= 6) &&
       [0, 1, 2, 3, 4, 5, 6].every((l) => qs.some((i) => i.l == l)) &&
       qs.every((i) => i.l <= 6);
-    /* missão do começo ao fim, abatendo de verdade */
+    /* missão secundária: vem sozinha, conta, paga sozinha, some e dá lugar a outra */
     g.S.lvl = 1;
     g.S.ms = null;
-    g.S.gold = 0;
-    g.S.gem.t = 0;
-    aceitaMissao(7);
-    const travada = !g.S.ms;
-    aceitaMissao(0);
-    const ar = g.mobs.filter((m) => m.t == MOB[0] && !m.dead),
-      sapo = g.mobs.find((m) => m.t == MOB[1]);
-    kill(sapo);
-    const errado = g.S.ms.n;
-    recebeMissao();
-    for (let i = 0; i < 10; i++) kill(ar[i]);
-    const salvo = limpaSave(JSON.parse(JSON.stringify(g.S))).ms;
-    g.S.inv = [];
+    g.S.mf = [];
     g.S.gold = g.S.gem.t = 0;
-    recebeMissao();
+    g.S.inv = [];
+    missoes();
+    const ms0 = g.S.ms.i,
+      q0 = MISSOES[ms0],
+      outroB = g.mobs.find((m) => m.t.k == 'spider' && !m.dead);
+    r.missao = q0.m == 1 && q0.q <= 10;
+    contaMissao(outroB);
+    r.missao = r.missao && g.S.ms.n === 0;
+    for (let i = 0; i < q0.q; i++) contaMissao({ t: MOB[q0.m] });
+    r.missao = r.missao && limpaSave(JSON.parse(JSON.stringify(g.S))).ms.n == q0.q;
+    missoes();
     r.missao =
-      travada &&
-      errado === 0 &&
-      salvo.n == 10 &&
-      !g.S.ms &&
-      g.S.gold == 200 &&
-      g.S.gem.t == 1 &&
-      g.S.inv.length == 1;
+      r.missao &&
+      g.S.gold == q0.o &&
+      g.S.gem.t == q0.g.t &&
+      g.S.inv.length == 1 &&
+      g.S.mf.join() == String(ms0) &&
+      g.S.ms.i != ms0 &&
+      limpaSave({ v: 3, mf: [ms0], ms: { i: ms0, n: 1 } }).ms === null;
+    /* nenhuma pede mais de 10, e todas as secundárias vêm uma vez só, até acabar */
+    r.dez =
+      MISSOES.every((q) => q.q <= 10) &&
+      CAMP.every((c) => c.caca <= 10) &&
+      HORDA.ondas.reduce((a, b) => a + b) <= 10;
+    g.S.lvl = 50;
+    const vistas = [ms0];
+    for (let i = 0; i < 60 && g.S.ms; i++) {
+      vistas.push(g.S.ms.i);
+      g.S.ms.n = missao().q;
+      g.S.inv = [];
+      missoes();
+    }
+    const secs = MISSOES.filter((q) => !q.pr).length;
+    r.dez = r.dez && vistas.length == secs && new Set(vistas).size == secs && !g.S.ms && g.S.cav;
+    /* principal: a campanha, e depois os chefes, um por vez */
+    const cp0 = g.S.cp;
+    g.S.cp = CAMP.map(() => ({ e: 5, n: 0 }));
+    const chefes = [];
+    for (let i = 0; i < 5 && chefeVez() !== undefined; i++) {
+      const q = MISSOES[chefeVez()];
+      chefes.push(q.m);
+      contaMissao({ t: MOB[q.m] });
+    }
+    r.chefes = chefes.join() == '8,14,24' && !principal() && /Fragmentos/.test(textoObjetivo());
+    g.S.cp = cp0;
+    g.S.cav = false;
+    g.S.mf = [];
+    g.S.ms = null;
+    g.S.lvl = 1;
+    g.S.inv = [];
+    drops.slice().forEach(rmDrop);
     r.msRuim = [{ i: 99, n: 1 }, { i: '__proto__' }, 5].every((ms) => limpaSave({ v: 3, ms }).ms === null);
     /* mapa maior: agressivos do meio para a borda, tudo alcançável a pé */
     const longe = (x, z) => Math.max(Math.abs(x), Math.abs(z));
-    r.agr = SPOT.every(([t, x, z]) => !MOB[t].ag || longe(x, z) >= 50) && longe(...MAMUTE) >= 50;
+    r.agr =
+      longe(...MAMUTE) >= 50 &&
+      g.mobs.every((m) => !!m.t.ag == m.t.l >= 5) &&
+      SPOT.some(([t, , , l]) => (l || MOB[t].l) < 5);
     for (let i = 0; i < 8; i++) {
       g.invade();
       const d = g.mobs.filter((m) => m.t.gd);
@@ -141,9 +174,11 @@ async function novos(p) {
   ok('maçã antes da poção pequena, e save antigo mantém as poções', r.maca);
   ok('anda a 62,5% da velocidade até a bota +5', r.vel, r.velT);
   ok('monstro e missão dão até +6', r.drop);
-  ok('missão: aceita, conta, salva e paga', r.missao);
+  ok('missão secundária: vem, conta, salva e paga sozinha', r.missao);
+  ok('missões: nunca mais de 10 bichos, e cada uma só uma vez', r.dez);
+  ok('missão principal: depois da campanha vêm os chefes', r.chefes);
   ok('missão estragada no save é ignorada', r.msRuim);
-  ok('agressivos e invasão só do meio do mapa para a borda', r.agr);
+  ok('do nível 5 em diante todo bicho ataca primeiro, e a invasão fica longe da vila', r.agr);
   ok(
     'todos os pontos de monstro e moradores são alcançáveis',
     !r.preso.length && !r.npc.length,
@@ -810,7 +845,7 @@ async function caverna(p) {
       g.S.lvl = 20;
       g.P.dead = 0;
       [g.S.x, g.S.z] = [0, 6];
-      aceitaMissao(id('caixa'));
+      g.S.ms = { i: id('caixa'), n: 0 };
       eventos();
       const L = (g.S.ms.p || []).map((c) => [...c]);
       r.caixa =
@@ -821,20 +856,21 @@ async function caverna(p) {
         [g.S.x, g.S.z] = c;
         eventos();
       }
-      r.caixa = r.caixa && missaoPronta() && CAIXAS.every((g) => (eventos(), !g.visible));
-      recebeMissao();
+      eventos();
+      r.caixa = r.caixa && g.S.mf.includes(id('caixa')) && CAIXAS.every((g) => !g.visible);
       r.caixa =
         r.caixa &&
-        !g.S.ms &&
+        g.S.ms?.i != id('caixa') &&
         limpaSave({ v: 3, ms: { i: id('caixa'), n: 0, p: [['a', 1], 5] } }).ms.p.length == 0;
-      aceitaMissao(id('onda'));
+      g.S.ms = { i: id('onda'), n: 0 };
       [g.S.x, g.S.z] = HORDA.p;
       r.horda = HORDA.p.every((v) => !blk(...HORDA.p)) && !!g.path(0, 6, ...HORDA.p).length;
       eventos();
       const fuga = g.P.onda.L;
       [g.S.x, g.S.z] = [0, 6];
       eventos();
-      r.horda = r.horda && !g.P.onda && fuga.length == 4 && fuga.every((m) => m.gone) && !g.S.ms.n;
+      r.horda =
+        r.horda && !g.P.onda && fuga.length == HORDA.ondas[0] && fuga.every((m) => m.gone) && !g.S.ms.n;
       eventos();
       [g.S.x, g.S.z] = HORDA.p;
       for (const n of HORDA.ondas) {
@@ -843,7 +879,8 @@ async function caverna(p) {
         g.P.onda.L.forEach(kill);
       }
       eventos();
-      r.horda = r.horda && !g.P.onda && missaoPronta();
+      eventos();
+      r.horda = r.horda && !g.P.onda && g.S.mf.includes(id('onda'));
       [g.S.x, g.S.z] = [0, 6];
       anda(3);
       r.horda = r.horda && !g.mobs.some((m) => m.onda);
@@ -852,20 +889,27 @@ async function caverna(p) {
       [g.S.x, g.S.z] = [x0, z0];
       calc();
     }
-    /* missão repetida paga menos joias que a primeira */
-    g.S.mf = [];
-    const pagas = [0, 1].map(() => {
-      g.S.gem.t = 0;
-      g.S.inv = [];
-      g.S.ms = { i: 4, n: MISSOES[4].q };
-      recebeMissao();
-      return g.S.gem.t;
-    });
-    r.repete =
-      pagas.join() == [MISSOES[4].g.t || 0, REPETE[0].t].join() &&
-      limpaSave(JSON.parse(JSON.stringify(g.S))).mf.join() == '4';
-    r.repete =
-      r.repete && limpaSave({ v: 3, mf: [99, 'x', 4, 4] }).mf.join() == '4' && !limpaSave({ v: 3 }).mf.length;
+    /* Alfa da missão: se não há nenhum, um aparece, e o lugar fica na tela */
+    {
+      const L = g.mobs.filter((m) => !desl(m.hx) && !m.camp && m.t.l < 5).slice(0, 12);
+      g.S.lvl = 20;
+      [g.S.x, g.S.z] = [0, 6];
+      L.forEach((m) => revive(m, false));
+      L.forEach((m) => (m.ag = false));
+      g.S.ms = { i: MISSOES.findIndex((q) => q.tipo == 'alfa'), n: 0 };
+      eventos(2);
+      const a = alfaPerto();
+      r.alfaM = !!a && textoMissao().includes(onde(a.hx, a.hz));
+      if (a) kill(a);
+      r.alfaM = r.alfaM && missaoPronta();
+      L.forEach((m) => (m.dead = 1e9));
+      g.S.ms = null;
+      g.S.mf = [4];
+      r.mf =
+        limpaSave(JSON.parse(JSON.stringify(g.S))).mf.join() == '4' &&
+        limpaSave({ v: 3, mf: [99, 'x', 4, 4] }).mf.join() == '4' &&
+        !limpaSave({ v: 3 }).mf.length;
+    }
     /* matilha: um lobo bravo chama os de perto */
     const lb = g.mobs.filter((m) => m.t.mat);
     lb.forEach(revive);
@@ -879,7 +923,7 @@ async function caverna(p) {
     /* missão conta monstro de qualquer nível da sala */
     g.P.dead = 0;
     g.S.ms = null;
-    aceitaMissao(9);
+    g.S.ms = { i: 9, n: 0 };
     for (const m of g.mobs.filter((m) => m.t.n == MOB[11].n).slice(0, 5)) kill(m);
     r.missao = g.S.ms.n == 5 && g.mobs.filter((m) => m.t.n == MOB[11].n).length == 9;
     g.S.ms = null;
@@ -920,7 +964,8 @@ async function caverna(p) {
   ok('Onda de Corte: atravessa a fila e só ela', r.corte, r.corteT);
   ok('caixas perdidas: lugares alcançáveis e missão completa', r.caixa);
   ok('horda: fugir perde, vencer completa', r.horda);
-  ok('missão repetida paga menos joias', r.repete);
+  ok('missão do Alfa: sempre há um, com o lugar na tela', r.alfaM);
+  ok('missões feitas ficam no save', r.mf);
   ok('lobo chama a matilha', r.matilha);
   ok('missão da caverna conta todos os níveis', r.missao);
   await p.evaluate(() => {
@@ -930,7 +975,7 @@ async function caverna(p) {
     __g.S.ms = null;
     [__g.S.x, __g.S.z] = [0, 6];
     if (pan) __g.open(pan);
-    __g.open('missao');
+    __g.open('objetivos');
   });
   const cabe = () =>
     p.evaluate(() => {
@@ -940,27 +985,20 @@ async function caverna(p) {
         e.scrollHeight <= e.clientHeight + 1
       );
     });
-  const c0 = await cabe();
-  await p.click('[data-ma="2"]');
-  /* o painel só se refaz depois que o botão do mouse solta */
-  await p.waitForTimeout(80);
-  if (process.env.BENTO) await p.screenshot({ path: process.env.BENTO });
-  const c1d = await p.evaluate(() =>
-    [
-      $('pn').getBoundingClientRect().bottom,
-      $('hud').getBoundingClientRect().top,
-      $('pn').scrollHeight,
-      $('pn').clientHeight,
-      msAba,
-    ].join('/'),
-  );
-  const c1 = (await cabe()) && (await p.locator('#pn [data-ms]').count()) == 6;
-  await p.click('#pn [data-ms="12"]');
-  const c3 = await p.evaluate(() => [__g.S.ms?.i, __g.S.lvl, pan, __g.P.dead].join());
+  await p.waitForFunction(() => $('pn').querySelector('.sec p'), null, { timeout: 15000 }).catch(() => {});
+  const c0 = await cabe(),
+    c1 = await p.evaluate(() => [
+      $('pn').querySelector('.pri p')?.textContent,
+      $('pn').querySelector('.sec p')?.textContent,
+      $('obj').textContent,
+      $('qst').textContent,
+      NPC.some((n) => n.k == 'missao'),
+      $('pn').querySelectorAll('button').length,
+    ]);
   ok(
-    'Bento: abas Floresta e Caverna cabem e aceitam',
-    c0 && c1 && c3.startsWith('12,'),
-    [c0, c1, c3, c1d].join(),
+    'missões: painel e tela mostram a principal e a secundária, sem morador nem botão de aceitar',
+    c0 && c1[0] && c1[1] && /^Principal: /.test(c1[2]) && /^Secundária: /.test(c1[3]) && !c1[4] && c1[5] == 1,
+    c0 + c1.join(' | '),
   );
   await p.evaluate(() => __g.open('viajar'));
   if (process.env.MOVER) await p.screenshot({ path: process.env.MOVER });
@@ -1289,13 +1327,14 @@ async function luta(p) {
     drop(g.S.x, g.S.z, { it: g.mk('elmo', 0, 3) });
     grab();
     r.sug = g.S.gold == 40 && !drops.length && g.S.inv[0]?.s == 'elmo';
-    g.S.pts = 100;
-    const f0 = g.S.str;
-    distribui();
-    r.sug = r.sug && !g.S.pts && g.S.str == f0 + 45;
     /* a pedido do dono: nada de seta, tecla flutuante ou ajuda na tela */
     r.sem =
       !document.querySelector('#guia, #sug, kbd') && !('gd' in g.S) && typeof alvoObjetivo == 'undefined';
+    /* 100% raiz: nenhum painel explica como jogar */
+    for (const k of Object.keys(VP))
+      r.sem =
+        r.sem &&
+        !/[Aa]rraste|[Cc]lique|Botão direito|Distribuir|Se falhar|guarda relíquias/.test(VP[k].call(VP)[1]);
     g.S.cp = cpSave();
     g.S.cp[0].e = 1;
     r.sem = r.sem && /X \d+, Y \d+/.test(textoObjetivo());
@@ -1307,7 +1346,7 @@ async function luta(p) {
   ok('sequência de abates: bônus, cura a cada 10 e acaba', r.seq);
   ok('guarda: quem protege precisa cair primeiro', r.prot);
   ok('caiu: volta na entrada do território, protegido', r.volta);
-  ok('espaço pega tudo e a ficha distribui', r.sug);
+  ok('espaço pega tudo', r.sug);
   ok('sem seta nem ajuda na tela, objetivo com coordenada', r.sem);
 }
 /* resistência: joga ao acaso em todo lugar, com som e textos ligados. Nenhum erro pode aparecer */
@@ -1344,6 +1383,8 @@ async function resiste(p, passos = 2600, semente = 7) {
         camp: () => {
           const k = ri(0, CAMP.length - 1),
             e = ri(0, 5);
+          /* um território por vez: os de antes já foram vencidos */
+          for (let j = 0; j < k; j++) g.S.cp[j] = { e: 5, n: 0 };
           g.S.cp[k] = { e, n: 0 };
           limpaCamp();
           [g.S.x, g.S.z] =
@@ -1582,10 +1623,18 @@ async function bot(p) {
         () => (r[n] = true),
         () => (r[n] = false),
       );
+    /* só passar o mouse: nome e nível, sem barra e sem atacar */
+    await p.mouse.move(...lugar[0]);
+    await espera(
+      'nome',
+      () =>
+        !$('nome').hidden && /^Javali, nível \d+$/.test($('nome').textContent) && $('tg').hidden && !P.tgt,
+    );
     /* esquerdo: golpe comum, sem gastar mana, e segurando passa para o próximo */
     await p.mouse.move(...lugar[0]);
     await p.mouse.down();
     await espera('esquerdoBate', () => P.tgt == alv[0] && alv[0].hp < 1e6 && S.mp >= D.mp - 1);
+    r.semSel = await p.evaluate(() => $('tg').hidden && !('sel' in P));
     await p.evaluate(() => kill(alv[0]));
     await espera('proximo', () => P.tgt == alv[1]);
     await p.mouse.up();
@@ -1601,7 +1650,6 @@ async function bot(p) {
     const onde = await p.evaluate(() => {
       clr();
       P.act = null;
-      P.sel = null;
       drops.slice().forEach(rmDrop);
       [S.x, S.z] = [30, 34];
       Object.assign(alv[1], { x: 36, z: 31, hp: 1e6 });
@@ -1627,8 +1675,7 @@ async function bot(p) {
       const nv = S.lvl;
       S.lvl = 1;
       clr();
-      mouse = [5, 300];
-      P.sel = alv[1];
+      mouse = scr(alv[1].x, alv[1].t.s * 1.1, alv[1].z).slice(0, 2);
       usaHab(true);
       const v = P.tgt == alv[1] && !P.hab;
       S.lvl = nv;
@@ -1655,7 +1702,6 @@ async function bot(p) {
     ok('mouse: esquerdo ataca, direito usa a habilidade escolhida em 1 a 6', !mau.length, mau.join());
     await p.evaluate(() => {
       clr();
-      P.sel = null;
       for (const m of mobs) m.dead = 1e9;
       drops.slice().forEach(rmDrop);
       big('');
@@ -1938,15 +1984,11 @@ async function bot(p) {
     g.S.cav = false;
     const cv1 = MISSOES.findIndex((q) => q.cav);
     g.S.ms = null;
-    g.S.lvl = 14;
-    aceitaMissao(cv1);
-    r.cv = !g.S.ms;
     g.S.lvl = 15;
-    aceitaMissao(cv1);
+    g.S.ms = { i: cv1, n: 0 };
     for (let k = 0; k < MISSOES[cv1].q; k++) contaMissao({ t: MOB[MISSOES[cv1].m] });
-    recebeMissao();
-    aceitaMissao(cv1);
-    r.cv = r.cv && g.S.cav && !g.S.ms;
+    missoes();
+    r.cv = g.S.cav && g.S.ms?.i != cv1 && feita(cv1);
     const anda = () => {
       g.S.x = -1;
       g.S.z = 26;

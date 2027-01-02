@@ -17,11 +17,11 @@ Abra o `index.html` no navegador. Precisa de internet, porque o Three.js e as fo
 | Espaço | Pegar tudo em volta |
 | E | Esquivar (rolamento) |
 | H | Montar e desmontar do cavalo |
-| C, V, X, L, O | Ficha, mochila, ajustes, Livro de caça, objetivos |
+| C, V, X, L, O | Ficha, mochila, ajustes, Livro de caça, missões |
 | M | Mover para uma área |
 | N, B, F | Efeitos sonoros, música, tela cheia |
 
-Na vila ficam a ferreira (refino e desmanche), o mercador (compra e venda), o Bento (missões) e o baú, que guarda itens em 3 páginas.
+Na vila ficam a ferreira (refino e desmanche), o mercador (compra e venda) e o baú, que guarda itens em 3 páginas.
 
 A floresta é dividida em seis territórios, cada um de uma família de bichos. Em cada território há uma campanha: caçar, destruir os ninhos, vencer a guarda e derrotar o chefe, que solta um fragmento. Os oito fragmentos vão abrir o último chefe. Nesta versão, a campanha vale nas Teias e no Brejo.
 

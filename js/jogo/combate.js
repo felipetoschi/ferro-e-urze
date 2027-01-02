@@ -15,7 +15,6 @@ function kill(m) {
   P.trava = Math.max(P.trava, b0(m) ? 0.22 : 0.035);
   P.treme = Math.max(P.treme, b0(m) ? 0.9 : 0.22);
   if (P.tgt == m) P.tgt = null;
-  if (P.sel == m) P.sel = null;
   const l = m.t.l,
     jo = m.t.jo || 1,
     b = m.t.boss || m.t.gd == 2;
@@ -112,7 +111,6 @@ function gain(x) {
     toca('nivel') || chord([520, 660, 780]);
     const k = SK.find((k) => k.lv == S.lvl);
     if (k) log('Nova habilidade: ' + k.n, '#5fd3c0');
-    if (S.lvl == RESET) log('Você já pode resetar na Ficha (C)!', '#ffd76b');
   }
   if (S.lvl >= RESET) S.xp = Math.min(S.xp, need(RESET));
   upd();
@@ -178,9 +176,7 @@ function cast(i, ax, az) {
   P.cd[i] = recarga(i);
   if (ax == null) {
     const t =
-      P.tgt ||
-      (P.sel && hy(P.sel.x - S.x, P.sel.z - S.z) < 12 ? P.sel : null) ||
-      near(S.x, S.z, 7).sort((a, b) => hy(a.x - S.x, a.z - S.z) - hy(b.x - S.x, b.z - S.z))[0];
+      P.tgt || near(S.x, S.z, 7).sort((a, b) => hy(a.x - S.x, a.z - S.z) - hy(b.x - S.x, b.z - S.z))[0];
     if (t) {
       ax = t.x;
       az = t.z;
@@ -217,7 +213,6 @@ function cast(i, ax, az) {
     eff(ringG, S.x, S.z, 6, 0xffd76b, 0, 0.8, 0.3);
     toca('brado') || chord([200, 300, 400], 'sawtooth');
     calc();
-    log('Brado: +30% de dano e defesa por 25 s', '#ffd76b');
   }
   ui();
   return true;
@@ -229,7 +224,7 @@ function pot(k, t) {
   const L = S.inv.filter((i) => i.s == k && (t === undefined || i.t == t)).sort((a, b) => b.t - a.t),
     i = L[0];
   if (!i) {
-    return log('Acabou a poção de ' + (h ? 'vida' : 'mana') + '. O Tonho vende, na vila.', '#ff9a8d');
+    return log('Acabou a poção de ' + (h ? 'vida' : 'mana') + '.', '#ff9a8d');
   }
   /* o que já foi bebido e ainda está subindo conta: não gasta poção à toa */
   if ((h ? S.hp : S.mp) + P.hl[k] >= (h ? D.hp : D.mp)) return;
@@ -316,7 +311,7 @@ function shAtk() {
 const veloc = () => D.spd * (P.mont ? CAVALO.vel : D.run ? 1 : ANDA) * (P.len > 0 ? LENTO : 1);
 function montar() {
   if (P.dead) return;
-  if (!S.cav) return log('Você não tem cavalo. Ganhe um na missão do Bento, no nível 15.', '#ff9a8d');
+  if (!S.cav) return log('Você não tem cavalo.', '#ff9a8d');
   if (!P.mont && P.act) return;
   P.mont = !P.mont;
   eff(ringG, S.x, S.z, 1.6, 0xe0b13a, 0, 0.4, 0.2);

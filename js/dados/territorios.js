@@ -65,7 +65,7 @@ const CAMP = [
   {
     i: 0,
     bi: [0, 25, 26],
-    caca: 20,
+    caca: 10,
     pede: [1, 3, 5, 7],
     ninho: {
       n: 'Ninho de Aranhas',
@@ -88,7 +88,7 @@ const CAMP = [
   {
     i: 1,
     bi: [1, 2, 16, 27, 28],
-    caca: 30,
+    caca: 10,
     pede: [5, 9, 13, 16],
     ninho: {
       n: 'Ninho do Brejo',

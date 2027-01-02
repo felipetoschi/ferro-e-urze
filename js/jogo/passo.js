@@ -14,13 +14,13 @@ function invade() {
   evT = 300;
   if (mobs.some((m) => m.t.gd)) return;
   /* só onde já vivem os agressivos, longe da vila */
-  const L = SPOT.filter((s) => MOB[s[0]].ag),
+  const L = SPOT.filter((s) => MOB[s[0]].ag && Math.max(Math.abs(s[1]), Math.abs(s[2])) >= ANEL),
     [, x, z] = L[ri(0, L.length - 1)];
   for (let i = 0; i < 6; i++) spawn(9, x, z).tmp = 200;
   spawn(10, x, z).tmp = 200;
   const w = onde(x, z);
   if (!fast) big('Animais dourados em ' + w + '!');
-  log('Invasão dourada em ' + w + '. Eles somem em 3 minutos.', '#ffd24a');
+  log('Invasão dourada em ' + w + '.', '#ffd24a');
   toca('invasao') || chord([300, 300, 450, 600]);
 }
 function goTo(x, z, dt) {
@@ -174,7 +174,7 @@ function step(dt) {
   }
   portas();
   minera(dt);
-  eventos();
+  eventos(dt);
   campanha(dt);
   zonas(dt);
   if ((evT -= dt) < 0) invade();
@@ -311,7 +311,6 @@ function step(dt) {
       sc.remove(m.g);
       mobs.splice(i, 1);
       if (P.tgt == m) P.tgt = null;
-      if (P.sel == m) P.sel = null;
       if (hov == m) hov = null;
     }
   }

@@ -14,7 +14,6 @@ const P = {
   dead: 0,
   mont: false,
   /* bicho selecionado pelo clique esquerdo */
-  sel: null,
   rt: 0,
   stk: 0,
   hl: { poh: 0, pom: 0 },

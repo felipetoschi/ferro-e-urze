@@ -37,7 +37,6 @@ function usaHab(novo) {
     [x, z] = ground(...mouse);
   P.npc = P.pick = null;
   P.path = [];
-  if (m) P.sel = m;
   if (m != P.tgt) P.tgt = null;
   P.hab = { i, m, x, z };
 }

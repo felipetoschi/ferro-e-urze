@@ -147,10 +147,10 @@ const seg1 = (x) => String(Math.round(x * 10) / 10).replace('.', ',') + ' s',
   detSK = (i) => {
     const k = SK[i],
       mu = (k.m || 0) * D.skm;
-    return `<div class="det"><p><b>${k.n}</b> ${S.lvl < k.lv ? '' : `(tecla ${TECHAB[habs().indexOf(i)]} escolhe, botão direito usa)`}</p><p>${k.d}</p>${mu ? `<p>Dano: ${fmt(D.min * mu)} a ${fmt(D.max * mu)}</p>` : ''}<p style="color:#8fb8ff">${Math.ceil(k.mp * D.eco)} de mana, ${k.ag} de vigor</p><p>Recarga: ${seg1(recarga(i))}</p>${S.lvl < k.lv ? `<p class="no">Libera no nível ${k.lv}</p>` : ''}`;
+    return `<div class="det"><p><b>${k.n}</b> </p><p>${k.d}</p>${mu ? `<p>Dano: ${fmt(D.min * mu)} a ${fmt(D.max * mu)}</p>` : ''}<p style="color:#8fb8ff">${Math.ceil(k.mp * D.eco)} de mana, ${k.ag} de vigor</p><p>Recarga: ${seg1(recarga(i))}</p>${S.lvl < k.lv ? `<p class="no">Libera no nível ${k.lv}</p>` : ''}`;
   },
   detRL = () =>
-    `<div class="det"><p><b>Esquiva</b> (tecla E)</p><p>Rola para o lado. Nada acerta você durante o rolamento.</p><p style="color:#8fb8ff">${ROLA.ag} de vigor</p><p>Recarga: ${seg1(ROLA.cd)}</p>`;
+    `<div class="det"><p><b>Esquiva</b> </p><p style="color:#8fb8ff">${ROLA.ag} de vigor</p><p>Recarga: ${seg1(ROLA.cd)}</p>`;
 function dica(e) {
   if (dg || e.buttons) return (tip.style.display = 'none');
   const b = e.target.closest?.('.it,.gem,[data-h],[data-sl],#sk [data-k],#sk [data-rl],.dr'),
@@ -165,9 +165,7 @@ function dica(e) {
     else if (d.g) h = detG(d.g);
     else if (d.sl) {
       const a = atalho(+d.sl);
-      h = a
-        ? det({ ...a, q: qtdP(a.s, a.t) }) + '<p class="mut">Botão direito tira do atalho.</p>'
-        : '<div class="det"><p>Atalho vazio. Arraste uma poção ou pergaminho da mochila.</p>';
+      h = a ? det({ ...a, q: qtdP(a.s, a.t) }) : '<div class="det"><p>Vazio</p>';
     } else {
       const i = find(+d.i);
       h = i ? det(i) + vende(i) : '';

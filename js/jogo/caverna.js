@@ -11,7 +11,7 @@ function portas() {
   }
   const d = PORTAS[i];
   if (!l && S.lvl < CAVN) {
-    if (!P.porta) log(`${d.n} é perigosa demais. Volte no nível ${CAVN}.`, '#ff9a8d');
+    if (!P.porta) log(`Pede nível ${CAVN}.`, '#ff9a8d');
     P.porta = true;
     return;
   }
@@ -23,7 +23,6 @@ function portas() {
   toca('portal') || snd(90, 0.7, 'sine', 0.12, 50);
   if (l) return;
   big(d.t);
-  log(d.d, '#ffb35a');
 }
 
 /* chefe: S.cb guarda a hora em que ele volta */

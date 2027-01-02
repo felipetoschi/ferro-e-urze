@@ -1,4 +1,4 @@
-/* missões especiais do Bento: caixas perdidas, horda na estrada e o que elas põem no mapa */
+/* missões especiais: caixas perdidas, horda na estrada e o que elas põem no mapa */
 
 /* ===== caixas perdidas: S.ms.p lugares que faltam ===== */
 const CAIXAS = Array.from({ length: 3 }, () => {
@@ -57,7 +57,7 @@ function caixas(q) {
   spark(x, 0.8, z, 0xffd76b, 12);
   toca('bau') || snd(500, 0.15, 'triangle', 0.08, 900);
   avancaMissao();
-  if (S.ms.p.length) log(`Achou uma caixa. A próxima está em ${onde(...caixaPerto())}.`, '#ffd76b');
+  log(`Achou uma caixa: ${S.ms.n} de ${q.q}.`, '#ffd76b');
 }
 
 /* ===== horda: P.onda = { w onda atual, L bichos } ===== */
@@ -109,7 +109,7 @@ function horda(q) {
   if (!ativa || P.dead || d > HORDA.sai) {
     fimOnda();
     P.ondaF = true;
-    if (ativa) log(`A horda venceu desta vez. Volte a ${onde(...HORDA.p)} para tentar de novo.`, '#ff9a8d');
+    if (ativa) log('A horda venceu.', '#ff9a8d');
     return;
   }
   if (P.onda.L.some((m) => !m.dead)) return;
@@ -117,8 +117,10 @@ function horda(q) {
   P.onda = null;
   avancaMissao();
 }
-function eventos() {
+function eventos(dt = 0) {
+  missoes();
   const q = missao();
+  alfas(q, dt);
   caixas(q);
   horda(q);
 }

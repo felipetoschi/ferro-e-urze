@@ -41,7 +41,7 @@ const store = (i) => {
 const canEq = (i) => S.str >= reqS(i) && S.agi >= reqA(i);
 function equip(i, to) {
   if (!canEq(i)) {
-    log('Falta força ou agilidade para ' + nm(i), '#ff9a8d');
+    log('Força ou agilidade insuficiente.', '#ff9a8d');
     return;
   }
   const sl = to || slotOf(i),

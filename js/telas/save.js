@@ -95,20 +95,7 @@ function limpaSave(o) {
   for (const k of ['hp', 'mp', 'ag']) n[k] = num(o[k], 1, 1e9, 999);
   n.sk = int(o.sk, 1, SK.length - 1, 1);
   if ([0, 1, 2].includes(o.q)) n.q = o.q;
-  n.ms =
-    Number.isInteger(o.ms?.i) && MISSOES[o.ms.i]
-      ? {
-          i: o.ms.i,
-          n: int(o.ms.n, 0, MISSOES[o.ms.i].q, 0),
-          /* lugares das caixas perdidas */
-          ...(MISSOES[o.ms.i].tipo == 'caixa' && {
-            p: (Array.isArray(o.ms.p) ? o.ms.p : [])
-              .slice(0, 3)
-              .filter((c) => Array.isArray(c) && c.length == 2 && c.every((v) => Math.abs(v) < HALF))
-              .map((c) => c.map(Number)),
-          }),
-        }
-      : null;
+  n.ms = msSave(o);
   n.mf = [...new Set(Array.isArray(o.mf) ? o.mf : [])].filter((i) => Number.isInteger(i) && MISSOES[i]);
   n.atl = [0, 1, 2].map((p) => {
     const k = o.atl?.[p];

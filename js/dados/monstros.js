@@ -172,6 +172,9 @@ const MOB = [
     es: ['rabada', 'estouro', 'mergulho'],
   },
 ];
+/* a pedido do dono: do nível AGRIDE em diante, todo bicho ataca primeiro */
+const AGRIDE = 5;
+for (const m of MOB) if (m.l >= AGRIDE) m.ag = 1;
 /* animal Alfa: qualquer bicho comum pode renascer assim, com chance p. vida, dano, tam, exp e ouro multiplicam os dele;
    rel é a chance de o item dele ser relíquia */
 const ALFA = { p: 0.02, vida: 8, dano: 1.6, tam: 1.35, exp: 10, ouro: 8, rel: 0.35 };

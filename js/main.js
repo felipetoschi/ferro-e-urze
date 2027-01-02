@@ -42,6 +42,8 @@ function start(d) {
       ...o,
       gem: { ...b.gem, ...o.gem },
       cp: cpSave(o.cp),
+      ms: msSave(o),
+      mf: Array.isArray(o.mf) ? o.mf : [],
       oh: ordemHab(o.oh),
       ...musSave(o),
     };

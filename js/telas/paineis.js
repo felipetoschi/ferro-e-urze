@@ -1,7 +1,6 @@
 /* painéis */
 let ssel = null;
-let aba2 = 0,
-  msAba = 0;
+let aba2 = 0;
 const emLoja = () => pan == 'loja' || pan == 'tudo',
   produtos = () => (pan == 'tudo' ? LOJA2(aba2) : SHOP());
 function buy(n) {
@@ -130,11 +129,7 @@ const gemOk = (k, i) =>
   S.gem[k] > 0 &&
   (k == 's' ? !acc(i) && (i.o || 0) < 4 : k == 't' ? i.l < 6 : k == 'r' ? i.l > 5 && i.l < 9 : 0);
 function useGem(k, i) {
-  if (!gemOk(k, i))
-    return log(
-      k == 'n' ? 'A Chaos é usada na forja da Zefa.' : 'Essa joia não serve nesse item agora.',
-      '#ff9a8d',
-    );
+  if (!gemOk(k, i)) return log('Essa joia não serve.', '#ff9a8d');
   sel = null;
   k == 's' ? sap(i) : refine(i);
   log(msg.replace(/<[^>]+>/g, ''), msg.includes('ok') ? '#5fd3c0' : '#ff9a8d');
@@ -146,14 +141,12 @@ const det = (i) => {
     return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Leva você na hora para a vila.</p>`;
   if (isP(i))
     return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Recupera ${i.s == 'poh' ? POTV[i.t].f + ' + ' + Math.round(POTV[i.t].p * 100) + '% da vida' : Math.floor(POT[i.t].f * 0.5) + ' + ' + Math.round(POT[i.t].p * 100 + 10) + '% da mana'}</p>`;
-  const e = !!where(i),
-    o = S.eq[slotOf(i)];
-  return `<div class="det"><p><b ${i.u ? `style="color:${UNIC}"` : i.rel ? 'style="color:#7dffb0"' : ''}>${i.u ? 'Único: ' : i.rel ? 'Relíquia: ' : ''}${nm(i)}</b></p><p>${i.s == 'arma' ? 'Dano' : i.s == 'anel' ? 'Vida máxima %' : i.s == 'colar' ? 'Dano %' : 'Defesa'} ${vd(i)}${!e && o ? ` <span class="${vd(i) >= vd(o) ? 'ok' : 'no'}">(${vd(i) >= vd(o) ? '+' : ''}${vd(i) - vd(o)} que o atual)</span>` : ''}</p>${i.w ? `<p>${est(i).d}</p>` : ''}${i.u ? `<p style="color:${UNIC}">${UNICO[i.u].d}</p>` : ''}${i.s == 'manto' ? `<p>+${12 + i.l * 2}% de dano e anda mais rápido</p>` : ''}${i.o ? `<p style="color:#a6e36b">Adicional: +${i.o * 4} de ${i.s == 'arma' ? 'dano' : 'defesa'}</p>` : ''}${i.luck ? '<p class="ok">Sorte: +5% de crítico, refino mais seguro</p>' : ''}${i.rel ? `<p style="color:#7dffb0">${RELS[i.rel]}</p>` : ''}<p class="${canEq(i) ? 'mut' : 'no'}">${reqS(i) ? 'Pede força ' + reqS(i) + (reqA(i) ? ' e agilidade ' + reqA(i) : '') : 'Sem requisito'}</p>`;
+  return `<div class="det"><p><b ${i.u ? `style="color:${UNIC}"` : i.rel ? 'style="color:#7dffb0"' : ''}>${i.u ? 'Único: ' : i.rel ? 'Relíquia: ' : ''}${nm(i)}</b></p><p>${i.s == 'arma' ? 'Dano' : i.s == 'anel' ? 'Vida máxima %' : i.s == 'colar' ? 'Dano %' : 'Defesa'} ${vd(i)}</p>${i.w ? `<p>${est(i).d}</p>` : ''}${i.u ? `<p style="color:${UNIC}">${UNICO[i.u].d}</p>` : ''}${i.s == 'manto' ? `<p>+${12 + i.l * 2}% de dano e anda mais rápido</p>` : ''}${i.o ? `<p style="color:#a6e36b">Adicional: +${i.o * 4} de ${i.s == 'arma' ? 'dano' : 'defesa'}</p>` : ''}${i.luck ? '<p class="ok">Sorte: +5% de crítico, refino mais seguro</p>' : ''}${i.rel ? `<p style="color:#7dffb0">${RELS[i.rel]}</p>` : ''}<p class="${canEq(i) ? 'mut' : 'no'}">${reqS(i) ? 'Pede força ' + reqS(i) + (reqA(i) ? ' e agilidade ' + reqA(i) : '') : 'Sem requisito'}</p>`;
 };
 const refB = (i) =>
   i.l >= 11
     ? '<p class="ok">Refino máximo.</p>'
-    : `<p class="mut">+${i.l + 1}: ${Math.round(chance(i) * 100)}% de chance. Gasta ${ctx(cost(i))}. ${chance(i) >= 1 ? '' : i.l < 9 ? `Se falhar, cai para +${queda(i)}.` : `Se falhar, quebra e sobram ${pedacos(i)} pedaços.`}</p>`;
+    : `<p class="mut">+${i.l + 1}: ${Math.round(chance(i) * 100)}% de chance. Gasta ${ctx(cost(i))}.</p>`;
 const GD = {
   t: '+1 ao +6, nunca falha',
   r: '+7 ao +9, pode cair',
@@ -166,11 +159,7 @@ const gems = () =>
       (k) =>
         `<button class="gem" data-g="${k}" aria-label="${GEM[k].n}: ${GD[k]}">${gsv(k)}<em>${S.gem[k]}</em></button>`,
     )
-    .join('')}</div><p class="mut">Arraste a joia em cima do item: ${Object.keys(GEM)
-    .slice(0, 2)
-    .concat('s')
-    .map((k) => `<b style="color:${GEM[k].c}">${GEM[k].n}</b> ${GD[k]}`)
-    .join('; ')}.</p>`;
+    .join('')}</div>`;
 const grid = (L = S.inv, id = 'gr') =>
   `<div id="${id}" class="gr">${L.map((i) => ic(i, `style="left:${i.gx * 12.5}%;top:${i.gy * 12.5}%"`)).join('')}</div>`;
 let bpg = 0;
@@ -208,8 +197,8 @@ function swapB(i) {
   upd();
 }
 /* área do item escolhido: aviso, botões e ficha, sempre nesta ordem e com a mesma altura (css), para nada sair do lugar */
-const inf = (bts, h, vazio) =>
-  `<div class="inf"><div class="avi">${msg == 'rs' || msg == 'zr' ? '' : msg}</div><div class="row bts">${bts}</div>${h ? h + '</div>' : `<p class="mut">${vazio}</p>`}</div>`;
+const inf = (bts, h) =>
+  `<div class="inf"><div class="avi">${msg == 'rs' || msg == 'zr' ? '' : msg}</div><div class="row bts">${bts}</div>${h ? h + '</div>' : '<p></p>'}</div>`;
 const VP = {
   bau: () => {
     let i = find(sel);
@@ -221,40 +210,28 @@ const VP = {
         inf(
           `<button data-a="mvb" ${i ? '' : 'disabled'}>${i && inB(i) ? 'Retirar' : 'Guardar'}</button>`,
           i && det(i),
-          'Arraste de um lado para o outro. Botão direito move direto.',
         ) +
         '<!--|-->' +
         `<div class="row"><b style="flex:1">Mochila</b><button data-a="gall">Guardar tudo</button></div>` +
-        grid() +
-        '<p class="mut">Guardar tudo deixa as poções e os pergaminhos com você.</p>',
+        grid(),
     ];
   },
   ficha: () => [
     'Ficha',
-    `<p>Nível <b class="ok">${S.lvl}</b>, pontos livres: <b class="ok">${S.pts}</b> <button data-a="dist" class="${S.pts ? 'on' : ''}" ${S.pts ? '' : 'disabled'}>Distribuir por mim</button></p>` +
+    `<p>Nível <b class="ok">${S.lvl}</b>, pontos livres: <b class="ok">${S.pts}</b></p>` +
       [
-        [
-          'str',
-          'Força',
-          `dano: Força ÷ 5,5 até Força ÷ 3,7`,
-          '+10 dá cerca de +2 a +3 de dano e libera itens',
-        ],
-        [
-          'agi',
-          'Agilidade',
-          'defesa: Agilidade ÷ 3,5',
-          '+10 dá +3 de defesa, +12 de precisão e 4% de velocidade',
-        ],
-        ['vit', 'Vitalidade', 'vida: 5 por ponto', '+10 dá +50 de vida'],
-        ['ene', 'Energia', 'mana: 2,5 por ponto', '+10 dá +25 de mana e +3% nas habilidades'],
+        ['str', 'Força'],
+        ['agi', 'Agilidade'],
+        ['vit', 'Vitalidade'],
+        ['ene', 'Energia'],
       ]
         .map(
-          ([k, n, d, x]) =>
-            `<div class="row"><span><b>${n} ${S[k]}</b><br><small class="mut">${d}<br>${x}</small></span>${[1, 10, 100].map((q) => `<button data-s="${k}" data-n="${q}" ${S.pts >= (q > 10 ? q : 1) ? '' : 'disabled'}>+${q}</button>`).join('')}</div>`,
+          ([k, n]) =>
+            `<div class="row atr"><span>${n}</span><b>${fmt(S[k])}</b>${[1, 10, 100].map((q) => `<button data-s="${k}" data-n="${q}" ${S.pts >= (q > 10 ? q : 1) ? '' : 'disabled'}>+${q}</button>`).join('')}</div>`,
         )
         .join('') +
-      `<p class="mut">Cada nível dá 5 pontos; do 31 em diante, 6.</p><!--|-->` +
-      `<div class="det"><p>Dano: ${D.min} a ${D.max}</p><p>Precisão: ${fmt(D.acc)}</p><p>Defesa: ${D.def}${D.full ? ' (conjunto completo, +12%)' : ''}</p><p>Vida: ${D.hp}, mana: ${D.mp}</p><p>${D.run ? 'Correndo' : 'Andando: bota +' + BOTA_CORRE + ' ou mais faz correr'}</p><p>Ataques por segundo: ${D.as.toFixed(2).replace('.', ',')}</p><p>Crítico: ${Math.round(D.crit * 100)}%, esquiva: ${Math.round(D.dodge * 100)}%</p><p>Abates: ${fmt(S.kills)}</p></div><div class="row"><button data-a="livro">Livro de caça (L)</button></div><h2 style="font-size:24px">Reset</h2><p>No nível ${RESET}, volta ao nível 1 e zera os atributos. Fica com os itens e ganha 100 pontos por reset. Cada reset deixa os monstros mais fortes e os prêmios ${MUNDO.premio * 100}% maiores.</p><button data-a="reset" ${S.lvl < RESET ? 'disabled' : ''}>${msg == 'rs' ? 'Confirmar reset' : 'Resetar'}</button>` +
+      '<!--|-->' +
+      `<div class="det"><p>Dano: ${D.min} a ${D.max}</p><p>Precisão: ${fmt(D.acc)}</p><p>Defesa: ${D.def}${D.full ? ' (conjunto completo, +12%)' : ''}</p><p>Vida: ${D.hp}, mana: ${D.mp}</p><p>${D.run ? 'Correndo' : 'Andando'}</p><p>Ataques por segundo: ${D.as.toFixed(2).replace('.', ',')}</p><p>Crítico: ${Math.round(D.crit * 100)}%, esquiva: ${Math.round(D.dodge * 100)}%</p><p>Abates: ${fmt(S.kills)}</p></div><div class="row"><button data-a="livro">Livro de caça (L)</button></div><h2 style="font-size:24px">Reset</h2>${msg == 'rs' ? '<p class="no">Volta ao nível 1 e zera os atributos.</p>' : ''}<button data-a="reset" ${S.lvl < RESET ? 'disabled' : ''}>${msg == 'rs' ? 'Confirmar reset' : 'Resetar'}</button>` +
       (BOTOES_NIVEL
         ? `<h2 style="font-size:24px">Teste</h2><div class="row">${[1, 10].map((n) => `<button data-lv="${n}" ${S.lvl < RESET ? '' : 'disabled'}>+${n} ${n > 1 ? 'níveis' : 'nível'}</button>`).join('')}<button data-a="m100" class="${MELHORA_100 ? 'on' : ''}">Refino 100%</button></div>`
         : ''),
@@ -280,16 +257,11 @@ const VP = {
               : (where(i)
                   ? '<button data-a="uneq">Tirar</button>'
                   : `<button data-a="eq" ${canEq(i) ? '' : 'disabled'}>Equipar</button>`) +
-                `<button data-a="drop" ${where(i) ? 'disabled' : ''}>Largar</button><button data-a="ref" ${i.l < 9 && has(cost(i)) ? '' : 'disabled'}>Refinar</button><button data-a="opt" title="${chLife() * 100}% de chance de +4 no adicional, até +16.${chLife() < 1 ? ' Se falhar, zera.' : ''}" ${!acc(i) && S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Life (${chLife() * 100}%)</button>`,
-          i &&
-            det(i) + (isP(i) ? '' : refB(i) + (i.l > 8 && i.l < 11 ? '<p class="mut">Só na forja.</p>' : '')),
-          'Arraste para equipar, mover ou jogar no chão. Botão direito equipa ou usa. Poção e pergaminho também vão para os atalhos.</p><p class' +
-            gems()
-              .split('<p class')[1]
-              .replace(/<\/p>$/, ''),
+                `<button data-a="drop" ${where(i) ? 'disabled' : ''}>Largar</button><button data-a="ref" ${i.l < 9 && has(cost(i)) ? '' : 'disabled'}>Refinar</button><button data-a="opt" ${!acc(i) && S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Life (${chLife() * 100}%)</button>`,
+          i && det(i) + (isP(i) ? '' : refB(i)),
         ) +
         '<!--|-->' +
-        gems().split('<p class')[0] +
+        gems() +
         grid() +
         `<p><b>${fmt(S.gold)}</b> moedas</p>`,
     ];
@@ -302,7 +274,7 @@ const VP = {
     ];
   },
   livro: () => {
-    const tot = BONUS.map((b) => `+${Math.round((livro(b.k) - 1) * 100)}% de ${b.n}`).join(', '),
+    const tot = BONUS.map((b) => `+${Math.round((livro(b.k) - 1) * 100)}% de ${b.n}`),
       L = MOB.map((m, i) => {
         const e = estrelas(i),
           q = metaLivro(i),
@@ -312,35 +284,25 @@ const VP = {
       });
     return [
       'Livro de caça',
-      `<p class="lvt">Abates dão estrelas, e cada estrela um bônus para sempre, que o reset não apaga.</p>` +
+      `<p class="lvt">${tot.slice(0, 3).join(', ')}</p>` +
         L.slice(0, Math.floor(L.length / 2)).join('') +
         '<!--|-->' +
-        `<p class="lvt">Total: ${tot}.</p>` +
+        `<p class="lvt">${tot.slice(3).join(', ')}</p>` +
         L.slice(Math.floor(L.length / 2)).join(''),
     ];
   },
+  /* missão principal à esquerda, secundária à direita */
   objetivos: () => {
-    const bloco = (t, i) => {
-      const k = CAMP.findIndex((c) => c.i == i),
-        s = S.cp[k],
-        v = s?.e > 4;
-      return `<div class="obj"><b class="${v ? 'ok' : ''}">${t.n}</b> <small class="mut">nível ${t.nv[0]} a ${t.nv[1]}, ${t.b}</small><br><small>${
-        !s
-          ? '<span class="mut">Chefe na próxima versão.</span>'
-          : v
-            ? `<span style="color:${CAMP[k].frag[1]}">◆ ${CAMP[k].frag[0]}</span>. O chefe volta a cada ${VOLTA} min.`
-            : `Missão ${Math.min(4, s.e + 1)} de 4: ${textoCamp(k)}.`
-      }</small></div>`;
-    };
+    const bloco = (c, n, t, g) =>
+        `<div class="ms ${c}"><h2>${n}</h2>${t ? `<p>${curto(t)}</p><p class="mut">Prêmio: ${g}</p>` : ''}</div>`,
+      a = principal(),
+      q = missao();
     return [
-      'Objetivos',
-      `<p class="obt"><b>Junte os ${FRAGS} fragmentos para abrir o portão do último chefe.</b> Você tem ${fragmentos()}.</p>` +
-        TERR.slice(0, 4).map(bloco).join('') +
+      'Missões',
+      bloco('pri', 'Principal', a?.t, a?.g) +
+        `<p>Fragmentos ${fragmentos()}/${FRAGS}</p>` +
         '<!--|-->' +
-        '<p class="obt">Em cada território: cace, destrua os ninhos, vença a guarda e derrote o chefe. Não precisa aceitar.</p>' +
-        TERR.slice(4)
-          .map((t, i) => bloco(t, i + 4))
-          .join(''),
+        bloco('sec', 'Secundária', q && textoMissao(), q && premioMissao(q)),
     ];
   },
   viajar: () => [
@@ -353,24 +315,6 @@ const VP = {
         )
         .join(''),
   ],
-  missao: () => {
-    const a = missao(),
-      L = MISSOES.map((q, i) => [q, i]).filter(([q]) => abaMissao(q) == msAba && !(q.cav && S.cav));
-    return [
-      'Bento, o caçador',
-      `<div class="mat">${
-        a
-          ? `<div class="det"><p><b>${tituloMissao(a)}</b><br><small class="mut">${missaoPronta() ? 'Missão cumprida.' : 'Agora: ' + textoMissao() + '.'}</small></p><div class="row"><button data-ms="ok" ${missaoPronta() ? '' : 'disabled'}>Receber recompensa</button>${missaoPronta() ? '' : '<button data-ms="no">Desistir</button>'}</div></div>`
-          : '<p>Escolha uma missão. Dá para repetir quantas vezes quiser, menos a do cavalo. As joias grandes são da primeira vez. Dão também um item de +0 a +6.</p>' +
-            msg
-      }</div>` +
-        `<div class="row abas">${MSABAS.map((n, i) => `<button data-ma="${i}" class="${msAba == i ? 'on' : ''}">${n}</button>`).join('')}</div>` +
-        L.map(
-          ([q, i], n) =>
-            `<div class="row"><span><b>${tituloMissao(q)}</b><br><small class="mut">pede nível ${nivelMissao(q)}${q.tipo ? '. ' + ESPECIAL[q.tipo][1] : ', ' + ondeMob(q.m)}<br>${premioMissao(q)}</small></span><button data-ms="${i}" class="${S.ms?.i == i ? 'on' : ''}" ${S.ms || S.lvl < nivelMissao(q) ? 'disabled' : ''}>${S.ms?.i == i ? 'Ativa' : 'Aceitar'}</button></div>${n == (L.length > 5 ? 2 : 1) ? '<!--|-->' : ''}`,
-        ).join(''),
-    ];
-  },
   tudo: () => VP.loja(),
   loja: () => {
     const i = S.inv.find((i) => i.id == sel),
@@ -395,11 +339,10 @@ const VP = {
               ? `<button data-a="sell">Vender por ${fmt(price(i))}</button>`
               : '',
           h ? detP(h) : i && det(i),
-          'Para vender, arraste o item até a banca ou clique nele com o botão direito. Para comprar, clique no produto.',
         ) +
         '<!--|-->' +
         grid() +
-        `<div class="row"><button data-a="junk">Vender comuns</button><small class="mut">guarda relíquias, sorte, adicional e +4 ou mais</small></div>`,
+        `<div class="row"><button data-a="junk">Vender comuns</button></div>`,
     ];
   },
   forja: () => {
@@ -407,30 +350,29 @@ const VP = {
     if (i && isP(i)) i = null;
     return [
       'Zefa, a ferreira',
-      `<p><b>${fmt(S.gold)}</b> moedas, <b>${fmt(S.ped)}</b> pedaços. ${MELHORA_100 ? 'Modo de teste: nada falha.' : 'A partir do +10, o que falha quebra.'}</p>` +
-        gems().split('<p class')[0] +
+      `<p><b>${fmt(S.gold)}</b> moedas, <b>${fmt(S.ped)}</b> pedaços${MELHORA_100 ? ' (refino 100%)' : ''}</p>` +
+        gems() +
         `<div class="row jun"><span>Juntar pedaços</span>${Object.keys(JUNTA)
           .map(
             (k) =>
-              `<button data-ju="${k}" title="${JUNTA[k]} pedaços viram 1 ${GEM[k].n}" ${S.ped < JUNTA[k] ? 'disabled' : ''}>${GEM[k].n} ${JUNTA[k]}</button>`,
+              `<button data-ju="${k}" ${S.ped < JUNTA[k] ? 'disabled' : ''}>${GEM[k].n} ${JUNTA[k]}</button>`,
           )
           .join('')}</div>` +
         inf(
-          `<button data-a="fref" ${i && i.l < 11 && has(cost(i)) ? '' : 'disabled'}>Refinar</button><button data-a="man" ${i && i.s != 'manto' && !acc(i) && i.l >= 4 && S.gem.n ? '' : 'disabled'}>Fazer manto</button><button data-a="sell" ${i && S.inv.includes(i) ? '' : 'disabled'}>Vender${i && S.inv.includes(i) ? ' ' + fmt(price(i)) : ''}</button></div><div class="row bts"><button data-a="desm" ${i && S.inv.includes(i) ? '' : 'disabled'}>Desmanchar${i && S.inv.includes(i) ? ': ' + pedacos(i) + ' pedaços' : ''}</button><button data-a="trel" title="Sorteia outro bônus para a relíquia" ${i?.rel && has(trocaC(i)) ? '' : 'disabled'}>Trocar bônus</button>`,
+          `<button data-a="fref" ${i && i.l < 11 && has(cost(i)) ? '' : 'disabled'}>Refinar</button><button data-a="man" ${i && i.s != 'manto' && !acc(i) && i.l >= 4 && S.gem.n ? '' : 'disabled'}>Fazer manto</button><button data-a="sell" ${i && S.inv.includes(i) ? '' : 'disabled'}>Vender${i && S.inv.includes(i) ? ' ' + fmt(price(i)) : ''}</button></div><div class="row bts"><button data-a="desm" ${i && S.inv.includes(i) ? '' : 'disabled'}>Desmanchar${i && S.inv.includes(i) ? ': ' + pedacos(i) + ' pedaços' : ''}</button><button data-a="trel" ${i?.rel && has(trocaC(i)) ? '' : 'disabled'}>Trocar bônus</button>`,
           i &&
             det(i) +
               refB(i) +
-              (i.rel ? `<p class="mut">Trocar o bônus da relíquia gasta ${ctx(trocaC(i))}.</p>` : '') +
+              (i.rel ? `<p class="mut">Trocar bônus: ${ctx(trocaC(i))}</p>` : '') +
               (i.s != 'manto' && !acc(i)
-                ? `<p class="mut">Manto de Urze: sacrifica este item e 1 Chaos. ${i.l < 4 ? 'O item precisa ser +4 ou mais.' : mch(i) + '% de chance' + (MELHORA_100 ? '.' : '; se falhar, perde os dois.')}</p>`
+                ? `<p class="mut">Manto: 1 Chaos${i.l < 4 ? ', pede +4' : ', ' + mch(i) + '% de chance'}</p>`
                 : ''),
-          'Escolha o item.',
         ) +
         `<!--|--><div id="eq">${Object.values(S.eq)
           .map((i) => ic(i))
           .join('')}</div>` +
         grid() +
-        `<div class="row"><button data-a="dcom">Desmanchar comuns</button><small class="mut">guarda relíquias, sorte, adicional e +4 ou mais</small></div>`,
+        `<div class="row"><button data-a="dcom">Desmanchar comuns</button></div>`,
     ];
   },
 };
@@ -440,7 +382,7 @@ function open(k) {
   pan = pan == k ? null : k;
   toca(pan ? (k == 'bau' ? 'bau' : 'abre') : antes == 'bau' ? 'baufecha' : 'fecha');
   sel = fsel = ssel = null;
-  msg = '';
+  msg = uiMs = '';
   show();
 }
 let pdn = false,
@@ -497,10 +439,6 @@ $('pn').onclick = (e) => {
   const d = b.dataset,
     i = find(pan == 'forja' ? fsel : sel);
   if (msg == 'zr' && d.a != 'zero') msg = '';
-  if (d.ms) {
-    msg = '';
-    return d.ms == 'ok' ? recebeMissao() : d.ms == 'no' ? desisteMissao() : aceitaMissao(+d.ms);
-  }
   if (d.i) {
     pan == 'forja' ? (fsel = +d.i) : (sel = +d.i);
     ssel = null;
@@ -537,10 +475,6 @@ $('pn').onclick = (e) => {
     return show();
   }
   if (d.w) return travel(+d.w);
-  if (d.ma) {
-    msAba = +d.ma;
-    return show();
-  }
   if (d.h) {
     ssel = +d.h;
     sel = null;
@@ -548,10 +482,7 @@ $('pn').onclick = (e) => {
   }
   if (d.y) return buy(+d.y);
   if (d.ju) return juntaPedacos(d.ju);
-  if (d.g) {
-    if (d.g == 't' || d.g == 'r' || d.g == 's') log('Arraste a joia em cima do item.');
-    return;
-  }
+  if (d.g) return;
   if (d.u) {
     bpg = +d.u;
     sel = null;
@@ -560,7 +491,6 @@ $('pn').onclick = (e) => {
   const a = d.a;
   if (a == 'x') return open(pan);
   if (a == 'livro') return open('livro');
-  if (a == 'dist') return distribui();
   if (a == 'm100') {
     MELHORA_100 = BOTOES_NIVEL && !MELHORA_100;
     return show();
@@ -671,17 +601,3 @@ $('pn').onclick = (e) => {
     upd();
   }
 };
-/* pontos de nível, na proporção de um cavaleiro equilibrado */
-const RECEITA = { str: 0.45, agi: 0.2, vit: 0.3, ene: 0.05 };
-function distribui() {
-  const n = S.pts;
-  for (const k in RECEITA) {
-    const q = Math.min(S.pts, Math.round(n * RECEITA[k]));
-    S[k] += q;
-    S.pts -= q;
-  }
-  S.str += S.pts;
-  S.pts = 0;
-  toca('nivel');
-  upd();
-}

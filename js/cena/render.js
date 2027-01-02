@@ -214,7 +214,7 @@ function trailUp() {
 const mobs = [];
 /* l: nível diferente do normal (na caverna ele sobe conforme entra); ex: o que mais muda no bicho */
 const spawn = (ti, hx, hz, l, ex) => {
-  const t = l ? { ...MOB[ti], l, ...ex } : MOB[ti],
+  const t = l ? { ...MOB[ti], l, ag: +(l >= AGRIDE), ...ex } : MOB[ti],
     b = beast(t),
     m = { t, ...b, hx, hz, el: false };
   mobs.push(m);
@@ -247,10 +247,7 @@ function poeAlfa(m) {
   m.halo.scale.setScalar(1.7);
   m.g.add(m.halo);
   if (tm > 2 && lado(m.hx) == lado(S.x))
-    log(
-      `${nomeMob(m)} apareceu${m.t.cav ? ' na caverna' : ' em ' + onde(m.hx, m.hz)}: mais forte, com prêmio melhor.`,
-      UNIC,
-    );
+    log(`${nomeMob(m)} apareceu${m.t.cav ? ' na caverna' : ' em ' + onde(m.hx, m.hz)}.`, UNIC);
 }
 /* o reset mudou, ou entrou outro personagem: quem está vivo ganha a força certa */
 function arrumaMundo() {

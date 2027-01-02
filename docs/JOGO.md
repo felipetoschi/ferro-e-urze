@@ -31,7 +31,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | Tecla | Ação |
 | --- | --- |
 | WASD | Andar |
-| Botão esquerdo | Andar, atacar o monstro com o golpe comum, pegar item e falar com morador. Segurando em um monstro, passa para o próximo |
+| Botão esquerdo | Andar, atacar o monstro com o golpe comum, pegar item e falar com morador. Nada é selecionado: o mouse em cima do monstro mostra o nome e o nível. Segurando em um monstro, passa para o próximo |
 | Botão direito | Usar a habilidade escolhida no monstro sob o mouse (chega perto, se preciso); sem ele, no que você está atacando ou na direção do mouse. Segurando, repete. Antes da primeira habilidade, dá o golpe comum |
 | Shift (segurar) | Atacar o mais perto |
 | 1 a 6 | Escolher a habilidade do botão direito. Clicar na barra também escolhe, e arrastar uma em cima da outra troca as teclas |
@@ -127,9 +127,9 @@ O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Aranha Pequena | 1 | 31 | 7 a 11 | 11 | 10 | Passivo | Perto | Teias, 16 lugares |
 | Sapo do Brejo | 3 | 53 | 12 a 19 | 20 | 20 | Passivo | Perto | Brejo, 10 lugares |
-| Cobra Verde | 5 | 79 | 18 a 27 | 40 | 30 | Passivo | À distância (5,5) | Brejo, 12 lugares |
+| Cobra Verde | 5 | 79 | 18 a 27 | 40 | 30 | Ataca primeiro | À distância (5,5) | Brejo, 12 lugares |
 | Lobo Cinzento | 7 a 12 | 109 | 23 a 34 | 68 | 40 | Ataca primeiro | Perto | Alcateia, 39 lugares |
-| Javali | 9 a 12 | 143 | 28 a 42 | 107 | 50 | Passivo | Perto | Campo, 14 lugares |
+| Javali | 9 a 12 | 143 | 28 a 42 | 107 | 50 | Ataca primeiro | Perto | Campo, 14 lugares |
 | Onça-Pintada | 11 a 13 | 181 | 33 a 50 | 155 | 60 | Ataca primeiro | Perto | Savana, 17 lugares |
 | Leão | 13 a 15 | 223 | 39 a 58 | 212 | 70 | Ataca primeiro | Perto | Savana, 15 lugares |
 | Urso Pardo | 15 a 19 | 269 | 44 a 66 | 280 | 80 | Ataca primeiro | Perto | Mata dos Ursos, 40 lugares |
@@ -140,25 +140,25 @@ O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são
 | Escorpião | 26 a 31 | 1.065 | 122 a 184 | 950 | 145 | Ataca primeiro | Perto | Caverna, sala 2 |
 | Aranha-Rainha | 32 a 38 | 1.519 | 199 a 298 | 1.480 | 180 | Ataca primeiro | À distância (5,5) | Caverna, sala 3 |
 | Verme de Pedra | 40 | 26.004 | 242 a 364 | 48.250 | 4.100 | Ataca primeiro | Perto | Caverna, covil do verme |
-| Búfalo do Banhado | 15 a 17 | 319 | 49 a 74 | 356 | 90 | Passivo | Perto | Campo, 18 lugares |
+| Búfalo do Banhado | 15 a 17 | 319 | 49 a 74 | 356 | 90 | Ataca primeiro | Perto | Campo, 18 lugares |
 | Jacaré-Açu | 19 | 373 | 54 a 82 | 443 | 100 | Ataca primeiro | Perto | Brejo, 14 lugares |
 | Centopeia de Brasa | 41 a 45 | 2.133 | 248 a 372 | 2.228 | 220 | Ataca primeiro | Perto | Caverna, sala 4 |
 | Toupeira Cega | 45 a 48 | 2.479 | 270 a 405 | 2.660 | 240 | Ataca primeiro | Perto | Caverna, sala 4 |
-| Carneiro da Serra | 20 a 25 | 739 | 71 a 107 | 590 | 207 | Passivo | Perto | Serra, sopé |
+| Carneiro da Serra | 20 a 25 | 739 | 71 a 107 | 590 | 207 | Ataca primeiro | Perto | Serra, sopé |
 | Lobo Branco | 26 a 31 | 1.065 | 122 a 184 | 950 | 261 | Ataca primeiro | Perto | Serra, sopé |
-| Alce | 32 a 36 | 1.449 | 187 a 280 | 1.397 | 315 | Passivo | Perto | Serra, campo gelado |
+| Alce | 32 a 36 | 1.449 | 187 a 280 | 1.397 | 315 | Ataca primeiro | Perto | Serra, campo gelado |
 | Leopardo-das-Neves | 38 a 43 | 1.891 | 231 a 347 | 1.930 | 369 | Ataca primeiro | Perto | Serra, garganta |
 | Urso Branco | 45 a 48 | 2.479 | 270 a 405 | 2.660 | 432 | Ataca primeiro | Perto | Serra, topo |
 | Alce Ancestral | 48 | 35.332 | 289 a 434 | 69.370 | 4.900 | Ataca primeiro | Perto | Serra, topo |
 | Aranha-Tecelã | 3 | 53 | 12 a 19 | 20 | 20 | Passivo | À distância (5,5) | Teias, 18 lugares |
-| Aranha-Saltadora | 5 | 79 | 18 a 27 | 40 | 30 | Passivo | Perto | Teias, 18 lugares |
-| Sapo-Boi | 9 | 143 | 28 a 42 | 107 | 50 | Passivo | Perto | Brejo, 14 lugares |
-| Sucuri | 13 | 223 | 39 a 58 | 212 | 70 | Passivo | Perto | Brejo, 12 lugares |
+| Aranha-Saltadora | 5 | 79 | 18 a 27 | 40 | 30 | Ataca primeiro | Perto | Teias, 18 lugares |
+| Sapo-Boi | 9 | 143 | 28 a 42 | 107 | 50 | Ataca primeiro | Perto | Brejo, 14 lugares |
+| Sucuri | 13 | 223 | 39 a 58 | 212 | 70 | Ataca primeiro | Perto | Brejo, 12 lugares |
 | Aranha-Mãe | 8 | 2.772 | 19 a 29 | 1.041 | 900 | Ataca primeiro | Perto | Toca, X 194, Y 168 |
 | Jacaré Ancião | 18 | 7.612 | 35 a 53 | 4.785 | 1.900 | Ataca primeiro | Perto | Toca, X 22, Y 234 |
 
 - **Lugares:** são 257 monstros na floresta, cada um no território da sua família. Renascem perto do seu ponto em 5 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
-- **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
+- **Área segura em volta da vila:** a invasão dourada só nasce a 50 ou mais do centro. Do nível 5 em diante, todo bicho ataca primeiro; abaixo disso, só se defende.
 - **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
 - **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
 
@@ -504,7 +504,7 @@ Na Ficha, o botão de teste "Refino 100%" faz tudo dar certo até recarregar a p
 | Luvas de Couro | 200 |
 | Botas de Couro | 200 |
 
-**Cavalo:** não se vende e não cai de monstro. É o prêmio de uma missão do Bento, no nível 15 (veja Missões). H monta e desmonta. Anda 60% mais rápido; atacar, usar habilidade ou cair desmonta.
+**Cavalo:** não se vende e não cai de monstro. É o prêmio de uma missão secundária, no nível 15 (veja Missões). H monta e desmonta. Anda 60% mais rápido; atacar, usar habilidade ou cair desmonta.
 
 **Nina, a colecionadora** (vila, perto da saída sul): vende armas, armaduras e acessórios. As duas lojas só vendem até a armadura de Couro e a arma do mesmo nível, a de Madeira. Joias só vêm de monstros e missões.
 
@@ -565,8 +565,8 @@ Em cada território, na ordem e sem precisar aceitar com ninguém:
 
 | Território | Caça | Ninhos | Guarda | Chefe | Toca |
 | --- | --- | --- | --- | --- | --- |
-| Teias | 20 | X 171, Y 101<br>X 90, Y 96<br>X 92, Y 165<br>X 161, Y 166 | 4× Guardiã das Teias, nível 6 | Aranha-Mãe, nível 8 | X 194, Y 168 |
-| Brejo | 30 | X 64, Y 170<br>X 44, Y 202<br>X 76, Y 220<br>X 22, Y 180 | 3× Guarda do Brejo, nível 14 | Jacaré Ancião, nível 18 | X 22, Y 234 |
+| Teias | 10 | X 171, Y 101<br>X 90, Y 96<br>X 92, Y 165<br>X 161, Y 166 | 4× Guardiã das Teias, nível 6 | Aranha-Mãe, nível 8 | X 194, Y 168 |
+| Brejo | 10 | X 64, Y 170<br>X 44, Y 202<br>X 76, Y 220<br>X 22, Y 180 | 3× Guarda do Brejo, nível 14 | Jacaré Ancião, nível 18 | X 22, Y 234 |
 
 - **Prêmio das três primeiras missões:** 400, 800 e 1.200 moedas em Teias; 2.500, 5.000 e 7.500 moedas em Brejo, mais 1 Bless cada.
 - **Chefes:** a mordida é fraca, mas os golpes com aviso no chão valem 3 vezes mais. Com metade da vida, e de novo com um quarto, entram em fúria: chamam crias e atacam mais vezes. Dão 1 relíquia garantida e joias, e voltam 5 minutos depois.
@@ -601,55 +601,53 @@ Os arquivos são carregados em ordem pelo `index.html` e compartilham as mesmas 
 
 ## 14. Missões
 
-O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de avisos (X 122, Y 131). Uma missão por vez; dá para desistir e para repetir quantas vezes quiser, menos a do cavalo. O andamento aparece no canto de cima.
+Há sempre duas missões, que aparecem e pagam sozinhas: uma **principal** e uma **secundária**. Ninguém aceita nem entrega nada. Nenhuma pede mais de 10 bichos, e cada uma só acontece uma vez. As duas ficam na tela e no botão Missões (O).
 
-| Abater | Quantidade | Pede nível | Moedas | Prêmio |
-| --- | --- | --- | --- | --- |
-| Aranha Pequena | 10 | 1 | 200 | 1× Bless |
-| Sapo do Brejo | 12 | 1 | 480 | 2× Bless |
-| Cobra Verde | 12 | 2 | 720 | 2× Bless |
-| Lobo Cinzento | 15 | 4 | 1.200 | 2× Bless, 1× Soul |
-| Javali | 15 | 6 | 1.500 | 3× Bless, 1× Soul |
-| Onça-Pintada | 15 | 8 | 1.800 | 3× Bless, 2× Soul |
-| Leão | 18 | 10 | 2.500 | 3× Soul, 1× Life |
-| Urso Pardo | 20 | 12 | 3.200 | 3× Soul, 1× Life, 1× Chaos |
-| Mamute Ancestral | 1 | 12 | 4.000 | 3× Bless, 3× Soul, 2× Life, 2× Chaos |
-| Morcego Gigante | 20 | 20 | 6.000 | 3× Bless, 3× Soul, 1× Life, 1× Chaos |
-| Escorpião | 20 | 25 | 8.000 | 4× Soul, 2× Life, 1× Chaos |
-| Aranha-Rainha | 20 | 32 | 11.000 | 5× Soul, 3× Life, 2× Chaos |
-| Verme de Pedra | 1 | 37 | 20.000 | 5× Soul, 4× Life, 4× Chaos |
-| Urso Pardo | 25 | 15 | - | 1 cavalo (uma vez só) |
-| Búfalo do Banhado | 20 | 14 | 3.800 | 3× Bless, 3× Soul, 1× Life |
-| Jacaré-Açu | 20 | 16 | 4.800 | 4× Soul, 2× Life, 1× Chaos |
-| Centopeia de Brasa | 20 | 40 | 15.000 | 5× Soul, 4× Life, 2× Chaos |
-| Toupeira Cega | 20 | 44 | 20.000 | 6× Soul, 4× Life, 3× Chaos |
-| Carneiro da Serra | 20 | 20 | 9.000 | 3× Bless, 3× Soul, 1× Life |
-| Lobo Branco | 20 | 25 | 12.000 | 3× Bless, 4× Soul, 1× Life, 1× Chaos |
-| Alce | 20 | 31 | 16.000 | 4× Soul, 2× Life, 2× Chaos |
-| Leopardo-das-Neves | 20 | 37 | 22.000 | 5× Soul, 3× Life, 2× Chaos |
-| Urso Branco | 20 | 44 | 30.000 | 6× Soul, 3× Life, 3× Chaos |
-| Alce Ancestral | 1 | 45 | 30.000 | 5× Soul, 4× Life, 4× Chaos |
+**Principal:** a campanha, um território por vez (seção 12). Depois dela, os chefes:
 
-**Especiais:**
+| Chefe | Nível | Moedas | Joias |
+| --- | --- | --- | --- |
+| Mamute Ancestral | 12 | 4.000 | 3× Bless, 3× Soul, 2× Life, 2× Chaos |
+| Verme de Pedra | 37 | 20.000 | 5× Soul, 4× Life, 4× Chaos |
+| Alce Ancestral | 45 | 30.000 | 5× Soul, 4× Life, 4× Chaos |
 
-| Missão | Como fazer | Pede nível | Moedas | Prêmio |
-| --- | --- | --- | --- | --- |
-| Achar 3 caixas perdidas | A missão em andamento mostra o lugar da mais perto. | 3 | 900 | 2× Bless, 1× Soul |
-| Abater 1 animal Alfa | Qualquer um, em qualquer lugar. As mensagens avisam quando aparece. | 5 | 2.500 | 2× Bless, 2× Soul, 1× Life |
-| Vencer a horda | Vá ao ponto na estrada do norte e vença 3 ondas sem cair nem fugir. | 10 | 5.000 | 3× Bless, 2× Soul, 2× Life, 1× Chaos |
-| Quebrar 5 veios de minério | Na caverna: fique parado ao lado do veio. | 20 | 6.000 | 4× Bless, 2× Soul, 2× Life |
+**Secundárias:** vem a de nível mais alto que o jogador alcança, sem repetir os bichos da principal quando dá. As que ficaram para trás vêm depois.
 
-A horda começa em X 128, Y 88, com ondas de 4, 5, 6 bichos perto do seu nível; o último grupo traz um Alfa. Cair ou se afastar mais de 26 perde a tentativa, não a missão. Nas especiais, o item do prêmio segue o nível do jogador. Os lugares das caixas são sorteados a cada vez.
+| Missão | Nível | Moedas | Prêmio |
+| --- | --- | --- | --- |
+| Abater 10 Aranha Pequena | 1 | 200 | 1× Bless |
+| Abater 10 Sapo do Brejo | 1 | 480 | 2× Bless |
+| Abater 10 Cobra Verde | 2 | 720 | 2× Bless |
+| Achar 3 caixas perdidas | 3 | 900 | 2× Bless, 1× Soul |
+| Abater 10 Lobo Cinzento | 4 | 1.200 | 2× Bless, 1× Soul |
+| Abater 1 animal Alfa | 5 | 2.500 | 2× Bless, 2× Soul, 1× Life |
+| Abater 10 Javali | 6 | 1.500 | 3× Bless, 1× Soul |
+| Abater 10 Onça-Pintada | 8 | 1.800 | 3× Bless, 2× Soul |
+| Abater 10 Leão | 10 | 2.500 | 3× Soul, 1× Life |
+| Vencer a horda | 10 | 5.000 | 3× Bless, 2× Soul, 2× Life, 1× Chaos |
+| Abater 10 Urso Pardo | 12 | 3.200 | 3× Soul, 1× Life, 1× Chaos |
+| Abater 10 Búfalo do Banhado | 14 | 3.800 | 3× Bless, 3× Soul, 1× Life |
+| Abater 10 Urso Pardo | 15 | - | 1 cavalo |
+| Abater 10 Jacaré-Açu | 16 | 4.800 | 4× Soul, 2× Life, 1× Chaos |
+| Abater 10 Morcego Gigante | 20 | 6.000 | 3× Bless, 3× Soul, 1× Life, 1× Chaos |
+| Abater 10 Carneiro da Serra | 20 | 9.000 | 3× Bless, 3× Soul, 1× Life |
+| Quebrar 5 veios de minério | 20 | 6.000 | 4× Bless, 2× Soul, 2× Life |
+| Abater 10 Escorpião | 25 | 8.000 | 4× Soul, 2× Life, 1× Chaos |
+| Abater 10 Lobo Branco | 25 | 12.000 | 3× Bless, 4× Soul, 1× Life, 1× Chaos |
+| Abater 10 Alce | 31 | 16.000 | 4× Soul, 2× Life, 2× Chaos |
+| Abater 10 Aranha-Rainha | 32 | 11.000 | 5× Soul, 3× Life, 2× Chaos |
+| Abater 10 Leopardo-das-Neves | 37 | 22.000 | 5× Soul, 3× Life, 2× Chaos |
+| Abater 10 Centopeia de Brasa | 40 | 15.000 | 5× Soul, 4× Life, 2× Chaos |
+| Abater 10 Toupeira Cega | 44 | 20.000 | 6× Soul, 4× Life, 3× Chaos |
+| Abater 10 Urso Branco | 44 | 30.000 | 6× Soul, 3× Life, 3× Chaos |
 
-As joias da tabela são da primeira vez. Quem repete ganha 1× Bless (nos chefes, 1× Bless, 1× Soul, 1× Chaos), além das moedas e do item.
+A horda começa em X 128, Y 88, com ondas de 2, 3, 5 bichos perto do seu nível; o último grupo traz um Alfa. Cair ou se afastar mais de 26 perde a tentativa, não a missão. Nas especiais, o item do prêmio segue o nível do jogador. Os lugares das caixas são sorteados. Na missão do Alfa, se não houver nenhum vivo, um bicho da floresta vira Alfa.
 
-Toda missão, menos a do cavalo, dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino:
+Toda missão, menos a do cavalo e as da campanha, dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino. Com a mochila cheia, ele cai no chão.
 
 | +0 | +1 | +2 | +3 | +4 | +5 | +6 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 25% | 20% | 17% | 14% | 11% | 8% | 5% |
-
-O painel do Bento tem cinco abas: Floresta, 11+ (floresta do nível 11 em diante), Caverna, Serra e Especiais.
 
 ## 15. Caverna
 
@@ -677,9 +675,9 @@ Outro caminho do nível 20 ao 50, ao ar livre. A entrada fica no fim da estrada 
 
 | Trecho | Monstro | Nível | Quantos | Ataca primeiro |
 | --- | --- | --- | --- | --- |
-| Sopé | Carneiro da Serra | 20 a 25 | 12 | Não |
+| Sopé | Carneiro da Serra | 20 a 25 | 12 | Sim |
 | Sopé | Lobo Branco | 26 a 31 | 9 | Sim |
-| Campo Gelado | Alce | 32 a 36 | 7 | Não |
+| Campo Gelado | Alce | 32 a 36 | 7 | Sim |
 | Garganta | Leopardo-das-Neves | 38 a 43 | 11 | Sim |
 | Topo | Urso Branco | 45 a 48 | 7 | Sim |
 | Topo | Alce Ancestral | 48 | 1 | Sim |

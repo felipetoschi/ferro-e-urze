@@ -3,8 +3,7 @@ const veioPronto = (i) => !(S.ve[i] > Date.now());
 function arrumaVeios() {
   VEIOS.forEach((v, i) => (v.p.visible = veioPronto(i)));
 }
-let tVeio = 0,
-  avisoVeio = false;
+let tVeio = 0;
 function minera(dt) {
   if (!naCav(S.x)) return;
   if ((tVeio -= dt) < 0) {
@@ -18,8 +17,6 @@ function minera(dt) {
     return;
   }
   const v = VEIOS[i];
-  if (!avisoVeio) log('Veio de minério: fique parado ao lado para quebrar.', '#ffd76b');
-  avisoVeio = true;
   P.mina += dt;
   P.mont = false;
   P.rot = Math.atan2(v.x - S.x, v.z - S.z);
@@ -35,7 +32,7 @@ function minera(dt) {
   const n = Math.round(MINA.ped[v.sala] * (0.7 + R() * 0.6));
   S.ped += n;
   float(S.x, 3.2, S.z, `+${n} pedaços`, '#ffd76b');
-  log(`O veio deu ${n} pedaços. Junte com a Zefa para fazer joias.`, '#ffd76b');
+  log(`O veio deu ${n} pedaços.`, '#ffd76b');
   if (R() < MINA.joia) drop(S.x, S.z, { gem: 'trsn'[ri(0, 3)] });
   toca('brilha');
   if (missao()?.tipo == 'veio' && !missaoPronta()) avancaMissao();

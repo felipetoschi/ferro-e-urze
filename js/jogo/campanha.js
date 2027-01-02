@@ -45,20 +45,39 @@ const faltaNivel = (k) => {
     n = CAMP[k].pede[s.e] || 0;
   return S.lvl < n ? n : 0;
 };
-/* o que fazer agora: o território em que se está; fora deles, o primeiro que falta */
-function objetivo() {
-  const t = terrAqui();
-  let k = CAMP.findIndex((c, k) => c.i == t && S.cp[k].e < 5);
-  if (k < 0) k = S.cp.findIndex((s) => s.e < 5);
-  return k;
+/* um território por vez, na ordem de CAMP; -1 quando acabou */
+const campAtual = () => S.cp.findIndex((s) => s.e < 5);
+/* missão principal: nome do lugar, o que fazer e o prêmio */
+function principal() {
+  const k = campAtual();
+  if (k >= 0) {
+    const c = CAMP[k],
+      e = S.cp[k].e,
+      nv = faltaNivel(k);
+    return {
+      n: TERR[c.i].n,
+      t: textoCamp(k) + (nv ? `, nível ${nv}` : ''),
+      g:
+        e < 3
+          ? `${fmt(c.o * (e + 1))} moedas, 1 ${GEM.t.n}`
+          : e == 3
+            ? `relíquia, 1 item, 3 joias e o ${c.frag[0]}`
+            : c.frag[0],
+    };
+  }
+  const i = chefeVez();
+  if (i === undefined) return null;
+  const q = MISSOES[i],
+    nv = nivelMissao(q);
+  return {
+    n: MOB[q.m].n,
+    t: `derrotar ${MOB[q.m].n} (${ondeMob(q.m)})${S.lvl < nv ? `, nível ${nv}` : ''}`,
+    g: premioMissao(q),
+  };
 }
 const textoObjetivo = () => {
-  const k = objetivo();
-  return k < 0
-    ? `Fragmentos ${fragmentos()}/${FRAGS}. Os outros territórios ainda vão ganhar chefe`
-    : faltaNivel(k)
-      ? `Chegue ao nível ${faltaNivel(k)}`
-      : curto(textoCamp(k));
+  const q = principal();
+  return q ? curto(q.t) : `Fragmentos ${fragmentos()}/${FRAGS}`;
 };
 function passaEtapa(k) {
   const c = CAMP[k],
@@ -68,7 +87,7 @@ function passaEtapa(k) {
   if (s.e < 4) {
     S.gold += c.o * s.e;
     S.gem.t++;
-    log(`Missão cumprida: ${fmt(c.o * s.e)} moedas e 1 ${GEM.t.n}. Agora: ${textoCamp(k)}.`, '#ffd76b');
+    log(`Missão cumprida: ${fmt(c.o * s.e)} moedas e 1 ${GEM.t.n}.`, '#ffd76b');
     big(s.e == 3 ? MOB[c.chefe].n + ' apareceu!' : 'Missão cumprida!');
     toca(s.e == 3 ? 'invasao' : 'missao') || chord([520, 660, 880]);
   }
@@ -84,24 +103,19 @@ function contaCampanha(m) {
       if (ninhosCaidos(k) == CAMP[k].ninho.L.length) passaEtapa(k);
       else log(`Ninho destruído: ${ninhosCaidos(k)} de ${CAMP[k].ninho.L.length}.`, '#ffd76b');
     }
-    if (m.t.prot) big('As outras perderam a proteção!');
     if (tipo == 'guarda' && s.e == 2 && daCamp(k, 'guarda').every((m) => m.dead)) passaEtapa(k);
     if (tipo == 'chefe' && s.e == 3) passaEtapa(k);
     return;
   }
   const i = MOB.findIndex((t) => t.n == m.t.n);
-  CAMP.forEach((c, k) => {
-    if (S.cp[k].e == 0 && c.bi.includes(i) && ++S.cp[k].n >= c.caca) passaEtapa(k);
-  });
+  const k = campAtual();
+  if (k >= 0 && S.cp[k].e == 0 && CAMP[k].bi.includes(i) && ++S.cp[k].n >= CAMP[k].caca) passaEtapa(k);
 }
 function pegaFragmento(k) {
   if (S.cp[k].e != 4) return;
   passaEtapa(k);
   big(`${CAMP[k].frag[0]}! ${fragmentos()} de ${FRAGS}`);
-  log(
-    `${TERR[CAMP[k].i].n} é seu. Junte os ${FRAGS} fragmentos para abrir o portão do último chefe.`,
-    CAMP[k].frag[1],
-  );
+  log(`${TERR[CAMP[k].i].n} é seu.`, CAMP[k].frag[1]);
   toca('vitoria') || chord([400, 500, 650, 800, 1000]);
 }
 /* solta crias: some com elas quando morrem ou quando o jogador se afasta */
@@ -155,16 +169,13 @@ function campanha(dt) {
   tCamp = 0.25;
   const t = terrAqui();
   if (P.terr !== undefined && t >= 0 && t < 6 && t != P.terr && !P.dead) {
-    const q = TERR[t];
-    if (!fast) big(q.n);
-    log(
-      `${q.n}: terra de ${q.b}, nível ${q.nv[0]} a ${q.nv[1]}.`,
-      S.lvl < q.nv[0] - 2 ? '#ff9a8d' : '#5fd3c0',
-    );
+    if (!fast) big(TERR[t].n);
   }
   if (t >= 0 || P.terr === undefined) P.terr = t;
   if (desl(S.x)) return;
+  const agora = campAtual();
   CAMP.forEach((c, k) => {
+    if (S.cp[k].e < 5 && k != agora) return;
     const s = S.cp[k],
       longeT = hy(S.x - c.toca[0], S.z - c.toca[1]);
     if (s.e == 1)
@@ -180,6 +191,7 @@ function campanha(dt) {
           s: 1,
           vi: 3,
           fixo: 1,
+          ag: 0,
           es: null,
         });
       });

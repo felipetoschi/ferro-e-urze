@@ -89,16 +89,12 @@ const PORTAS = [
     x: CAVX,
     ca: BOCA,
     la: SAIDA,
-    n: 'A caverna',
     t: 'Caverna',
-    d: 'Aqui tudo ataca primeiro. A saída fica onde você entrou.',
   },
   {
     x: SERX,
     ca: PASSO,
     la: DESCE,
-    n: 'A serra',
     t: 'Serra Nevada',
-    d: 'Quanto mais alto, mais fortes os animais. A saída fica onde você entrou.',
   },
 ];

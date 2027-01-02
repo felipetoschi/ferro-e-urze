@@ -41,6 +41,6 @@ function poeAtalho(n, i) {
 }
 function usaAtalho(n) {
   const a = atalho(n);
-  if (!a) return log('Atalho ' + TECLAS[n] + ' vazio. Arraste um item da mochila para ele.');
+  if (!a) return log('Atalho ' + TECLAS[n] + ' vazio.');
   a.s == 'tel' ? recall() : pot(a.s, a.t);
 }

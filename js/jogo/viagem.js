@@ -14,9 +14,9 @@ const sellJunk = () => {
 };
 function recall() {
   if (P.dead) return;
-  if (inTown(S.x, S.z)) return log('Você já está na vila.');
+  if (inTown(S.x, S.z)) return;
   const i = S.inv.find((i) => i.s == 'tel');
-  if (!i) return log('Sem Pergaminho de Retorno. O Tonho vende.', '#ff9a8d');
+  if (!i) return log('Sem Pergaminho de Retorno.', '#ff9a8d');
   if (!--i.q) S.inv.splice(S.inv.indexOf(i), 1);
   travel(-1);
 }
