@@ -160,7 +160,7 @@ Pontos em aberto:
 3. **Itens em 1 espaço e mais bonitos.** Todo item ocupa um espaço só na mochila e no baú, da joia à espada. Melhorar de leve o desenho dos itens, que está quadrado e feio. Não precisa ser o definitivo.
    - Há um rascunho, sem teste, no ramo `claude/brave-johnson-1jewdr`: `js/telas/icones.js` (ícones), `js/cena/itens.js` (modelo no chão no lugar do cubo) e a grade de 1 espaço. Falta: `TR` repete um nome de `js/cena/render.js`; testar; refazer a documentação.
 4. **Preços normais.** Tirar o preço de 1 moeda (`TUDO_A_1`). Essa chave também mostra os botões de subir nível na Ficha.
-5. **Loja reduzida.** Vender só até o material Couro (armadura de Tecido e Couro; arma e escudo de Madeira). Não vender joias nem cavalo.
+5. **Loja reduzida.** Vender só até o material Couro (armadura de Tecido e Couro). Arma e escudo só os do nível da armadura de Couro: os de Madeira, que pedem a mesma força (20); os de Bronze já pedem 45. Não vender joias nem cavalo.
 6. **Cavalo só por missão.** Missão específica do Bento, no nível 15, que dá o cavalo. Não fica à venda e não cai de monstro. Quem já tem o cavalo continua com ele.
 7. **Andar 25% mais rápido.** A velocidade de andar está muito lenta (hoje, sem bota +5, é metade da normal: `veloc()` em `js/jogo/combate.js`).
 
