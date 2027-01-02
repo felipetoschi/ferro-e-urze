@@ -83,7 +83,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/telas/icones.js` | desenhos dos itens e joias em 40 × 40: `ICON[tipo](material)`, `potI()`, `gsv()`, `isv()` |
 | `js/telas/hud.js` | barra de baixo, `ui()`, coordenadas e missão em andamento |
 | `js/telas/paineis.js` | `VP` (ficha, mochila, loja, forja, baú, missão, ajustes, mover), cliques, refino |
-| `js/telas/arrastar.js` | arrastar itens e joias, `rapido()` do botão direito e dos dois toques, `dica()` ao passar o mouse |
+| `js/telas/arrastar.js` | arrastar itens e joias, `rapido()` do botão direito e dos dois toques, `dica()` ao passar o mouse, `detSK()` ficha da habilidade |
 | `js/telas/toque.js` | analógico `JOY`, botões de ação, girar a tela |
 | `js/telas/save.js` | exportar e importar, `limpaSave()`, `migraSave()`, `zeraJogo()` |
 | `js/telas/cursor.js` | cursores e `dropAt()` |
@@ -135,7 +135,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - **Golpe especial:** entrada em `ESP` e o nome dela em `es` do bicho. Sempre com aviso no chão; o teste confere cada um.
 - **Missão:** entrada no fim de `MISSOES` (a posição fica salva em `S.ms.i`).
 - **Som:** gravação na lista de `tools/gerar-sons.js` (só CC0), nome em `SOM` e `toca()`. **Música:** arquivo CC0 na lista de `tools/gerar-musicas.js`, nome em `TRILHA` e crédito em `sons/LEIA-ME.md`.
-- **Habilidade:** fim de `SK`, efeito em `cast()`, poses em `HABIL`, ícone em `SI` e lugar em `ORDSK` (`hud.js`), botão `#ta .hN` no CSS, chave em `S.au` para o automático.
+- **Habilidade:** fim de `SK` (com `d`, o texto da dica), efeito em `cast()`, poses em `HABIL`, ícone em `SI` e lugar em `ORDSK` (`hud.js`), botão `#ta .hN` no CSS, chave em `S.au` para o automático.
 - **Painel no celular:** no toque ele cobre a tela toda, e `fitP()` procura a maior letra em que tudo cabe. Deitado (`.bx`), vira três colunas e `inf()` ganha a do meio. Grade de itens tem largura fixa, senão cresce junto.
 - **Painel:** função em `VP` que devolve `[título, html]`. `<!--|-->` separa as duas colunas. Os botões usam `data-*`, tratados no `onclick` de `#pn`.
 - **Outro mapa:** siga o modelo da serra: deslocamento em X, valor novo em `lado()`, grade em `grade()`, entrada em `PORTAS` e luz em `trocaMundo()`. Textura nova em `js/cena` gasta sorteio de `sr()`: guarde e devolva `sd`, senão a floresta muda de lugar.
@@ -156,7 +156,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro. Em celular, o padrão é Médio.
 - Medida em celular, Médio, com monstros na tela: cerca de 540 chamadas e 750 mil triângulos no quadro com sombra. Evite passar disso.
 
-## Situação atual (v2.8)
+## Situação atual (v2.8.1)
 
 Pronto: 1 classe, 1 mapa (níveis 1 a 19), 10 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, caverna com 4 salas (níveis 20 a 48) e o chefe Verme de Pedra (40), zerar o jogo, atalhos Q/R/T configuráveis, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina, lojas só até o Couro, cavalo por missão, dois toques no celular, sons gravados, 7 músicas gravadas, efeitos e música com controle separado, automático que caça o Mamute e com três opções de pegar itens, golpes especiais com aviso no chão, esquiva (E), 4 estilos de arma, itens únicos, desmanche em joia, troca de bônus de relíquia, baú maior, animais Alfa, veios de minério, Livro de caça, missões especiais, mundo mais forte a cada reset, 6 habilidades, painéis grandes no celular, Serra Nevada (níveis 20 a 48) com o chefe Alce Ancestral.
 

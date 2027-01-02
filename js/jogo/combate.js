@@ -125,6 +125,8 @@ function hurt(m, k) {
   if (m.hp <= 0) kill(m);
 }
 const near = (x, z, r) => mobs.filter((m) => !m.dead && hy(m.x - x, m.z - z) < r + m.t.s * 0.5);
+/* recarga em segundos; a da Meia-lua e a do Rodopio caem com a velocidade de ataque */
+const recarga = (i) => SK[i].cd / (i < 3 ? D.as / 1.25 : 1);
 function cast(i, ax, az) {
   const k = SK[i];
   if (!i || P.dead || P.ton > 0 || S.lvl < k.lv || P.cd[i] > 0 || (P.act && P.act.t < P.act.d * 0.6))
@@ -146,7 +148,7 @@ function cast(i, ax, az) {
   P.mont = false;
   S.mp -= mp;
   S.ag -= k.ag;
-  P.cd[i] = k.cd / (i < 3 ? D.as / 1.25 : 1);
+  P.cd[i] = recarga(i);
   if (ax == null) {
     const t =
       P.tgt || near(S.x, S.z, 7).sort((a, b) => hy(a.x - S.x, a.z - S.z) - hy(b.x - S.x, b.z - S.z))[0];

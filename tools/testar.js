@@ -1580,6 +1580,24 @@ async function bot(p) {
     /Elmo de Bronze.*Vende por 120 moedas/.test(dicaT) && (await p.isVisible('#tip')),
   );
   await p.evaluate(() => __g.open('mochila'));
+  /* dica das habilidades, até da que ainda não abriu, sem cobrir a barra */
+  const sem = [];
+  for (const [s, re] of [
+    ...(await p.evaluate(() =>
+      SK.slice(1).map((k, i) => [`[data-k="${i + 1}"]`, k.n + '.*de mana.*Recarga']),
+    )),
+    ['[data-rl]', 'Esquiva.*de vigor'],
+  ]) {
+    await p.hover('#sk ' + s);
+    const d = await p.evaluate(() => [
+      tip.textContent,
+      tip.style.display == 'block' &&
+        tip.getBoundingClientRect().top >= 0 &&
+        tip.getBoundingClientRect().bottom <= $('hud').getBoundingClientRect().top,
+    ]);
+    if (!new RegExp(re).test(d[0]) || !d[1]) sem.push(s + d);
+  }
+  ok('dica das habilidades e da esquiva ao passar o mouse', !sem.length, sem.join(' | '));
   ok('analógico anda', t.joy);
   /* painéis parados: nada muda de tamanho ou de lugar ao escolher itens e refinar */
   const menus = await p.evaluate(() => {

@@ -148,19 +148,30 @@ function rapido(i) {
     } else equip(i);
   }
 }
-/* dica: basta passar o mouse em item, joia, produto da loja, poção da barra ou item caído */
+/* dica: basta passar o mouse em item, joia, produto da loja, habilidade, poção da barra ou item caído */
 const tip = $('tip'),
   vende = (i) => `<p style="color:#ffd76b">Vende por ${fmt(price(i))} moedas</p>`,
   custa = (x) => `<p style="color:#ffd76b">Preço: ${fmt(x.c)} moedas</p>`;
+const seg1 = (x) => String(Math.round(x * 10) / 10).replace('.', ',') + ' s',
+  /* ficha da habilidade: custo, recarga e dano já com os atributos e o equipamento */
+  detSK = (i) => {
+    const k = SK[i],
+      mu = (k.m || 0) * D.skm;
+    return `<div class="det"><p><b>${k.n}</b> (tecla ${i})</p><p>${k.d}</p>${mu ? `<p>Dano: ${fmt(D.min * mu)} a ${fmt(D.max * mu)}</p>` : ''}<p style="color:#8fb8ff">${Math.ceil(k.mp * D.eco)} de mana, ${k.ag} de vigor</p><p>Recarga: ${seg1(recarga(i))}</p>${S.lvl < k.lv ? `<p class="no">Libera no nível ${k.lv}</p>` : ''}`;
+  },
+  detRL = () =>
+    `<div class="det"><p><b>Esquiva</b> (tecla E)</p><p>Rola para o lado. Nada acerta você durante o rolamento.</p><p style="color:#8fb8ff">${ROLA.ag} de vigor</p><p>Recarga: ${seg1(ROLA.cd)}</p>`;
 function dica(e) {
   if (e.pointerType != 'mouse' || dg || e.buttons) return (tip.style.display = 'none');
-  const b = e.target.closest?.('.it,.gem,[data-h],[data-sl],.dr'),
+  const b = e.target.closest?.('.it,.gem,[data-h],[data-sl],#sk [data-k],#sk [data-rl],.dr'),
     chao = b ? b.d : e.target == cv ? dropAt(e.clientX, e.clientY) : null;
   let h = '';
   if (chao) h = chao.gem ? detG(chao.gem) : chao.it ? det(chao.it) + vende(chao.it) : '';
   else if (b) {
     const d = b.dataset;
     if (d.h) h = produtos()[+d.h] ? detP(produtos()[+d.h]) + custa(produtos()[+d.h]) : '';
+    else if (d.k) h = detSK(+d.k);
+    else if (d.rl) h = detRL();
     else if (d.g) h = detG(d.g);
     else if (d.sl) {
       const a = atalho(+d.sl);
@@ -178,7 +189,14 @@ function dica(e) {
   const w = tip.offsetWidth,
     x = e.clientX + 18;
   tip.style.left = Math.max(6, x + w > innerWidth - 6 ? e.clientX - w - 14 : x) + 'px';
-  tip.style.top = Math.max(6, Math.min(e.clientY - 40, innerHeight - tip.offsetHeight - 8)) + 'px';
+  tip.style.top =
+    Math.max(
+      6,
+      /* na barra, acima dos botões, para não tapar os vizinhos */
+      b?.closest('#sk')
+        ? $('hud').getBoundingClientRect().top - tip.offsetHeight - 6
+        : Math.min(e.clientY - 40, innerHeight - tip.offsetHeight - 8),
+    ) + 'px';
 }
 document.addEventListener('pointermove', dica);
 document.documentElement.addEventListener('pointerleave', () => (tip.style.display = 'none'));

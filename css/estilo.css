@@ -46,7 +46,8 @@ button:focus-visible {
   outline: 2px solid var(--ac);
   outline-offset: 1px;
 }
-button:disabled {
+button:disabled,
+#sk button.off {
   opacity: 0.42;
   cursor: var(--cur);
 }

@@ -15,11 +15,13 @@ const SI = [
     '<circle cx="21" cy="21" r="9" fill="#8ff0de"/><path d="M6 30a17 17 0 0 1 24-22M30 8l1 8-8-3" stroke="#f3dfae" stroke-width="3.5" fill="none"/>',
   sv = (x) => `<svg viewBox="0 0 40 40">${x}</svg>`;
 $('sk').innerHTML =
-  ORDSK.map((i) => `<button data-k="${i}">${sv(SI[i])}<b>${i}</b><u></u></button>`).join('') +
+  ORDSK.map(
+    (i) => `<button data-k="${i}" aria-label="${SK[i].n} (${i})">${sv(SI[i])}<b>${i}</b><u></u></button>`,
+  ).join('') +
   TECLAS.map(
     (k, n) => `<button data-sl="${n}"><svg viewBox="0 0 40 40"></svg><b>${k}</b><span></span></button>`,
   ).join('') +
-  `<button data-rl="1" title="Esquivar: ${ROLA.ag} de vigor, nada acerta durante o rolamento">${sv(SROL)}<b>E</b><u></u></button>`;
+  `<button data-rl="1" aria-label="Esquivar (E)">${sv(SROL)}<b>E</b><u></u></button>`;
 const SB = [...$('sk').children];
 /* ícone e quantidade do atalho; serve para a barra e para os botões de toque */
 function pintaAtalho(b, n) {
@@ -43,7 +45,11 @@ $('sk').oncontextmenu = (e) => {
 SB.forEach(
   (b) =>
     (b.onclick = () =>
-      b.dataset.rl ? rolar() : b.dataset.k ? ((S.sk = +b.dataset.k), cast(S.sk)) : usaAtalho(+b.dataset.sl)),
+      b.dataset.rl
+        ? rolar()
+        : b.dataset.k
+          ? S.lvl >= SK[b.dataset.k].lv && ((S.sk = +b.dataset.k), cast(S.sk))
+          : usaAtalho(+b.dataset.sl)),
 );
 function ui() {
   $('hp').firstChild.style.height = (S.hp / D.hp) * 100 + '%';
@@ -73,10 +79,11 @@ function ui() {
     if (b.dataset.k) {
       const n = +b.dataset.k,
         k = SK[n];
-      b.disabled = S.lvl < k.lv;
+      /* sem disabled: botão desligado não recebe o mouse, e a dica não abriria */
+      b.classList.toggle('off', S.lvl < k.lv);
+      b.setAttribute('aria-disabled', S.lvl < k.lv);
       b.classList.toggle('pick', S.sk == n);
       b.lastChild.style.height = (P.cd[n] / k.cd) * 100 + '%';
-      b.title = S.lvl < k.lv ? 'Libera no nível ' + k.lv : k.n + ': ' + k.mp + ' de mana';
     } else if (b.dataset.sl) pintaAtalho(b, +b.dataset.sl);
     else b.lastChild.style.height = (P.rol / ROLA.cd) * 100 + '%';
   });
