@@ -151,4 +151,44 @@ Pontos em aberto:
 - No nível 1, o automático abate cerca de 50 em 5 minutos no teste (eram 115 na v1.3): rever a experiência.
 - No celular, os painéis ainda ficam pequenos.
 
+## Próximas alterações (v2.0, anotadas e planejadas a pedido do dono: não fazer até ele mandar)
+
+O que está como "proposta" é sugestão do plano, não pedido do dono.
+
+1. **Começo só com o básico.** Espada de Madeira equipada, 20 maçãs e 0 moedas. Nada mais.
+   - `kitInicial()` em `js/main.js`: ficam só a espada e as maçãs. Saem mana, escudo e pergaminhos. Manter `S.tl = 1`, senão `start()` dá 3 pergaminhos.
+   - Em `S` (`js/jogo/personagem.js`): `gold` de 300 para 0 e `gem.t` de 2 para 0. Vale também para Zerar o jogo, que usa `INICIAL`. Quem já joga não muda.
+   - Trocar a dica de arrastar o escudo, no fim de `start()`. Ajustar os testes que esperam 300 moedas e itens do começo, e a documentação.
+2. **Música de fundo.** Mais de uma, para não repetir; na caverna, uma mais rápida.
+   - Proposta: música própria feita em código, sem arquivo, em `js/jogo/musica.js`: 1 tema calmo para a vila, 3 para a floresta (sorteados, sem repetir o anterior) e 1 rápido para a caverna. Troca com passagem suave, conforme `inTown()` e `naCav()`.
+   - Agendar as notas pelo relógio do `AudioContext`. Parar com a aba escondida. Só começa depois do primeiro toque ou clique (o navegador exige), onde `AC` nasce, em `js/jogo/controles.js`.
+   - Proposta: botão "Música" separado do som, em Ajustes. Campo novo `S.mus` (padrão ligado, entrada em `limpaSave()`). `S.mute` cala tudo.
+3. **Sem bot, não pegar nada sozinho, nem moeda.**
+   - Causa: `js/jogo/passo.js`, no laço de `drops`, pega moeda a menos de 1,6 de distância, sempre. Passa a exigir `P.auto` e a opção do item 6.
+   - Continua pegando por ordem do jogador: clicar no item, Espaço e o botão da mão.
+4. **Morrer perde 1/3 da experiência da barra.** Hoje são 5%.
+   - `fere()` em `js/jogo/combate.js`: `S.xp * 0.05` vira `S.xp / 3`. Só a barra atual: nunca perde nível. Mudar a documentação e criar teste.
+5. **Bot atacar o Mamute.**
+   - Causa: `autoStep()` em `js/jogo/automatico.js` descarta todo `m.t.boss`, mesmo quando o chefe já está atacando.
+   - Liberar o Mamute como alvo dentro da distância de caça, com a regra de nível dos outros (até 4 acima do jogador). Se um chefe já estiver atacando, o bot revida.
+   - Proposta: o Verme de Pedra continua fora da busca, porque o bot não desvia do tremor. Testar se o bot vence o Mamute no nível 11 e no 15.
+6. **Opções do bot que não funcionam.** Testar uma por uma, ligada e desligada. Já encontrado lendo o código:
+   - "Pegar todos os itens: Não" nunca quis dizer "nada": `want()` segue pegando moeda, joia, poção, anel, colar e item melhor. E a moeda do item 3 ignora qualquer opção. Trocar por três escolhas: **Nada**, **Só o que vale** e **Tudo**. Campo novo `S.au.pg` (0, 1, 2); save antigo: `all` ligado vira 2, desligado vira 1.
+   - "Comprar poção na vila: Não" é ignorada com a vida abaixo de 25%: ele vai à vila e compra mesmo assim. Com "Não", não pode ir nem comprar.
+   - Conferir também: poção de vida e mana por porcentagem, distância, Meia-lua, Rodopio, Brado, vender comuns, voltar depois de morrer, Livre e Fixa. Um teste para cada.
+7. **Sons melhores e mais variados.** Hoje são só apitos de oscilador (`snd()`), quase sempre o mesmo.
+   - Usar gravações reais de licença CC0 (uso livre, sem crédito). Fonte já conferida: pacote npm `game-sound-effects` 0.2.6, com 997 sons em MP3, média de 17 KB (Kenney, OpenGameArt, Freesound). O npm é acessível daqui.
+   - Mapa proposto: espada `whoosh`, `knifeSlice`, `drawKnife`; acerto `impactMetal`, `chop`; passos `footstep_grass`, `footstep_concrete` (vila e caverna), `footstep_wood` (ponte); bichos `wolf_howl`, `roar`, `hiss`, `frog`, `pig`, `wing_flap`, `sting`; chefe `ground_slam`; moedas `handleCoins`; joia `chime`; beber `drink`; maçã `eat`; equipar `cloth`, `metalLatch`, `dropLeather`; forja `hammer`, `clang`; cavalo `horse`; portal `portal`; ambiente `bird`, `forest`, `campfire`, `drip`.
+   - De 2 a 4 variações por ação, sem repetir a última, com leve mudança de tom e volume pela distância. Limite de sons ao mesmo tempo. Cerca de 60 arquivos em `sons/`, perto de 1 MB, carregados depois do jogo abrir. Se um arquivo falhar, toca o som atual.
+   - Muda a regra "sons feitos em código" do começo deste arquivo. Enviar `sons/` também ao artefato e conferir se ele toca lá. Ouvir é com o dono: o teste só confere que carrega e dispara.
+8. **Monstro volta a derrubar item de +0 a +6.** Inclusive os do começo.
+   - `rndItem()` em `js/jogo/itens.js`: monstro passa a sortear o refino, com tabela própria `REFMOB` em `js/dados/refino.js`, mais dura que a das missões (`REFMIS`).
+   - Proposta: +0 60%, +1 18%, +2 10%, +3 6%, +4 3,5%, +5 1,7%, +6 0,8%. Igual para todos os monstros.
+   - Mudar o teste "monstro derruba só +0", a linha de `rndItem` em "Como o jogo roda" e a documentação.
+9. **Menos joias dos monstros.**
+   - Em `kill()`, `js/jogo/combate.js`. Proposta, cerca de metade: Bless 3,5% → 1,7%; Soul 2,2% → 1,1%; Chaos 1,3% → 0,6%; Life 1,2% → 0,6%. Lobo Dourado: 40, 30 e 20% → 20, 15 e 10%.
+   - Proposta: as garantidas dos chefes e as das missões não mudam. Passar os números para uma tabela em `js/dados`, para a documentação ler de lá.
+
+**Ordem de execução:** itens 1, 3, 4, 8 e 9 (números e regras), depois 5 e 6 (bot, com simulação), depois 7 e 2 (som e música). Tudo na mesma versão, com os testes em "ok" antes de publicar.
+
 Ordem sugerida: equilíbrio, mapa 2, cooperativo para 2 e segunda classe.
