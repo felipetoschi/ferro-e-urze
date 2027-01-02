@@ -417,6 +417,104 @@ async function caverna(p) {
     const gasto = g.D.ag - g.S.ag;
     for (let i = 0; i < 12; i++) g.step(0.05);
     r.efeito = r.efeito && gasto == ROLA.ag && g.S.x - ax > ROLA.dist * 0.7 && !rolar(1, 0);
+    /* estilos de arma: alcance, velocidade, golpe em mais de um, e únicos */
+    {
+      const eqA = { ...g.S.eq },
+        L = [0, 1, 2, 3].map((w) => {
+          g.S.eq = { arma: mk('arma', 3, 0, { w }) };
+          calc();
+          return [D.max, D.as, D.crit, D.alc];
+        }),
+        alvo = g.mobs.filter((m) => !m.t.boss && !m.t.cav).slice(0, 3),
+        pega = (w) => {
+          g.S.eq = { arma: mk('arma', 3, 0, { w }) };
+          calc();
+          D.acc = 1e9;
+          alvo.forEach((m, k) => {
+            m.dead = 0;
+            revive(m);
+            Object.assign(m, {
+              x: g.S.x + 1.8 + (k == 1 ? 1.6 : 0),
+              z: g.S.z + (k == 2 ? 1 : 0),
+              hp: 1e6,
+              max: 1e6,
+            });
+          });
+          for (let i = 0; i < 20; i++) golpeia(alvo[0]);
+          const r = alvo
+            .map((m) => m.hp < 1e6)
+            .map(Number)
+            .join('');
+          alvo.forEach((m) => (m.dead = 1e9));
+          return r;
+        };
+      r.estT = [pega(0), pega(1), pega(2), pega(3)].join();
+      r.estilo =
+        L[1][0] > L[0][0] &&
+        L[1][1] < L[0][1] &&
+        L[2][3] > 1 &&
+        L[3][1] > L[0][1] &&
+        L[3][2] > L[0][2] &&
+        r.estT == '100,111,110,100';
+      const u = Object.keys(UNICO).map(fazUnico);
+      g.S.eq = { arma: u[0], peito: u[1], anel1: u[2] };
+      calc();
+      r.unico = D.presa && D.casca < 1 && D.exp >= 1.15 && u.every((i) => nm(i).startsWith(UNICO[i.u].n));
+      const v = limpaSave(JSON.parse(JSON.stringify({ v: 3, inv: u, eq: {} }))).inv,
+        mau = limpaSave({
+          v: 3,
+          inv: [
+            { s: 'elmo', t: 1, u: 'presa' },
+            { s: 'arma', t: 1, w: 77 },
+            { s: 'arma', t: 1, u: '__proto__' },
+          ],
+        }).inv;
+      r.unico =
+        r.unico &&
+        v.every((i, k) => i.u == u[k].u && i.t == u[k].t && i.w == u[k].w) &&
+        !mau[0].u &&
+        mau[1].w == 3 &&
+        !mau[2].u;
+      const d0 = drop,
+        cai = {};
+      drop = (x, z, d) => d.it?.u && (cai[d.it.u] = (cai[d.it.u] || 0) + 1);
+      for (const k in UNICO)
+        for (let i = 0; i < 400; i++) kill({ t: { ...MOB[UNICO[k].m], cav: 0 }, x: 0, z: 30 });
+      drop = d0;
+      r.unico = r.unico && Object.keys(UNICO).every((k) => Math.abs(cai[k] / 400 - UNICO[k].p) < 0.08);
+      g.S.eq = eqA;
+      /* desmanchar, juntar, trocar bônus e página a mais do baú */
+      g.S.inv = [];
+      g.S.ped = 0;
+      const a = mk('elmo', 2),
+        b = mk('elmo', 2, 0, { rel: 'vel' });
+      store(a);
+      store(b);
+      desmancha(g.S.inv.filter(comum));
+      r.pedaco = g.S.inv.length == 1 && g.S.ped == pedacos(a) && pedacos(b) > pedacos(a);
+      g.S.ped = JUNTA.t;
+      g.S.gem.t = 0;
+      juntaPedacos('t');
+      juntaPedacos('t');
+      r.pedaco = r.pedaco && g.S.gem.t == 1 && g.S.ped == 0;
+      g.S.gold = trocaC(b).g;
+      g.S.gem.r = 1;
+      trocaRel(b);
+      r.pedaco = r.pedaco && b.rel != 'vel' && RELS[b.rel] && !g.S.gold && !g.S.gem.r;
+      g.S.gold = BAUMAIS[0];
+      g.open('bau');
+      document.querySelector('[data-a="bpg"]')?.click();
+      r.pedaco =
+        r.pedaco &&
+        g.S.bau.length == 4 &&
+        !g.S.gold &&
+        limpaSave(JSON.parse(JSON.stringify(g.S))).bau.length == 4;
+      r.pedaco = r.pedaco && limpaSave({ v: 3, bau: Array(99).fill([]) }).bau.length == 5;
+      if (pan) g.open(pan);
+      g.S.bau = [[], [], []];
+      bpg = 0;
+      calc();
+    }
     /* missão repetida paga menos joias que a primeira */
     g.S.mf = [];
     const pagas = [0, 1].map(() => {
@@ -465,6 +563,9 @@ async function caverna(p) {
   ok('tremor: tira 80% de quem fica e nada de quem sai', r.fuga && r.parado && r.zonas);
   ok('golpes especiais: acertam quem fica e erram quem rola', !r.golpes.length, r.golpes.join(' | '));
   ok('veneno, teia e esquiva funcionam', r.efeito);
+  ok('estilos de arma: machado, lança e adagas', r.estilo, r.estT);
+  ok('itens únicos: efeito, drop e save', r.unico);
+  ok('desmanchar, juntar joia, trocar bônus e página do baú', r.pedaco);
   ok('missão repetida paga menos joias', r.repete);
   ok('lobo chama a matilha', r.matilha);
   ok('missão da caverna conta todos os níveis', r.missao);
@@ -671,7 +772,9 @@ async function bot(p) {
       for (const k of ['s1', 's2', 's4']) g.S.au[k] = L.includes(k);
       g.P.auto = true;
       const v = new Set();
+      perto.forEach((m, k) => Object.assign(m, { x: k ? -1 : 1, z: 31 }));
       for (let i = 0; i < 80; i++) {
+        perto.forEach((m) => (m.hp = m.max));
         g.S.hp = g.D.hp;
         g.S.mp = g.D.mp;
         g.S.ag = g.D.ag;
@@ -995,7 +1098,7 @@ async function bot(p) {
       g.S.inv.length == 1 &&
       nm(g.S.inv[0]) == 'Peitoral de Couro' &&
       g.S.gold == 1e6 - TIER[1].pc &&
-      vende.length == 34 &&
+      vende.length == 40 &&
       vende.every((x) => x.i && (isP(x.i) || (x.i.t <= 1 && reqS(x.i) <= reqS({ s: 'peito', t: 1, l: 0 }))));
     g.open('tudo');
     g.S.tq = false;

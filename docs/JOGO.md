@@ -22,7 +22,7 @@
 RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleiro sai de uma vila cercada por um rio, caça na floresta, sobe de nível, refina equipamento e reseta para ficar mais forte.
 
 - Nível máximo: **50**. Nele, o reset é liberado.
-- Mochila de 8 × 8 espaços e baú com 3 páginas de 8 × 8. Todo item ocupa 1 espaço.
+- Mochila de 8 × 8 espaços e baú com 3 páginas de 8 × 8 (até 5: as outras custam 30.000 e 100.000 moedas). Todo item ocupa 1 espaço.
 - O personagem começa com a Espada de Madeira equipada, 20 maçãs e nenhuma moeda.
 - O progresso fica no navegador (`localStorage`, chave `ferro-e-urze`). Em Ajustes dá para exportar e importar o personagem.
 
@@ -56,15 +56,15 @@ Começa com força 28, agilidade 20, vitalidade 25 e energia 10. Cada nível dá
 
 | Valor | Fórmula |
 | --- | --- |
-| Dano mínimo | (força ÷ 5,5 + agilidade ÷ 40 + arma × 0,85) × bônus |
-| Dano máximo | (força ÷ 3,7 + agilidade ÷ 25 + arma × 1,15) × bônus |
+| Dano mínimo | (força ÷ 5,5 + agilidade ÷ 40 + arma × estilo × 0,85) × bônus |
+| Dano máximo | (força ÷ 3,7 + agilidade ÷ 25 + arma × estilo × 1,15) × bônus |
 | Defesa | agilidade ÷ 3,5 + soma das peças, +12% com as 5 peças do mesmo material e +30% com o Brado |
 | Vida | (100 + nível × 4,5 + (vitalidade − 25) × 5) × (1 + anéis + relíquias) |
 | Mana | 30 + nível + (energia − 10) × 2,5 |
 | Vigor | 40 + nível + (soma dos 4 atributos) ÷ 12 |
 | Precisão | nível × 4 + agilidade × 1,2 + força ÷ 4 |
-| Ataques por segundo | (1,2 + agilidade ÷ 220) × relíquias |
-| Esquiva | agilidade ÷ 900, até 35% |
+| Ataques por segundo | (1,2 + agilidade ÷ 220) × estilo da arma × relíquias |
+| Esquiva | agilidade ÷ 900, até 35%, mais as relíquias |
 | Crítico | 4% + 5% por item com sorte equipado |
 | Golpe perfeito | 5% por relíquia equipada |
 | Força das habilidades | 1 + energia ÷ 350 |
@@ -200,6 +200,25 @@ Arma e escudo (a agilidade só vale para o escudo):
 | Ferro | Montante | 80 | 35 | 18+ |
 | Titânio | Lâmina | 125 | 50 | 32+ |
 
+**Estilos de arma:** toda arma que cai é espada (40%), machado, lança ou adagas (20% cada). Todos pedem a mesma força, e a Nina vende os quatro em Madeira.
+
+| Estilo | Dano da arma | Ataques por segundo | Alcance | Diferença |
+| --- | --- | --- | --- | --- |
+| Espada | × 1 | × 1 | normal | Equilibrada |
+| Machado | × 1,4 | × 0,75 | +0,2 | Lento e pesado: o golpe também pega quem está colado ao alvo |
+| Lança | × 0,95 | × 0,95 | +1,6 | Longo alcance: o golpe atravessa e pega quem está atrás |
+| Adagas | × 0,72 | × 1,3 | normal | Rápidas: +8% de crítico |
+
+O machado tira metade do dano de quem está colado ao alvo; a lança, 60% de quem está atrás dele. Sem escudo, as adagas aparecem nas duas mãos.
+
+**Itens únicos:** só caem de um monstro, já com um bônus de relíquia. Aparecem em laranja.
+
+| Item | Tipo | Cai de | Chance | Efeito próprio |
+| --- | --- | --- | --- | --- |
+| Presa do Ancestral | Lança de Ferro | Mamute Ancestral | 10% | 10% de chance de atordoar o monstro por 1,5 s (menos chefes) |
+| Couraça do Verme | Peitoral | Verme de Pedra | 15% | Golpes com aviso no chão tiram 30% menos |
+| Anel do Urso Dourado | Anel | Urso Dourado | 12% | +15% de experiência |
+
 **Valores sem refino**
 
 | Defesa | Tecido | Couro | Bronze | Aço | Titânio |
@@ -244,6 +263,10 @@ Dá para usar 2 anéis. Anel e colar sobem 0,8% por nível de refino, arredondad
 | Relíquia | recupera 3% da vida por abate |
 | Relíquia | +10% de velocidade de ataque |
 | Relíquia | +30% de moedas |
+| Relíquia | +5% de crítico |
+| Relíquia | +5% de esquiva |
+| Relíquia | habilidades gastam 25% menos mana |
+| Relíquia | +8% de experiência |
 
 **Poções**
 
@@ -380,6 +403,17 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 - **Adicional:** 50% de chance de subir +4. Se falhar, zera.
 - **Manto de Urze:** sacrifica um item +4 ou mais e 1 Chaos. A chance é 30% no +4, mais 9% por nível, mais 5% com sorte e 20% com relíquia, até 95%. Se falhar, perde os dois. Anel, colar e manto não servem.
 
+**Desmanchar (Zefa):** transforma item em pedaços, e pedaços em joia. Cada item dá de 1 (Tecido, Couro, Madeira) a 5 (Titânio) pedaços, mais 1 por nível de refino; × 1,5 com sorte, × 3 se for relíquia e × 6 se for único. "Desmanchar comuns" poupa relíquias, sorte, adicional e +4 ou mais.
+
+| Joia | Pedaços |
+| --- | --- |
+| Bless | 12 |
+| Soul | 20 |
+| Life | 30 |
+| Chaos | 40 |
+
+**Trocar bônus (Zefa):** sorteia outro bônus para a relíquia. Custa 1 Soul e 3.000 moedas × posição do material (Tecido 1, Couro ou Bronze 2...).
+
 ## 10. Loja
 
 
@@ -396,6 +430,9 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 | Poção de mana grande | 110 |
 | Pergaminho de Retorno | 80 |
 | Espada de Madeira | 400 |
+| Machado de Madeira | 400 |
+| Lança de Madeira | 400 |
+| Adagas de Madeira | 400 |
 | Escudo de Madeira | 200 |
 | Elmo de Tecido | 80 |
 | Peitoral de Tecido | 80 |
@@ -415,6 +452,9 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 | Produto | Preço |
 | --- | --- |
 | Espada de Madeira | 400 |
+| Machado de Madeira | 400 |
+| Lança de Madeira | 400 |
+| Adagas de Madeira | 400 |
 | Escudo de Madeira | 200 |
 | Elmo de Tecido | 80 |
 | Peitoral de Tecido | 80 |
@@ -429,7 +469,7 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 | Anel de Osso | 1.500 |
 | Colar de Osso | 2.000 |
 
-**Venda:** 30 × peso do material (0,5 no Tecido; 1 no Couro e na Madeira; 4 no Bronze; 7 no Aço e no Ferro; 10 no Titânio) × (1 + refino × 0,6), × 4 se for relíquia e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
+**Venda:** 30 × peso do material (0,5 no Tecido; 1 no Couro e na Madeira; 4 no Bronze; 7 no Aço e no Ferro; 10 no Titânio) × (1 + refino × 0,6), × 4 se for relíquia, × 8 se for único e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
 
 **Zefa, a ferreira:** refina até o +11, faz mantos e também compra itens.
 

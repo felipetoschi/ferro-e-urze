@@ -11,7 +11,7 @@ function buy(n) {
     const l = addPot(h.i.s, h.i.t, n);
     if (l) log('Mochila cheia.', '#ff9a8d');
     n -= l;
-  } else if (!store(mk(h.i.s, h.i.t))) return log('Mochila cheia.', '#ff9a8d');
+  } else if (!store(mk(h.i.s, h.i.t, 0, h.i.w ? { w: h.i.w } : {}))) return log('Mochila cheia.', '#ff9a8d');
   S.gold -= h.c * n;
   toca('moeda') || snd(800, 0.08, 'triangle', 0.06, 1000);
   upd();
@@ -34,7 +34,7 @@ const detG = (k) =>
 /* ficha de um produto da loja */
 const detP = (x) => det(x.i).replace(' ×1', '');
 const ic = (i, x = '') =>
-  `<button class="it ${i.rel ? 'rel' : ''} ${sel == i.id || fsel == i.id ? 'sel' : ''}" data-i="${i.id}" aria-label="${nm(i)}" ${x}>${isv(i)}<em>${isP(i) ? i.q : i.l ? '+' + i.l : ''}</em></button>`;
+  `<button class="it ${i.u ? 'rel uni' : i.rel ? 'rel' : ''} ${sel == i.id || fsel == i.id ? 'sel' : ''}" data-i="${i.id}" aria-label="${nm(i)}" ${x}>${isv(i)}<em>${isP(i) ? i.q : i.l ? '+' + i.l : ''}</em></button>`;
 const all = () => [...S.inv, ...Object.values(S.eq), ...S.bau.flat()],
   find = (id) => all().find((i) => i.id == id);
 const has = (c) => Object.keys(c).every((k) => (k == 'g' ? S.gold >= c.g : S.gem[k] >= c[k]));
@@ -90,6 +90,38 @@ function sap(i) {
   }
   upd();
 }
+/* desmanchar vira pedaços; pedaços viram joia */
+function desmancha(L) {
+  L = L.filter((i) => S.inv.includes(i) && !isP(i));
+  const n = L.reduce((a, i) => a + pedacos(i), 0);
+  if (!n) {
+    msg = '<p class="mut">Nada comum para desmanchar.</p>';
+    return show();
+  }
+  L.forEach(del);
+  S.ped += n;
+  fsel = sel = null;
+  msg = `<p class="ok">${L.length > 1 ? L.length + ' itens viraram' : 'Virou'} ${n} ${n > 1 ? 'pedaços' : 'pedaço'}.</p>`;
+  toca('quebra') || snd(260, 0.3, 'sawtooth', 0.06, 90);
+  upd();
+}
+function juntaPedacos(k) {
+  if (!Object.hasOwn(JUNTA, k) || S.ped < JUNTA[k]) return;
+  S.ped -= JUNTA[k];
+  S.gem[k]++;
+  msg = `<p class="ok">Fez 1 ${GEM[k].n}.</p>`;
+  toca('joia');
+  upd();
+}
+function trocaRel(i) {
+  const c = i.rel && trocaC(i);
+  if (!c || !has(c)) return;
+  pay(c);
+  i.rel = sorteiaRel(i.rel);
+  msg = `<p class="ok">Novo bônus: ${RELS[i.rel]}</p>`;
+  toca('forja') || chord([500, 800]);
+  upd();
+}
 const gemOk = (k, i) =>
   i &&
   !isP(i) &&
@@ -105,6 +137,8 @@ function useGem(k, i) {
   k == 's' ? sap(i) : refine(i);
   log(msg.replace(/<[^>]+>/g, ''), msg.includes('ok') ? '#5fd3c0' : '#ff9a8d');
 }
+/* valor mostrado: na arma, já com o estilo */
+const vd = (i) => (i.s == 'arma' ? Math.round(val(i) * est(i).dano) : val(i));
 const det = (i) => {
   if (i.s == 'tel')
     return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Leva você na hora para a vila.</p>`;
@@ -112,7 +146,7 @@ const det = (i) => {
     return `<div class="det"><p><b>${nm(i)}</b> ×${i.q}</p><p>Recupera ${i.s == 'poh' ? POTV[i.t].f + ' + ' + Math.round(POTV[i.t].p * 100) + '% da vida' : Math.floor(POT[i.t].f * 0.5) + ' + ' + Math.round(POT[i.t].p * 100 + 10) + '% da mana'}</p>`;
   const e = !!where(i),
     o = S.eq[slotOf(i)];
-  return `<div class="det"><p><b ${i.rel ? 'style="color:#7dffb0"' : ''}>${i.rel ? 'Relíquia: ' : ''}${nm(i)}</b></p><p>${i.s == 'arma' ? 'Dano' : i.s == 'anel' ? 'Vida máxima %' : i.s == 'colar' ? 'Dano %' : 'Defesa'} ${val(i)}${!e && o ? ` <span class="${val(i) >= val(o) ? 'ok' : 'no'}">(${val(i) >= val(o) ? '+' : ''}${val(i) - val(o)} que o atual)</span>` : ''}</p>${i.s == 'manto' ? `<p>+${12 + i.l * 2}% de dano e anda mais rápido</p>` : ''}${i.o ? `<p style="color:#a6e36b">Adicional: +${i.o * 4} de ${i.s == 'arma' ? 'dano' : 'defesa'}</p>` : ''}${i.luck ? '<p class="ok">Sorte: +5% de crítico, refino mais seguro</p>' : ''}${i.rel ? `<p style="color:#7dffb0">${RELS[i.rel]}</p>` : ''}<p class="${canEq(i) ? 'mut' : 'no'}">${reqS(i) ? 'Pede força ' + reqS(i) + (reqA(i) ? ' e agilidade ' + reqA(i) : '') : 'Sem requisito'}</p>`;
+  return `<div class="det"><p><b ${i.u ? `style="color:${UNIC}"` : i.rel ? 'style="color:#7dffb0"' : ''}>${i.u ? 'Único: ' : i.rel ? 'Relíquia: ' : ''}${nm(i)}</b></p><p>${i.s == 'arma' ? 'Dano' : i.s == 'anel' ? 'Vida máxima %' : i.s == 'colar' ? 'Dano %' : 'Defesa'} ${vd(i)}${!e && o ? ` <span class="${vd(i) >= vd(o) ? 'ok' : 'no'}">(${vd(i) >= vd(o) ? '+' : ''}${vd(i) - vd(o)} que o atual)</span>` : ''}</p>${i.w ? `<p>${est(i).d}</p>` : ''}${i.u ? `<p style="color:${UNIC}">${UNICO[i.u].d}</p>` : ''}${i.s == 'manto' ? `<p>+${12 + i.l * 2}% de dano e anda mais rápido</p>` : ''}${i.o ? `<p style="color:#a6e36b">Adicional: +${i.o * 4} de ${i.s == 'arma' ? 'dano' : 'defesa'}</p>` : ''}${i.luck ? '<p class="ok">Sorte: +5% de crítico, refino mais seguro</p>' : ''}${i.rel ? `<p style="color:#7dffb0">${RELS[i.rel]}</p>` : ''}<p class="${canEq(i) ? 'mut' : 'no'}">${reqS(i) ? 'Pede força ' + reqS(i) + (reqA(i) ? ' e agilidade ' + reqA(i) : '') : 'Sem requisito'}</p>`;
 };
 const refB = (i) =>
   i.l >= 11
@@ -138,6 +172,7 @@ const gems = () =>
 const grid = (L = S.inv, id = 'gr') =>
   `<div id="${id}" class="gr">${L.map((i) => ic(i, `style="left:${i.gx * 12.5}%;top:${i.gy * 12.5}%"`)).join('')}</div>`;
 let bpg = 0;
+const maisBau = () => BAUMAIS[S.bau.length - 3] && preco(BAUMAIS[S.bau.length - 3]);
 const inB = (i) => S.bau[bpg].includes(i);
 function putIn(i, L, x, y) {
   const F = S.inv.includes(i) ? S.inv : S.bau[bpg];
@@ -179,7 +214,7 @@ const VP = {
     if (i && where(i)) i = null;
     return [
       'Baú',
-      `<div class="row"><b style="flex:1">Baú</b>${[0, 1, 2].map((n) => `<button data-u="${n}" class="${bpg == n ? 'on' : ''}">Página ${n + 1}</button>`).join('')}</div>` +
+      `<div class="row"><b style="flex:1">Página</b>${S.bau.map((_, n) => `<button data-u="${n}" class="${bpg == n ? 'on' : ''}">${n + 1}</button>`).join('')}${maisBau() ? `<button data-a="bpg" ${S.gold < maisBau() ? 'disabled' : ''}>Nova: ${fmt(maisBau())}</button>` : ''}</div>` +
         grid(S.bau[bpg], 'gb') +
         inf(
           `<button data-a="mvb" ${i ? '' : 'disabled'}>${i && inB(i) ? 'Retirar' : 'Guardar'}</button>`,
@@ -347,14 +382,20 @@ const VP = {
     if (i && isP(i)) i = null;
     return [
       'Zefa, a ferreira',
-      `<p>Refino até +11 e troca de item por manto. ${MELHORA_100 ? 'Modo de teste: nada falha.' : 'A partir do +10, o que falha quebra.'}</p>` +
+      `<p><b>${fmt(S.gold)}</b> moedas, <b>${fmt(S.ped)}</b> pedaços. ${MELHORA_100 ? 'Modo de teste: nada falha.' : 'A partir do +10, o que falha quebra.'}</p>` +
         gems().split('<p class')[0] +
-        `<p><b>${fmt(S.gold)}</b> moedas</p>` +
+        `<div class="row jun"><span>Juntar pedaços</span>${Object.keys(JUNTA)
+          .map(
+            (k) =>
+              `<button data-ju="${k}" title="${JUNTA[k]} pedaços viram 1 ${GEM[k].n}" ${S.ped < JUNTA[k] ? 'disabled' : ''}>${GEM[k].n} ${JUNTA[k]}</button>`,
+          )
+          .join('')}</div>` +
         inf(
-          `<button data-a="fref" ${i && i.l < 11 && has(cost(i)) ? '' : 'disabled'}>Refinar</button><button data-a="man" ${i && i.s != 'manto' && !acc(i) && i.l >= 4 && S.gem.n ? '' : 'disabled'}>Fazer manto</button><button data-a="sell" ${i && S.inv.includes(i) ? '' : 'disabled'}>Vender${i && S.inv.includes(i) ? ' ' + fmt(price(i)) : ''}</button>`,
+          `<button data-a="fref" ${i && i.l < 11 && has(cost(i)) ? '' : 'disabled'}>Refinar</button><button data-a="man" ${i && i.s != 'manto' && !acc(i) && i.l >= 4 && S.gem.n ? '' : 'disabled'}>Fazer manto</button><button data-a="sell" ${i && S.inv.includes(i) ? '' : 'disabled'}>Vender${i && S.inv.includes(i) ? ' ' + fmt(price(i)) : ''}</button></div><div class="row bts"><button data-a="desm" ${i && S.inv.includes(i) ? '' : 'disabled'}>Desmanchar${i && S.inv.includes(i) ? ': ' + pedacos(i) + ' pedaços' : ''}</button><button data-a="trel" title="Sorteia outro bônus para a relíquia" ${i?.rel && has(trocaC(i)) ? '' : 'disabled'}>Trocar bônus</button>`,
           i &&
             det(i) +
               refB(i) +
+              (i.rel ? `<p class="mut">Trocar o bônus da relíquia gasta ${ctx(trocaC(i))}.</p>` : '') +
               (i.s != 'manto' && !acc(i)
                 ? `<p class="mut">Manto de Urze: sacrifica este item e 1 Chaos. ${i.l < 4 ? 'O item precisa ser +4 ou mais.' : mch(i) + '% de chance' + (MELHORA_100 ? '.' : '; se falhar, perde os dois.')}</p>`
                 : ''),
@@ -363,7 +404,8 @@ const VP = {
         `<!--|--><div id="eq">${Object.values(S.eq)
           .map((i) => ic(i))
           .join('')}</div>` +
-        grid(),
+        grid() +
+        `<div class="row"><button data-a="dcom">Desmanchar comuns</button><small class="mut">guarda relíquias, sorte, adicional e +4 ou mais</small></div>`,
     ];
   },
 };
@@ -512,6 +554,7 @@ $('pn').onclick = (e) => {
     return show();
   }
   if (d.y) return buy(+d.y);
+  if (d.ju) return juntaPedacos(d.ju);
   if (d.g) {
     if (d.g == 't' || d.g == 'r' || d.g == 's') log('Arraste a joia em cima do item.');
     return;
@@ -570,6 +613,20 @@ $('pn').onclick = (e) => {
     toca('vitoria') || chord([400, 500, 650, 800, 1000]);
     return upd();
   }
+  if (a == 'bpg') {
+    if (S.gold < maisBau()) return;
+    S.gold -= maisBau();
+    S.bau.push([]);
+    bpg = S.bau.length - 1;
+    sel = null;
+    toca('bau');
+    return upd();
+  }
+  if (a == 'dcom') {
+    fsel = null;
+    desmancha(S.inv.filter(comum));
+    return;
+  }
   if (a == 'junk') {
     sellJunk();
     sel = null;
@@ -593,6 +650,8 @@ $('pn').onclick = (e) => {
     upd();
   }
   if (a == 'sell') sell(i);
+  if (a == 'desm') desmancha([i]);
+  if (a == 'trel') trocaRel(i);
   if (a == 'ref' || a == 'fref') refine(i);
   if (a == 'man') {
     S.gem.n--;

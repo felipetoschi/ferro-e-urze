@@ -191,8 +191,9 @@ function trailUp() {
   const A = P.act,
     p = A ? A.t / A.d : 0,
     on = A && A.k < 4 && S.eq.arma && !P.dead && (A.k ? p > 0.1 : p > 0.26 && p < 0.72),
-    a = V(0, 0, 0.6),
-    b = V(0, 0, 2.05);
+    [r0, r1] = est(S.eq.arma).r,
+    a = V(0, 0, r0),
+    b = V(0, 0, r1);
   H.sw.updateWorldMatrix(true, false);
   a.applyMatrix4(H.sw.matrixWorld);
   b.applyMatrix4(H.sw.matrixWorld);
@@ -243,6 +244,7 @@ function revive(m) {
   m.gp = false;
   m.rc = 0;
   m.ec = undefined;
+  m.to = 0;
   m.agA = m.ch = false;
   paraGolpe(m);
   m.g.visible = true;

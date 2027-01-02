@@ -13,7 +13,10 @@ const ABAS = ['Armas', ...TIER.slice(0, VENDE.armadura).map((t) => t.n), 'AcessÃ
 const PRECO = { anel: [1500], colar: [2000] };
 const LOJA2 = (aba) =>
   aba == 0
-    ? ['arma', 'escudo'].flatMap((s) => TARMA.slice(0, VENDE.arma).map((_, t) => peca(s, t)))
+    ? TARMA.slice(0, VENDE.arma).flatMap((_, t) => [
+        ...ESTILO.map((_, w) => ({ ...peca('arma', t), i: { s: 'arma', t, l: 0, w } })),
+        peca('escudo', t),
+      ])
     : aba <= VENDE.armadura
       ? PECAS.map((s) => peca(s, aba - 1))
       : ['anel', 'colar'].flatMap((s) => PRECO[s].map((c, t) => ({ i: { s, t, l: 0 }, c: preco(c) })));

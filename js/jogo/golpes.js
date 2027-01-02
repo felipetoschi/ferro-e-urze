@@ -79,7 +79,7 @@ function tremor(m, dt) {
         toca('tremor', { x, z }) || snd(60, 0.45, 'sawtooth', 0.12, 25);
       },
       /* poção não resolve: tira parte da vida máxima, sem defesa */
-      f: () => fere(Math.floor(D.hp * TREMOR.dano)),
+      f: () => fere(Math.floor(D.hp * TREMOR.dano * D.casca)),
     });
   bate(S.x, S.z);
   /* ferido, bate em mais dois lugares em volta */
@@ -130,7 +130,7 @@ const danoDe = (m, k = 1) =>
     ),
   );
 const acerta = (m, e) => () => {
-  if (e.m) fere(danoDe(m, e.m));
+  if (e.m) fere(Math.ceil(danoDe(m, e.m) * D.casca));
   aplica(e);
 };
 /* anda sem entrar em obstáculo; devolve se conseguiu */

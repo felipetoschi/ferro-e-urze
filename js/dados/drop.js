@@ -9,5 +9,7 @@ const DROPJ = {
   r: { l: 5, p: 0.011, el: 0.15, jo: 1 },
   n: { l: 10, p: 0.006, el: 0.1 },
 };
+/* estilo da arma que cai: 40% espada, o resto dividido */
+const sorteiaEstilo = () => (R() < 0.4 ? 0 : ri(1, 3));
 /* parte da experiência da barra que se perde ao morrer */
 const PERDE = 1 / 3;

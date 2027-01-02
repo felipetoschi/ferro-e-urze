@@ -70,11 +70,13 @@ function drop(x, z, d) {
     ? '#ffd76b'
     : d.gem
       ? GEM[d.gem].c
-      : d.it.rel
-        ? '#7dffb0'
-        : d.it.luck || d.it.l
-          ? '#9fd6ff'
-          : '#f7ead9';
+      : d.it.u
+        ? UNIC
+        : d.it.rel
+          ? '#7dffb0'
+          : d.it.luck || d.it.l
+            ? '#9fd6ff'
+            : '#f7ead9';
   d.m = modeloChao(d, c);
   d.m.position.set(d.x, 0, d.z);
   sc.add(d.m);
@@ -134,12 +136,22 @@ function rndItem(l, rel, q, top) {
   if (!top && R() < 0.12)
     return mk(R() < 0.6 ? 'anel' : 'colar', grau(TARMA), ref, {
       luck: R() < 0.2,
-      rel: rel ? 'dano' : null,
+      rel: rel ? sorteiaRel() : null,
     });
   const s = ['arma', 'escudo', ...PECAS][ri(0, 6)];
   return mk(s, grau(mats(s)), ref, {
     luck: R() < 0.2,
     o: R() < 0.18 ? ri(1, 2) : 0,
-    rel: rel ? Object.keys(RELS)[ri(0, 4)] : null,
+    rel: rel ? sorteiaRel() : null,
+    ...(s == 'arma' && { w: sorteiaEstilo() }),
   });
 }
+const sorteiaRel = (menos) => {
+  const L = Object.keys(RELS).filter((k) => k != menos);
+  return L[ri(0, L.length - 1)];
+};
+/* item único do bicho de posição m em MOB, ou null */
+const fazUnico = (k) => {
+  const { s, t, w } = UNICO[k];
+  return mk(s, t, ri(0, 3), { u: k, rel: sorteiaRel(), luck: R() < 0.2, ...(w && { w }) });
+};

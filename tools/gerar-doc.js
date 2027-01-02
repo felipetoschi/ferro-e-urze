@@ -8,7 +8,7 @@ const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1'
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false').replace('MELHORA_100 = true', 'MELHORA_100 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const refino100 = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('MELHORA_100 = true');
@@ -82,7 +82,7 @@ const md = `# Ferro e Urze: tudo sobre o jogo
 RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleiro sai de uma vila cercada por um rio, caça na floresta, sobe de nível, refina equipamento e reseta para ficar mais forte.
 
 - Nível máximo: **${J.RESET}**. Nele, o reset é liberado.
-- Mochila de 8 × 8 espaços e baú com 3 páginas de 8 × 8. Todo item ocupa 1 espaço.
+- Mochila de 8 × 8 espaços e baú com 3 páginas de 8 × 8 (até ${3 + J.BAUMAIS.length}: as outras custam ${J.BAUMAIS.map(n).join(' e ')} moedas). Todo item ocupa 1 espaço.
 - O personagem começa com a Espada de Madeira equipada, 20 maçãs e nenhuma moeda.
 - O progresso fica no navegador (\`localStorage\`, chave \`ferro-e-urze\`). Em Ajustes dá para exportar e importar o personagem.
 
@@ -115,15 +115,15 @@ Na vila, o cavaleiro guarda a espada e o escudo nas costas. Quando cai uma joia,
 Começa com força ${J.S.str}, agilidade ${J.S.agi}, vitalidade ${J.S.vit} e energia ${J.S.ene}. Cada nível dá **5 pontos**, e **6** do nível 31 em diante.
 
 ${tab(['Valor', 'Fórmula'], [
-  ['Dano mínimo', '(força ÷ 5,5 + agilidade ÷ 40 + arma × 0,85) × bônus'],
-  ['Dano máximo', '(força ÷ 3,7 + agilidade ÷ 25 + arma × 1,15) × bônus'],
+  ['Dano mínimo', '(força ÷ 5,5 + agilidade ÷ 40 + arma × estilo × 0,85) × bônus'],
+  ['Dano máximo', '(força ÷ 3,7 + agilidade ÷ 25 + arma × estilo × 1,15) × bônus'],
   ['Defesa', 'agilidade ÷ 3,5 + soma das peças, +12% com as 5 peças do mesmo material e +30% com o Brado'],
   ['Vida', '(100 + nível × 4,5 + (vitalidade − 25) × 5) × (1 + anéis + relíquias)'],
   ['Mana', '30 + nível + (energia − 10) × 2,5'],
   ['Vigor', '40 + nível + (soma dos 4 atributos) ÷ 12'],
   ['Precisão', 'nível × 4 + agilidade × 1,2 + força ÷ 4'],
-  ['Ataques por segundo', '(1,2 + agilidade ÷ 220) × relíquias'],
-  ['Esquiva', 'agilidade ÷ 900, até 35%'],
+  ['Ataques por segundo', '(1,2 + agilidade ÷ 220) × estilo da arma × relíquias'],
+  ['Esquiva', 'agilidade ÷ 900, até 35%, mais as relíquias'],
   ['Crítico', '4% + 5% por item com sorte equipado'],
   ['Golpe perfeito', '5% por relíquia equipada'],
   ['Força das habilidades', '1 + energia ÷ 350'],
@@ -210,6 +210,16 @@ Arma e escudo (a agilidade só vale para o escudo):
 
 ${tab(['Material', 'Arma', 'Força', 'Agilidade', 'Cai de monstro nível'], TARMA.map((T, t) => [T.n, J.SW[t], T.st, T.ag || '-', Math.max(1, T.lv - 4) + '+']))}
 
+**Estilos de arma:** toda arma que cai é espada (40%), machado, lança ou adagas (20% cada). Todos pedem a mesma força, e a Nina vende os quatro em Madeira.
+
+${tab(['Estilo', 'Dano da arma', 'Ataques por segundo', 'Alcance', 'Diferença'], J.ESTILO.map((e) => [e.n, '× ' + v(e.dano), '× ' + v(e.vel), e.alc ? '+' + v(e.alc) : 'normal', e.d || 'Equilibrada']))}
+
+O machado tira metade do dano de quem está colado ao alvo; a lança, 60% de quem está atrás dele. Sem escudo, as adagas aparecem nas duas mãos.
+
+**Itens únicos:** só caem de um monstro, já com um bônus de relíquia. Aparecem em laranja.
+
+${tab(['Item', 'Tipo', 'Cai de', 'Chance', 'Efeito próprio'], Object.values(J.UNICO).map((u) => [u.n, u.w ? J.ESTILO[u.w].n + ' de ' + mats(u.s)[u.t].n : SLOT[u.s].n, MOB[u.m].n, pct(u.p), u.d]))}
+
 **Valores sem refino**
 
 ${tab(['Defesa', ...TIER.map((T) => T.n)], pecas.map((s) => [SLOT[s].n, ...TIER.map((_, t) => J.val(item(s, t)))]))}
@@ -285,6 +295,12 @@ ${tab(['Refino', 'Chance', 'Com sorte', 'Custo', 'Se falhar'], Array.from({ leng
 - **Adicional:** 50% de chance de subir +4. Se falhar, zera.
 - **Manto de Urze:** sacrifica um item +4 ou mais e 1 ${GEM.n.n}. A chance é ${J.mch({ l: 4 })}% no +4, mais 9% por nível, mais 5% com sorte e 20% com relíquia, até 95%. Se falhar, perde os dois. Anel, colar e manto não servem.
 
+**Desmanchar (Zefa):** transforma item em pedaços, e pedaços em joia. Cada item dá de 1 (Tecido, Couro, Madeira) a 5 (Titânio) pedaços, mais 1 por nível de refino; × 1,5 com sorte, × 3 se for relíquia e × 6 se for único. "Desmanchar comuns" poupa relíquias, sorte, adicional e +4 ou mais.
+
+${tab(['Joia', 'Pedaços'], Object.keys(J.JUNTA).map((k) => [GEM[k].n, J.JUNTA[k]]))}
+
+**Trocar bônus (Zefa):** sorteia outro bônus para a relíquia. Custa 1 ${GEM.r.n} e 3.000 moedas × posição do material (Tecido 1, Couro ou Bronze 2...).
+
 ## 10. Loja
 
 ${emTeste ? '> **Modo de teste ligado:** no jogo, lojas, Mover e refino cobram 1 moeda. Abaixo estão os preços normais.\n' : ''}
@@ -298,7 +314,7 @@ ${tab(['Produto', 'Preço'], loja1.map((p) => [produto(p), n(p.c)]))}
 
 ${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto(p), n(p.c)])))}
 
-**Venda:** 30 × peso do material (0,5 no Tecido; 1 no Couro e na Madeira; 4 no Bronze; 7 no Aço e no Ferro; 10 no Titânio) × (1 + refino × 0,6), × 4 se for relíquia e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
+**Venda:** 30 × peso do material (0,5 no Tecido; 1 no Couro e na Madeira; 4 no Bronze; 7 no Aço e no Ferro; 10 no Titânio) × (1 + refino × 0,6), × 4 se for relíquia, × 8 se for único e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
 
 **Zefa, a ferreira:** refina até o +11, faz mantos e também compra itens.
 

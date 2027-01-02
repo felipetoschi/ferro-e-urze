@@ -20,18 +20,39 @@ const icP = (d, luz = 'iP', cor = '') =>
   icJ = (x, y, r, c) =>
     `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${TRACO}/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#iB)"/>`;
 /* t: posição do material; m: se é metal */
+const cabo = (a, b) =>
+    `<path d="M20 ${a}V${b}" stroke="#170d0a" stroke-width="5" stroke-linecap="round"/><path d="M20 ${a}V${b}" stroke="#8a5a34" stroke-width="2.800" stroke-linecap="round"/><path d="M19.300 ${a}V${b}" stroke="#fff4" stroke-width=".8"/>`,
+  ICARMA = [
+    0,
+    /* machado: um gume no de madeira, dois nos de metal */
+    (t) =>
+      `<g transform="rotate(38 20 20)">${cabo(2, 42)}${icP('M21 4Q28 5 34-1Q39 10 34 21Q28 15 21 16z', 'iM')}${t ? icP('M19 4Q12 5 6-1Q1 10 6 21Q12 15 19 16z', 'iM') : icP('M19 6h-5q-2 4 0 8h5z', 'iP')}${icG('M17 3.500h6v13h-6z', t ? 'iG' : 'iC')}${t > 1 ? icJ(20, 10, 2.4, t > 2 ? '#5fd3c0' : '#c23a3a') : ''}${icR('M18 30h4M18 34h4M18 38h4', 1)}</g>`,
+    /* lança */
+    (t) =>
+      `<g transform="rotate(45 20 20)">${cabo(4, 46)}${icP(t > 1 ? 'M20-9Q27 1 25 8L30 6Q28 14 20 15Q12 14 10 6L15 8Q13 1 20-9z' : 'M20-8Q27 3 23 13h-6Q13 3 20-8z', 'iF')}${icG('M17 13.500h6v4h-6z', t ? 'iG' : 'iC')}${icP('M17.500 18Q15 25 16.500 28L20 23L23.500 28Q25 25 22.500 18z', 'iP', '#c2303a')}</g>`,
+    /* duas adagas cruzadas */
+    (t) =>
+      [-38, 38]
+        .map(
+          (a) =>
+            `<g transform="rotate(${a} 20 22)">${icP(t > 2 ? 'M17 24L15.500 12L17.500 10L16.500 5L20-3L23.500 5L22.500 10L24.500 12L23 24z' : 'M17 24V7L20-1L23 7V24z', 'iF')}${icG('M13.500 23.500h13q1.200 1.500 0 3h-13q-1.200-1.500 0-3z', t ? 'iG' : 'iC')}${icG('M18.200 26.500h3.600v8h-3.600z', 'iC')}${icJ(20, 36, 2.1, t > 2 ? '#5fd3c0' : '#dca436')}</g>`,
+        )
+        .join(''),
+  ];
 const ICON = {
-  arma: (t) =>
-    `<g transform="rotate(45 20 20)">${
-      [
-        /* espada, sabre, montante e lâmina */
-        icP('M17 31V3L20-3L23 3V31z', 'iF') + icR('M20 5V29', 0.8),
-        icP('M16.500 31Q13.500 12 25-4Q27.500 14 23 31z', 'iM') + icR('M19 29Q17.500 14 23 3', 0.8),
-        icP('M15 31L14.500 3L20-5L25.500 3L25 31z', 'iF') + icP('M18.800 2h2.400v26h-2.400z', 'iP'),
-        icP('M16 31L13 19L16.500 14L14.500 4L20-6L25.500 4L23.500 14L27 19L24 31z', 'iF') +
-          '<path d="M20 0L21.200 15L20 29L18.800 15z" fill="#8ff0ff"/>',
-      ][t]
-    }${icG(t > 1 ? 'M8 29Q20 33 32 29L30.500 34Q20 36 9.500 34z' : 'M11 30.500h18q1.500 1.700 0 3.400H11q-1.500-1.700 0-3.400z', t ? 'iG' : 'iC')}${icG('M18 34h4v8.500h-4z', 'iC')}${icR('M18 37h4M18 40h4', 0.8)}${t ? icJ(20, 44, 2.6, t > 2 ? '#5fd3c0' : '#dca436') : icG('M17.500 42h5v3h-5z', 'iC')}</g>`,
+  arma: (t, w) =>
+    w
+      ? ICARMA[w](t)
+      : `<g transform="rotate(45 20 20)">${
+          [
+            /* espada, sabre, montante e lâmina */
+            icP('M17 31V3L20-3L23 3V31z', 'iF') + icR('M20 5V29', 0.8),
+            icP('M16.500 31Q13.500 12 25-4Q27.500 14 23 31z', 'iM') + icR('M19 29Q17.500 14 23 3', 0.8),
+            icP('M15 31L14.500 3L20-5L25.500 3L25 31z', 'iF') + icP('M18.800 2h2.400v26h-2.400z', 'iP'),
+            icP('M16 31L13 19L16.500 14L14.500 4L20-6L25.500 4L23.500 14L27 19L24 31z', 'iF') +
+              '<path d="M20 0L21.200 15L20 29L18.800 15z" fill="#8ff0ff"/>',
+          ][t]
+        }${icG(t > 1 ? 'M8 29Q20 33 32 29L30.500 34Q20 36 9.500 34z' : 'M11 30.500h18q1.500 1.700 0 3.400H11q-1.500-1.700 0-3.400z', t ? 'iG' : 'iC')}${icG('M18 34h4v8.500h-4z', 'iC')}${icR('M18 37h4M18 40h4', 0.8)}${t ? icJ(20, 44, 2.6, t > 2 ? '#5fd3c0' : '#dca436') : icG('M17.500 42h5v3h-5z', 'iC')}</g>`,
   escudo: (t) =>
     t
       ? icP('M20 3Q27 7 35 6.500Q37 27 20 37.500Q3 27 5 6.500Q13 7 20 3z', 'iM') +
@@ -191,4 +212,4 @@ const GI = {
 const gsv = (k) =>
   `<svg viewBox="0 0 40 40" fill="${GEM[k].c}">${icP(GI[k][0], 'iP')}<path d="${GI[k][1]}" fill="#fff9"/><path d="${GI[k][2]}" fill="#0005"/></svg>`;
 const corI = (i) => (i.s == 'manto' ? '#c02c52' : acc(i) ? ACC[i.t] : isP(i) ? '#fff' : mat(i).c),
-  isv = (i) => `<svg viewBox="0 0 40 40" fill="${corI(i)}">${isP(i) ? potI(i) : ICON[i.s](i.t)}</svg>`;
+  isv = (i) => `<svg viewBox="0 0 40 40" fill="${corI(i)}">${isP(i) ? potI(i) : ICON[i.s](i.t, i.w)}</svg>`;

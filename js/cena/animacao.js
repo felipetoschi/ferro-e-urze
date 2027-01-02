@@ -542,6 +542,13 @@ const HABIL = {
     [1, LUTA],
   ],
 };
+/* sequência de golpes de cada estilo: o machado só corta, a lança só estoca */
+const GOLPE_ARMA = [
+  [0, 1, 2],
+  [0, 1, 0],
+  [2, 2, 2],
+  [2, 1, 2],
+];
 /* mistura dois quadros-chave vizinhos */
 function noTempo(q, p) {
   let i = 0;
@@ -607,7 +614,7 @@ function animaJogador(dt) {
           };
   } else if (a) {
     const p = cl(a.t / a.d, 0, 1);
-    alvo = noTempo(a.k ? HABIL[a.k] : GOLPES[P.gp || 0], p);
+    alvo = noTempo(a.k ? HABIL[a.k] : GOLPES[GOLPE_ARMA[S.eq.arma?.w || 0][P.gp || 0]], p);
     vel = 48;
     if (a.k == 2) roda = suave(p) * 12.566;
     if (a.k == 5) cambalhota = p * 6.283;

@@ -300,12 +300,51 @@ function human(cs) {
       bevelSize: 0.03,
       bevelSegments: 1,
     });
-    add(sw, e, mt.arma, 0.006, 0, 0.2, 1, 1, 1, 1.571, 1.571, 0);
-    add(sw, 'b', goldM, 0, 0, 0.17, 0.08, 0.46, 0.1);
-    for (const k of [-1, 1]) add(sw, 'k', goldM, 0, k * 0.27, 0.22, 0.09, 0.16, 0.09, k > 0 ? 0.5 : 2.6);
-    add(sw, 'c', dark, 0, 0, 0.02, 0.06, 0.3, 0.06, 1.571);
-    add(sw, 's', goldM, 0, 0, -0.15, 0.12);
-    add(sw, 'd', eb(0xff4a4a, 1.6), 0, 0, 0.17, 0.12, 0.1, 0.12);
+    /* um grupo por estilo de arma; dress1() mostra só o da arma equipada */
+    const [es, ma, la, ad] = (sw.userData.w = [0, 1, 2, 3].map(() => grp(sw, 0, 0, 0)));
+    add(es, e, mt.arma, 0.006, 0, 0.2, 1, 1, 1, 1.571, 1.571, 0);
+    add(es, 'b', goldM, 0, 0, 0.17, 0.08, 0.46, 0.1);
+    for (const k of [-1, 1]) add(es, 'k', goldM, 0, k * 0.27, 0.22, 0.09, 0.16, 0.09, k > 0 ? 0.5 : 2.6);
+    add(es, 'c', dark, 0, 0, 0.02, 0.06, 0.3, 0.06, 1.571);
+    add(es, 's', goldM, 0, 0, -0.15, 0.12);
+    add(es, 'd', eb(0xff4a4a, 1.6), 0, 0, 0.17, 0.12, 0.1, 0.12);
+    /* machado de dois gumes */
+    const gume = new T.Shape();
+    gume.moveTo(0.05, -0.15);
+    gume.quadraticCurveTo(0.25, -0.17, 0.47, -0.4);
+    gume.quadraticCurveTo(0.64, 0, 0.47, 0.4);
+    gume.quadraticCurveTo(0.25, 0.17, 0.05, 0.15);
+    const ge = new T.ExtrudeGeometry(gume, {
+      depth: 0.02,
+      bevelEnabled: true,
+      bevelThickness: 0.025,
+      bevelSize: 0.025,
+      bevelSegments: 1,
+      curveSegments: 8,
+    });
+    add(ma, 'c', woodM, 0, 0, 0.68, 0.075, 1.75, 0.075, 1.571);
+    for (const k of [1, -1]) add(ma, ge, mt.arma, -0.01 * k, 0, 1.38, 1, 1, 1, 1.571 * k, 1.571, 0);
+    add(ma, 'b', goldM, 0, 0, 1.38, 0.12, 0.15, 0.36);
+    add(ma, 'd', mt.arma, 0, 0, 1.68, 0.1, 0.1, 0.3);
+    add(ma, 's', goldM, 0, 0, -0.2, 0.12);
+    for (const z of [0, 0.12]) add(ma, 'c', dark, 0, 0, z, 0.09, 0.08, 0.09, 1.571);
+    /* lança */
+    add(la, 'c', woodM, 0, 0, 0.62, 0.065, 2.7, 0.065, 1.571);
+    add(la, e, mt.arma, 0.006, 0, 1.92, 1.15, 0.38, 1, 1.571, 1.571, 0);
+    add(la, 's', goldM, 0, 0, 1.94, 0.14);
+    add(la, 'k', M(0xa3173a), 0, 0, 1.76, 0.2, 0.3, 0.2, -1.571);
+    add(la, 's', goldM, 0, 0, -0.74, 0.1);
+    /* adaga: a da outra mão só aparece sem escudo */
+    const adaga = (g) => {
+      add(g, e, mt.arma, 0.006, 0, 0.14, 0.9, 0.5, 0.9, 1.571, 1.571, 0);
+      add(g, 'b', goldM, 0, 0, 0.13, 0.07, 0.3, 0.07);
+      add(g, 'c', dark, 0, 0, 0.01, 0.055, 0.24, 0.055, 1.571);
+      add(g, 's', goldM, 0, 0, -0.12, 0.09);
+    };
+    adaga(ad);
+    adaga((sw.userData.e = grp(fl, 0, -0.36, 0.07)));
+    sw.userData.e.rotation.x = 0.35;
+    sw.userData.e.visible = ma.visible = la.visible = ad.visible = false;
   }
   const sh = grp(fl, 0.2, 0, 0.08);
   {
@@ -340,6 +379,8 @@ function human(cs) {
 /* na vila a espada e o escudo vão para as costas; fora dela voltam para as mãos */
 function guarda(h, sim) {
   h.gd = sim;
+  const dois = S.eq.arma?.w == 3 && !S.eq.escudo;
+  h.sw.userData.e.visible = !sim && dois;
   (sim ? h.b : h.fr).add(h.sw);
   (sim ? h.b : h.fl).add(h.sh);
   if (sim) {
@@ -459,6 +500,8 @@ function dress1(H) {
   H.hr.visible = !S.eq.elmo;
   H.pd.forEach((p) => (p.visible = !!S.eq.peito && S.eq.peito.t > 0));
   H.sw.visible = !!S.eq.arma;
+  H.sw.userData.w.forEach((g, k) => (g.visible = k == (S.eq.arma?.w || 0)));
+  H.sw.userData.e.visible = !H.gd && S.eq.arma?.w == 3 && !S.eq.escudo;
   H.sh.visible = !!S.eq.escudo;
   H.cp.visible = !!S.eq.manto;
 }

@@ -97,8 +97,8 @@ function step(dt) {
       if (P.act.k == 0 && !P.act.done && P.act.t > P.act.d * 0.45) {
         P.act.done = 1;
         const m = P.act.m;
-        if (!m.dead && hy(m.x - S.x, m.z - S.z) < 3.4 + m.t.s) {
-          hurt(m, 1);
+        if (!m.dead && hy(m.x - S.x, m.z - S.z) < 3.4 + D.alc + m.t.s) {
+          golpeia(m);
         }
       }
       if (P.act.t >= P.act.d) P.act = null;
@@ -115,7 +115,7 @@ function step(dt) {
         else if (P.useSk && d < SK[P.useSk].rg && cast(P.useSk, m.x, m.z)) {
           go = false;
           if (!rh) P.useSk = 0;
-        } else if (d < 1.7 + m.t.s * 0.6) {
+        } else if (d < 1.7 + D.alc + m.t.s * 0.6) {
           go = false;
           P.path = [];
           P.rot = turn(P.rot, Math.atan2(m.x - S.x, m.z - S.z), 0.5);
@@ -198,6 +198,12 @@ function step(dt) {
     m.at -= dt;
     m.hit -= dt;
     m.sw -= dt;
+    if (m.to > 0) {
+      /* atordoado pela Presa do Ancestral */
+      m.to -= dt;
+      m.mv = false;
+      continue;
+    }
     const d = hy(S.x - m.x, S.z - m.z),
       hd = hy(m.x - m.hx, m.z - m.hz),
       safe = inTown(S.x, S.z) || P.dead;

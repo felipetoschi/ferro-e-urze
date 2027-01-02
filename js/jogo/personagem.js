@@ -43,6 +43,7 @@ let S = {
   mf: [],
   atl: [null, null, null],
   cb: 0,
+  ped: 0,
 };
 /* cópia do começo, para zerar o jogo */
 const INICIAL = JSON.stringify(S);
@@ -52,19 +53,21 @@ const isP = (i) => i.q > 0,
   acc = (i) => i.s == 'anel' || i.s == 'colar';
 const mat = (i) => mats(i.s)[i.t];
 const nm = (i) =>
-  i.s == 'tel'
-    ? SLOT.tel.n
-    : isP(i)
-      ? i.s == 'poh' && !i.t
-        ? POTV[0].n
-        : SLOT[i.s].n + ' ' + pots(i.s)[i.t].n
-      : acc(i)
-        ? SLOT[i.s].n + ' de ' + ['Osso', 'Âmbar', 'Prata', 'Ametista'][i.t] + (i.l ? ' +' + i.l : '')
-        : (i.s == 'arma'
-            ? SW[i.t] + ' de ' + mat(i).n
-            : i.s == 'manto'
-              ? 'Manto de Urze'
-              : SLOT[i.s].n + ' de ' + mat(i).n) + (i.l ? ' +' + i.l : '');
+  i.u
+    ? UNICO[i.u].n + (i.l ? ' +' + i.l : '')
+    : i.s == 'tel'
+      ? SLOT.tel.n
+      : isP(i)
+        ? i.s == 'poh' && !i.t
+          ? POTV[0].n
+          : SLOT[i.s].n + ' ' + pots(i.s)[i.t].n
+        : acc(i)
+          ? SLOT[i.s].n + ' de ' + ['Osso', 'Âmbar', 'Prata', 'Ametista'][i.t] + (i.l ? ' +' + i.l : '')
+          : (i.s == 'arma'
+              ? (i.w ? ESTILO[i.w].n : SW[i.t]) + ' de ' + mat(i).n
+              : i.s == 'manto'
+                ? 'Manto de Urze'
+                : SLOT[i.s].n + ' de ' + mat(i).n) + (i.l ? ' +' + i.l : '');
 const val = (i) => {
   if (acc(i)) return SLOT[i.s].v[i.t] + Math.floor(i.l * 0.8);
   const b = SLOT[i.s].v[i.t],
@@ -74,7 +77,7 @@ const val = (i) => {
 const price = (i) =>
   isP(i)
     ? Math.floor((i.s == 'tel' ? TELC : pots(i.s)[i.t].c) * i.q * 0.3)
-    : Math.floor(30 * mat(i).pv * (1 + i.l * 0.6) * (i.rel ? 4 : 1) * (i.luck ? 1.5 : 1));
+    : Math.floor(30 * mat(i).pv * (1 + i.l * 0.6) * (i.u ? 8 : i.rel ? 4 : 1) * (i.luck ? 1.5 : 1));
 const reqA = (i) => (i.s == 'arma' || i.s == 'manto' || acc(i) ? 0 : mat(i).ag),
   reqS = (i) => (i.s == 'manto' ? 60 : acc(i) ? 0 : mat(i).st);
 const BOTA_CORRE = 5,
@@ -84,7 +87,9 @@ let D = {};
 function calc() {
   const e = Object.values(S.eq),
     rel = (k) => e.filter((i) => i.rel == k).length,
-    man = S.eq.manto;
+    man = S.eq.manto,
+    ar = est(S.eq.arma),
+    uni = (k) => e.some((i) => i.u == k);
   let hpp = 0,
     dmp = 0,
     def = S.agi / 3.5,
@@ -96,6 +101,7 @@ function calc() {
     else if (i.s == 'colar') dmp += val(i) / 100;
     else def += val(i) + o;
   }
+  w *= ar.dano;
   const set = PECAS.map((k) => S.eq[k]),
     full = set.every((i) => i && i.t == set[0].t);
   if (full) def *= 1.12;
@@ -109,9 +115,9 @@ function calc() {
     hp: Math.floor((100 + S.lvl * 4.5 + (S.vit - 25) * 5) * (1 + hpp + 0.08 * rel('vida'))),
     mp: Math.floor(30 + S.lvl + (S.ene - 10) * 2.5),
     acc: S.lvl * 4 + S.agi * 1.2 + S.str / 4,
-    as: (1.2 + S.agi / 220) * (1 + 0.1 * rel('vel')),
-    crit: 0.04 + 0.05 * e.filter((i) => i.luck).length,
-    dodge: cl(S.agi / 900, 0, 0.35),
+    as: (1.2 + S.agi / 220) * ar.vel * (1 + 0.1 * rel('vel')),
+    crit: 0.04 + ar.crit + 0.05 * rel('crit') + 0.05 * e.filter((i) => i.luck).length,
+    dodge: cl(S.agi / 900, 0, 0.35) + 0.05 * rel('esq'),
     skm: 1 + S.ene / 350,
     ag: Math.floor(40 + S.lvl + (S.ene + S.vit + S.agi + S.str) / 12),
     ex: 0.05 * e.filter((i) => i.rel).length,
@@ -120,6 +126,11 @@ function calc() {
     spd: 6.2 + (S.eq.botas ? S.eq.botas.l * 0.08 : 0) + (man ? 1.3 : 0),
     vamp: 0.03 * rel('vamp'),
     gold: 1 + 0.3 * rel('ouro'),
+    exp: (1 + 0.08 * rel('exp')) * (uni('urso') ? 1.15 : 1),
+    eco: cl(1 - 0.25 * rel('eco'), 0.25, 1),
+    alc: ar.alc,
+    presa: uni('presa'),
+    casca: uni('couraca') ? 0.7 : 1,
   };
   S.hp = Math.min(S.hp, D.hp);
   S.mp = Math.min(S.mp, D.mp);

@@ -9,7 +9,7 @@ function kill(m) {
   const l = m.t.l,
     jo = m.t.jo || 1,
     b = m.t.boss || m.t.gd == 2;
-  gain(Math.floor(mxp(l) * (b ? 25 : m.el ? 5 : 1)));
+  gain(Math.floor(mxp(l) * (b ? 25 : m.el ? 5 : 1) * D.exp));
   if (D.vamp) S.hp = Math.min(D.hp, S.hp + D.hp * D.vamp);
   spark(m.x, 1, m.z, m.t.c, 10);
   voz(m, { r: 0.8, v: 1.1 }) || snd(160, 0.22, 'sawtooth', 0.05, 40);
@@ -29,6 +29,12 @@ function kill(m) {
     const j = DROPJ[k];
     if (l >= j.l && R() < (m.el ? j.el : j.p * (j.jo ? jo : 1))) drop(m.x, m.z, { gem: k });
   }
+  for (const k in UNICO)
+    if (MOB[UNICO[k].m].n == m.t.n && R() < UNICO[k].p) {
+      const it = fazUnico(k);
+      drop(m.x, m.z, { it });
+      log('Caiu um item único: ' + nm(it) + '!', UNIC);
+    }
   if (b) {
     /* o chefe da caverna garante o melhor material e mais 2 joias de Chaos */
     const c = m.t.cav;
@@ -104,7 +110,8 @@ function cast(i, ax, az) {
   if (inTown(S.x, S.z) && i < 4) {
     return false;
   }
-  if (S.mp < k.mp) {
+  const mp = Math.ceil(k.mp * D.eco);
+  if (S.mp < mp) {
     log('Mana insuficiente.', '#8fb8ff');
     P.cd[i] = 0.5;
     return false;
@@ -115,7 +122,7 @@ function cast(i, ax, az) {
     return false;
   }
   P.mont = false;
-  S.mp -= k.mp;
+  S.mp -= mp;
   S.ag -= k.ag;
   P.cd[i] = k.cd / (i < 3 ? D.as / 1.25 : 1);
   if (ax == null) {
@@ -224,13 +231,31 @@ const cx = (v) => Math.round(v - desl(v) + HALF),
   KD = {},
   JOY = { x: 0, y: 0 },
   wk = () => KD.w || KD.a || KD.s || KD.d || JOY.x || JOY.y;
+/* golpe comum, conforme a arma: o machado pega quem está colado ao alvo; a lança, quem está atrás dele */
+function golpeia(m) {
+  const w = S.eq.arma?.w || 0,
+    a = Math.atan2(m.x - S.x, m.z - S.z);
+  hurt(m, 1);
+  if (D.presa && !m.dead && !m.t.boss && R() < 0.1) {
+    m.to = 1.5;
+    float(m.x, 2.4, m.z, 'atordoado', UNIC);
+  }
+  if (w == 1) for (const o of near(m.x, m.z, 1.5)) if (o != m) hurt(o, 0.5);
+  if (w == 2)
+    for (const o of near(S.x, S.z, 4.6)) {
+      const b = Math.atan2(o.x - S.x, o.z - S.z) - a;
+      if (o != m && Math.cos(b) > 0.93) hurt(o, 0.6);
+    }
+}
 function shAtk() {
   if (!KD.shift || P.act || P.dead) return false;
   const w = wk(),
     d = (m) => hy(m.x - S.x, m.z - S.z);
   if (w && P.at > 0) return false;
   if (!w && P.sh && P.tgt && !P.tgt.dead) return true;
-  const m = mobs.filter((m) => !m.dead && d(m) < (w ? 1.7 + m.t.s * 0.6 : 9)).sort((a, b) => d(a) - d(b))[0];
+  const m = mobs
+    .filter((m) => !m.dead && d(m) < (w ? 1.7 + D.alc + m.t.s * 0.6 : 9))
+    .sort((a, b) => d(a) - d(b))[0];
   if (!m) return false;
   man();
   clr();

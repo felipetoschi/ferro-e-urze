@@ -7,17 +7,19 @@ const want = (d) =>
     d.gold ||
     d.gem ||
     isP(d.it) ||
+    d.it.u ||
     d.it.rel ||
     d.it.luck ||
     d.it.o ||
     acc(d.it) ||
     !S.eq[d.it.s] ||
     val(d.it) > val(S.eq[d.it.s]));
+const comum = (i) => !(isP(i) || i.rel || i.u || i.luck || i.o || i.l > 3 || i.s == 'manto');
 const sellJunk = () => {
   let g = 0,
     n = 0;
   S.inv = S.inv.filter((i) => {
-    if (isP(i) || i.rel || i.luck || i.o || i.l > 3 || i.s == 'manto') return true;
+    if (!comum(i)) return true;
     g += price(i);
     n++;
     return false;

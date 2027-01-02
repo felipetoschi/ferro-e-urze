@@ -15,6 +15,53 @@ const TARMA = [
   { n: 'Titânio', c: '#7f8fb8', lv: 36, st: 125, ag: 50, pc: 40000, pv: 10, me: 1 },
 ];
 const SW = ['Espada', 'Sabre', 'Montante', 'Lâmina'];
+/* estilos de arma (campo w do item; sem ele é espada): dano multiplica só a arma, vel os ataques por segundo,
+   alc alcance a mais, crit crítico, r começo e fim do rastro na lâmina */
+const ESTILO = [
+  { n: 'Espada', dano: 1, vel: 1, alc: 0, crit: 0, r: [0.6, 2.05] },
+  {
+    n: 'Machado',
+    dano: 1.4,
+    vel: 0.75,
+    alc: 0.2,
+    crit: 0,
+    r: [1, 1.9],
+    d: 'Lento e pesado: o golpe também pega quem está colado ao alvo',
+  },
+  {
+    n: 'Lança',
+    dano: 0.95,
+    vel: 0.95,
+    alc: 1.6,
+    crit: 0,
+    r: [1.5, 2.5],
+    d: 'Longo alcance: o golpe atravessa e pega quem está atrás',
+  },
+  { n: 'Adagas', dano: 0.72, vel: 1.3, alc: 0, crit: 0.08, r: [0.3, 1.15], d: 'Rápidas: +8% de crítico' },
+];
+const est = (i) => ESTILO[i?.w || 0];
+/* itens únicos (campo u do item): só caem do bicho m (posição em MOB), com chance p */
+const UNICO = {
+  presa: {
+    n: 'Presa do Ancestral',
+    s: 'arma',
+    t: 2,
+    w: 2,
+    m: 8,
+    p: 0.1,
+    d: '10% de chance de atordoar o monstro por 1,5 s (menos chefes)',
+  },
+  couraca: {
+    n: 'Couraça do Verme',
+    s: 'peito',
+    t: 4,
+    m: 14,
+    p: 0.15,
+    d: 'Golpes com aviso no chão tiram 30% menos',
+  },
+  urso: { n: 'Anel do Urso Dourado', s: 'anel', t: 3, m: 10, p: 0.12, d: '+15% de experiência' },
+};
+const UNIC = '#ffb35a';
 const PECAS = ['elmo', 'peito', 'calca', 'luvas', 'botas'];
 /* lista de materiais de cada tipo de item */
 const mats = (s) => (PECAS.includes(s) ? TIER : TARMA);
@@ -49,6 +96,10 @@ const RELS = {
   vamp: 'recupera 3% da vida por abate',
   vel: '+10% de velocidade de ataque',
   ouro: '+30% de moedas',
+  crit: '+5% de crítico',
+  esq: '+5% de esquiva',
+  eco: 'habilidades gastam 25% menos mana',
+  exp: '+8% de experiência',
 };
 const GEM = {
   t: { n: 'Bless', c: '#8fd8ff' },
@@ -56,6 +107,13 @@ const GEM = {
   n: { n: 'Chaos', c: '#d9a2ff' },
   s: { n: 'Life', c: '#a6e36b' },
 };
+/* desmanchar na Zefa: pedaços que cada item dá e quantos cada joia pede */
+const pedacos = (i) =>
+    Math.round((Math.ceil(mats(i.s)[i.t].pv / 2) + i.l) * (i.u ? 6 : i.rel ? 3 : 1) * (i.luck ? 1.5 : 1)),
+  JUNTA = { t: 12, r: 20, s: 30, n: 40 };
+/* páginas a mais do baú, em moedas; e troca do bônus de relíquia */
+const BAUMAIS = [30000, 100000],
+  trocaC = (i) => ({ r: 1, g: preco(3000 * (i.t + 1)) });
 /* montaria: só por missão, vel = quanto multiplica a velocidade */
 const CAVALO = {
   n: 'Cavalo',

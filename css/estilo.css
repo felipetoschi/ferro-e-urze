@@ -1202,7 +1202,7 @@ button.on {
   height: 246px;
 }
 [data-p='forja'] .inf {
-  height: 318px;
+  height: 340px;
 }
 .mat {
   height: 112px;
@@ -1232,4 +1232,20 @@ button.on {
 }
 #est {
   color: #ffb35a;
+}
+.jun {
+  flex-wrap: nowrap;
+}
+.jun span {
+  flex: 1;
+  font-size: 13px;
+}
+.jun button {
+  font-size: 13px;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+.it.uni {
+  border-color: #ffb35a !important;
+  box-shadow: inset 0 0 8px #ffb35a88 !important;
 }

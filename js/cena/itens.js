@@ -5,7 +5,7 @@ const haloG = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const haloM = {};
 function modeloChao(d, c) {
   const i = d.it,
-    k = d.gold ? 'ouro' : d.gem ? 'gem' + d.gem : i.s + i.t;
+    k = d.gold ? 'ouro' : d.gem ? 'gem' + d.gem : i.s + i.t + (i.w || '');
   if (!MODCH[k]) {
     const g = new T.Group(),
       cor = i && !isP(i) ? (i.s == 'manto' ? '#b02848' : acc(i) ? ACC[i.t] : mat(i).c) : c,
@@ -33,7 +33,30 @@ function modeloChao(d, c) {
       const b = M(c, { emissive: c, emissiveIntensity: 1.1, roughness: 0.15 });
       add(g, 'd', b, 0, 0.36, 0, 0.36, 0.56, 0.36);
       add(g, 'd', b, 0.2, 0.2, 0.05, 0.18, 0.3, 0.18, 0, 0.5, -0.5);
-    } else if (i.s == 'arma') {
+    } else if (i.w == 1) {
+      add(g, 'c', es, 0, 0.5, 0, 0.07, 1, 0.07);
+      for (const s of i.t ? [-1, 1] : [1]) {
+        add(g, 'b', m, s * 0.17, 0.88, 0, 0.26, 0.24, 0.05);
+        add(g, 'b', m, s * 0.3, 0.88, 0, 0.07, 0.42, 0.04);
+      }
+      add(g, 'b', o, 0, 0.88, 0, 0.12, 0.28, 0.1);
+      g.rotation.z = 0.22;
+    } else if (i.w == 2) {
+      add(g, 'c', es, 0, 0.66, 0, 0.055, 1.3, 0.055);
+      add(g, 'd', m, 0, 1.45, 0, 0.17, 0.5, 0.05);
+      add(g, 'c', o, 0, 1.2, 0, 0.1, 0.1, 0.1);
+      g.rotation.z = 0.22;
+    } else if (i.w == 3)
+      for (const s of [-1, 1]) {
+        const k = new T.Group();
+        k.position.x = s * 0.16;
+        k.rotation.z = s * 0.3;
+        add(k, 'b', m, 0, 0.26, 0, 0.1, 0.52, 0.035);
+        add(k, 'b', o, 0, 0.54, 0, 0.24, 0.05, 0.08);
+        add(k, 'c', es, 0, 0.64, 0, 0.055, 0.18, 0.055);
+        g.add(k);
+      }
+    else if (i.s == 'arma') {
       /* fincada no chão */
       add(g, 'b', m, 0, 0.42, 0, 0.15 + i.t * 0.02, 0.9, 0.045);
       add(g, 'b', o, 0, 0.88, 0, 0.44, 0.07, 0.1);

@@ -45,6 +45,9 @@ function limpaSave(o) {
       n.luck = i.luck === true;
       n.rel = Object.hasOwn(RELS, i.rel) ? i.rel : null;
       n.o = int(i.o, 0, 4, 0);
+      if (i.s == 'arma') n.w = int(i.w, 0, ESTILO.length - 1, 0);
+      if (Object.hasOwn(UNICO, i.u) && UNICO[i.u].s == i.s)
+        Object.assign(n, { u: i.u, t: UNICO[i.u].t }, UNICO[i.u].w && { w: UNICO[i.u].w });
     }
     n.gx = int(i.gx, 0, 7, 0);
     n.gy = int(i.gy, 0, 7, 0);
@@ -116,7 +119,8 @@ function limpaSave(o) {
   )
     n.fx = [...o.fx];
   n.inv = lista(o.inv);
-  n.bau = [0, 1, 2].map((p) => lista(o.bau?.[p]));
+  n.bau = Array.from({ length: cl(o.bau?.length || 3, 3, 3 + BAUMAIS.length) }, (_, p) => lista(o.bau?.[p]));
+  n.ped = int(o.ped, 0, 1e9, 0);
   n.eq = {};
   for (const k of [
     'arma',
