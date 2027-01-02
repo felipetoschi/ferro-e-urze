@@ -126,7 +126,8 @@ const danoDe = (m, k = 1) =>
   Math.max(
     1,
     Math.floor(
-      ((6 + m.t.l * 3.3) * (m.el ? 1.3 : mdn(m.t)) * (0.8 + R() * 0.4) * 100 * k) / (100 + D.def * 1.5),
+      ((6 + m.t.l * 3.3) * (m.el ? 1.3 : mdn(m.t)) * (m.alfa ? ALFA.dano : 1) * (0.8 + R() * 0.4) * 100 * k) /
+        (100 + D.def * 1.5),
     ),
   );
 const acerta = (m, e) => () => {
@@ -166,7 +167,14 @@ function especial(m, dt, d) {
     const q = m.pr;
     q.t -= dt;
     m.sw = q.e.k == 'circulo' && q.t < 0.26 ? Math.max(m.sw, q.t + 0.24) : m.sw;
-    if (q.vo && q.t < 0.34) {
+    if (q.vo && q.e.sob) {
+      /* entra na terra, anda por baixo e sai no alvo */
+      const k = 1 - Math.max(0, q.t) / q.e.av,
+        v = cl((k - 0.25) / 0.5, 0, 1);
+      m.pu = -3.4 * (k < 0.8 ? Math.min(1, k * 4) : (1 - k) / 0.2);
+      empurra(m, q.vo[0] + (q.x - q.vo[0]) * v, q.vo[1] + (q.z - q.vo[1]) * v);
+      if (!fast && R() < dt * 20) spark(m.x + R() - 0.5, 0.2, m.z + R() - 0.5, 0x9a8468, 2);
+    } else if (q.vo && q.t < 0.34) {
       const k = cl(1 - q.t / 0.34, 0, 1);
       m.pu = Math.sin(k * 3.14) * 1.5;
       empurra(m, q.vo[0] + (q.x - q.vo[0]) * k, q.vo[1] + (q.z - q.vo[1]) * k);
@@ -214,7 +222,7 @@ function chama(m) {
   for (const o of mobs)
     if (o != m && !o.dead && !o.ag && o.t.mat && hy(o.x - m.x, o.z - m.z) < MATILHA) o.ag = o.ch = true;
   if (m.ch) return;
-  toca('uivo', { x: m.x, z: m.z });
+  toca('uivo', { x: m.x, z: m.z, v: 6 });
   float(m.x, 2.6, m.z, 'auuu!', '#cfd8e0');
 }
 

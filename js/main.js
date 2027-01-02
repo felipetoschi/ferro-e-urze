@@ -60,6 +60,7 @@ function start(d) {
   for (const [t, x, z, l] of SPOTC) spawn(t, x + CAVX, z, l);
   spawn(VERME.m, VERME.x + CAVX, VERME.z);
   arrumaVerme();
+  arrumaVeios();
   relevo();
   aplicaToque();
   calc();

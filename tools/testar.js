@@ -258,9 +258,15 @@ async function caverna(p) {
       [CAVX, 79],
     ].every(([x, z]) => blk(x, z));
     r.dados =
-      SPOTC.every(([t, , z, l]) => {
-        const s = trecho(z);
-        return MOB[t].ag && MOB[t].cav && t == 11 + s && l >= [20, 26, 32][s] && l <= [25, 31, 38][s];
+      SPOTC.every(([t, x, z, l]) => {
+        const s = trecho(z, x);
+        return (
+          MOB[t].ag &&
+          MOB[t].cav &&
+          (s == 4 ? t == 17 || t == 18 : t == 11 + s) &&
+          l >= [20, 26, 32, 0, 41][s] &&
+          l <= [25, 31, 38, 0, 48][s]
+        );
       }) && MOB[VERME.m].l == 40;
     /* nível baixo não entra */
     g.S.lvl = 19;
@@ -366,7 +372,7 @@ async function caverna(p) {
           Object.assign(m, { ec: 0, at: 99, tr: 99 });
           const es = m.t.es;
           m.t.es = nome;
-          g.S.hp = g.D.hp;
+          g.S.hp = 1e6;
           g.S.ag = g.D.ag;
           g.P.rol = 0;
           const x0 = g.S.x,
@@ -385,7 +391,7 @@ async function caverna(p) {
           }
           const o = {
             n,
-            perde: g.S.hp < g.D.hp,
+            perde: g.S.hp < 1e6,
             ef: ['ven', 'len', 'fra', 'ton'].filter((k) => g.P[k] > 0).join(),
             anda: hy(m.x - px, m.z - pz) > 1,
           };
@@ -515,6 +521,86 @@ async function caverna(p) {
       bpg = 0;
       calc();
     }
+    /* animal Alfa: mais vida, tamanho, prêmio garantido; e some ao renascer comum */
+    {
+      const m = g.mobs.find((m) => m.t.n == 'Javali'),
+        ch = [0, 0];
+      for (let i = 0; i < 6000; i++) {
+        ALFA.p = ALFA.p0;
+        m.alfa = false;
+        revive(m);
+        ch[+!!m.alfa]++;
+      }
+      ALFA.p = 1;
+      revive(m);
+      const d0 = drop,
+        L = [];
+      const b = g.mobs.find((m) => m.t.boss && !m.t.cav);
+      revive(b);
+      r.alfa =
+        m.alfa &&
+        m.max == mhp(m.t) * ALFA.vida &&
+        !!m.halo &&
+        tamanho(m) > m.t.s &&
+        nomeMob(m) == 'Javali Alfa' &&
+        !b.alfa;
+      drop = (x, z, d) => L.push(d);
+      kill(m);
+      drop = d0;
+      r.alfa = r.alfa && L.some((d) => d.it && !isP(d.it)) && L.some((d) => d.gem) && L.some((d) => d.gold);
+      ALFA.p = 0;
+      revive(m);
+      r.alfa = r.alfa && !m.alfa && !m.halo && m.max == mhp(m.t) && Math.abs(ch[1] / 6000 - ALFA.p0) < 0.01;
+      m.dead = b.dead = 1e9;
+    }
+    /* veios: alcançáveis, quebram parado ao lado, dão pedaços e voltam em minutos */
+    {
+      const x0 = g.S.x,
+        z0 = g.S.z;
+      r.veioT = VEIOS.map((v, i) => [v, i])
+        .filter(([v]) => {
+          for (let a = 0; a < 6.28; a += 0.3)
+            for (const q of [1.4, 1.9, 2.4]) {
+              const x = v.x + Math.cos(a) * q,
+                z = v.z + Math.sin(a) * q;
+              if (!blk(x, z) && g.path(SAIDA.s[0] + CAVX, SAIDA.s[1], x, z).length) {
+                v.t = [x, z];
+                return false;
+              }
+            }
+          return true;
+        })
+        .map(([, i]) => i)
+        .join();
+      g.S.ped = 0;
+      g.S.ve = [];
+      [g.S.x, g.S.z] = VEIOS[9].t;
+      clr();
+      g.P.act = null;
+      anda(MINA.seg - 0.5);
+      const cedo = g.S.ped;
+      anda(1);
+      const n = g.S.ped;
+      anda(4);
+      r.veio =
+        !r.veioT &&
+        VEIOS.length == VEIO.length &&
+        !cedo &&
+        n >= 7 &&
+        g.S.ped == n &&
+        !VEIOS[9].p.visible &&
+        VEIOS[8].p.visible;
+      const ve = limpaSave(JSON.parse(JSON.stringify(g.S))).ve;
+      r.veio =
+        r.veio &&
+        ve[9] > Date.now() &&
+        limpaSave({ v: 3, ve: [1e15, 'x'] }).ve[0] <= Date.now() + MINA.min * 6e4;
+      g.S.ve[9] = Date.now() - 1;
+      anda(1.2);
+      r.veio = r.veio && VEIOS[9].p.visible;
+      g.S.ve = [];
+      [g.S.x, g.S.z] = [x0, z0];
+    }
     /* missão repetida paga menos joias que a primeira */
     g.S.mf = [];
     const pagas = [0, 1].map(() => {
@@ -566,6 +652,8 @@ async function caverna(p) {
   ok('estilos de arma: machado, lança e adagas', r.estilo, r.estT);
   ok('itens únicos: efeito, drop e save', r.unico);
   ok('desmanchar, juntar joia, trocar bônus e página do baú', r.pedaco);
+  ok('animal Alfa: força, chance e prêmio', r.alfa);
+  ok('veios de minério: alcançáveis, dão pedaços e voltam', r.veio, r.veioT);
   ok('missão repetida paga menos joias', r.repete);
   ok('lobo chama a matilha', r.matilha);
   ok('missão da caverna conta todos os níveis', r.missao);
@@ -583,9 +671,9 @@ async function caverna(p) {
       );
     });
   const c0 = await cabe();
-  await p.click('[data-ma="1"]');
+  await p.click('[data-ma="2"]');
   if (process.env.BENTO) await p.screenshot({ path: process.env.BENTO });
-  const c1 = (await cabe()) && (await p.locator('#pn [data-ms]').count()) == 4;
+  const c1 = (await cabe()) && (await p.locator('#pn [data-ms]').count()) == 6;
   await p.click('#pn [data-ms="12"]');
   ok(
     'Bento: abas Floresta e Caverna cabem e aceitam',
@@ -974,6 +1062,10 @@ async function bot(p) {
     await p.waitForFunction(() => window.__g && !document.getElementById('load'), null, { timeout: 90000 });
     await p.evaluate(() => {
       __g.setQ(0);
+      /* sem sorteio de Alfa: ele é testado à parte */
+      ALFA.p0 = ALFA.p;
+      ALFA.p = 0;
+      for (const m of __g.mobs) if (m.alfa) revive(m);
       __g.ren.render = () => {};
     });
     return p;

@@ -39,10 +39,17 @@ const MOB = [
     es: 'teia',
   },
   { n: 'Verme de Pedra', l: 40, s: 1.8, k: 'worm', c: 0x857566, boss: 1, ag: 1, cav: 1 },
+  { n: 'Búfalo do Banhado', l: 17, s: 1.2, k: 'buffalo', c: 0x4c3a30, es: 'estouro' },
+  { n: 'Jacaré-Açu', l: 19, s: 1.2, k: 'gator', c: 0x4f5f35, ag: 1, es: 'rabada' },
+  { n: 'Centopeia de Brasa', l: 43, s: 1.25, k: 'centipede', c: 0x7a2a1c, ag: 1, cav: 1, jo: 4, es: 'brasa' },
+  { n: 'Toupeira Cega', l: 47, s: 1.35, k: 'mole', c: 0x5a4a52, ag: 1, cav: 1, jo: 4, es: 'toca' },
 ];
-/* na caverna os bichos comuns têm mais vida e batem mais forte: o dano começa menor na entrada e sobe a cada nível */
-const CAVF = { vida: 1.6, dano: 1, sobe: 0.07 };
+/* animal Alfa: qualquer bicho comum pode renascer assim, com chance p. vida, dano, tam, exp e ouro multiplicam os dele;
+   rel é a chance de o item dele ser relíquia */
+const ALFA = { p: 0.02, vida: 8, dano: 1.6, tam: 1.35, exp: 10, ouro: 8, rel: 0.35 };
+/* na caverna os bichos comuns têm mais vida e batem mais forte: o dano começa menor na entrada e sobe a cada nível, até max */
+const CAVF = { vida: 1.6, dano: 1, sobe: 0.07, max: 2.1 };
 const mhp = (t) =>
   Math.floor((22 + t.l * 9 + t.l * t.l * 0.5) * (t.boss ? 22 : t.gd == 2 ? 16 : t.cav ? CAVF.vida : 1));
 /* quanto o dano do monstro é multiplicado (ouro pequeno é tratado à parte) */
-const mdn = (t) => (t.boss || t.gd == 2 ? 2.2 : t.cav ? CAVF.dano + (t.l - CAVN) * CAVF.sobe : 1);
+const mdn = (t) => (t.boss || t.gd == 2 ? 2.2 : t.cav ? Math.min(CAVF.max, CAVF.dano + (t.l - CAVN) * CAVF.sobe) : 1);

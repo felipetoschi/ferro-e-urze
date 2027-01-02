@@ -221,6 +221,37 @@ const spawn = (ti, hx, hz, l) => {
   revive(m);
   return m;
 };
+/* tamanho na tela e nome do bicho */
+const tamanho = (m) => m.t.s * (m.el ? 1.45 : m.alfa ? ALFA.tam : 1),
+  nomeMob = (m) => m.t.n + (m.alfa ? ' Alfa' : '');
+/* animal Alfa: anel dourado em volta */
+function poeAlfa(m) {
+  if (m.halo) {
+    m.g.remove(m.halo);
+    m.halo = null;
+  }
+  if (!m.alfa) return;
+  m.halo = new T.Mesh(
+    ringG,
+    new T.MeshBasicMaterial({
+      color: C(0xffb52e),
+      vertexColors: true,
+      blending: T.AdditiveBlending,
+      transparent: true,
+      depthWrite: false,
+      side: 2,
+    }),
+  );
+  m.halo.rotation.x = -1.571;
+  m.halo.position.y = 0.12;
+  m.halo.scale.setScalar(1.7);
+  m.g.add(m.halo);
+  if (tm > 2 && naCav(m.hx) == naCav(S.x))
+    log(
+      `${nomeMob(m)} apareceu${m.t.cav ? ' na caverna' : ' em ' + onde(m.hx, m.hz)}: mais forte, com prêmio melhor.`,
+      UNIC,
+    );
+}
 function revive(m) {
   const a = R() * 6.28,
     r = m.t.boss ? 0 : R() * (m.t.gd ? 4.5 : 3);
@@ -231,7 +262,10 @@ function revive(m) {
     m.z = m.hz;
   }
   m.el = m.t.gd == 1;
-  m.max = m.hp = mhp(m.t) * (m.el ? 4 : 1);
+  const era = m.alfa;
+  m.alfa = !m.t.boss && !m.t.gd && R() < ALFA.p;
+  if (m.alfa || era) poeAlfa(m);
+  m.max = m.hp = mhp(m.t) * (m.el ? 4 : m.alfa ? ALFA.vida : 1);
   m.dead = 0;
   m.ag = false;
   m.at = R();
@@ -248,6 +282,6 @@ function revive(m) {
   m.agA = m.ch = false;
   paraGolpe(m);
   m.g.visible = true;
-  m.g.scale.setScalar(m.t.s * (m.el ? 1.45 : 1));
+  m.g.scale.setScalar(tamanho(m));
   m.g.rotation.set(0, R() * 6, 0);
 }

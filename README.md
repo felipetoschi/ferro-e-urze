@@ -22,7 +22,7 @@ Abra o `index.html` no navegador. Precisa de internet, porque o Three.js e as fo
 
 Na vila ficam a ferreira (refino e desmanche), o mercador (compra e venda), o Bento (missões de caça) e o baú, que guarda itens em 3 páginas.
 
-Do nível 20 em diante dá para entrar na caverna, na borda norte do mapa: três salas, cada uma mais difícil, e o Verme de Pedra no fundo.
+Do nível 20 em diante dá para entrar na caverna, na borda norte do mapa: quatro salas, cada uma mais difícil, com veios de minério, e o Verme de Pedra no fundo.
 
 Jogue em https://felipetoschi.github.io/ferro-e-urze/
 

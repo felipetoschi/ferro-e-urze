@@ -13,12 +13,14 @@ const SALA = [
     [4, -8, 22, 14],
     [-2, 32, 24, 15],
     [4, 61, 15, 12],
+    [50, 34, 17, 19],
   ],
   CORR = [
     [0, -70, 0, -54, 3],
     [9, -37, 10, -17, 3],
     [-9, 1, -10, 21, 3],
     [4, 44, 4, 53, 3.4],
+    [18, 33, 38, 34, 3],
   ],
   /* colunas de pedra [x, z, raio] */
   COLUNA = [
@@ -29,13 +31,16 @@ const SALA = [
     [-13, 32, 2],
     [8, 28, 1.8],
     [-1, 38, 1.7],
+    [44, 29, 1.9],
+    [55, 40, 2],
   ];
-/* nome de cada trecho e até que Z ele vai */
+/* nome de cada trecho e até que Z ele vai; a sala 4 é a do leste, de GALERIA em diante no X */
 const TRECHO = [
   ['Sala 1', -27],
   ['Sala 2', 12],
   ['Sala 3', 48],
   ['Covil do Verme', 99],
+  ['Sala 4', 99],
 ];
 /* lugar de cada monstro: [posição em MOB, x, z, nível]. O nível sobe conforme entra */
 const SPOTC = [
@@ -68,10 +73,39 @@ const SPOTC = [
   [13, 6, 34, 36],
   [13, -7, 41, 37],
   [13, 12, 40, 38],
+  [17, 39, 26, 41],
+  [17, 39, 43, 41],
+  [17, 46, 22, 42],
+  [17, 48, 34, 43],
+  [17, 45, 48, 43],
+  [17, 54, 26, 44],
+  [17, 52, 47, 45],
+  [18, 60, 23, 45],
+  [18, 59, 32, 46],
+  [18, 64, 37, 47],
+  [18, 60, 45, 47],
+  [18, 55, 34, 48],
+  [18, 65, 30, 48],
 ];
+/* veios de minério: [x e z do meio da sala, ângulo até a parede, sala]. Renascem em minutos.
+   ped pedaços que dão por sala (mais ou menos 30%), joia chance de sair uma joia, seg segundos para quebrar */
+const VEIO = [
+    [0, -46, 0.35, 0],
+    [0, -46, 2.75, 0],
+    [4, -8, -0.25, 1],
+    [4, -8, 2.7, 1],
+    [-2, 32, 2.9, 2],
+    [-2, 32, -2.0, 2],
+    [-2, 32, 0.95, 2],
+    [50, 34, -1.3, 4],
+    [50, 34, 0.15, 4],
+    [50, 34, 1.7, 4],
+  ],
+  MINA = { min: 5, seg: 2.4, ped: [3, 5, 7, 0, 11], joia: 0.12 };
 /* chefe: posição em MOB, lugar e minutos para voltar */
 const VERME = { m: 14, x: 4, z: 62, min: 10 };
 /* golpe do chefe: aviso em segundos, raio, intervalo e parte da vida máxima que tira. Com menos da metade da vida, são 3 de uma vez */
 const TREMOR = { aviso: 1.5, r: 3.4, cada: 6, dano: 0.8 };
 const naCav = (x) => x > CAVX / 2,
-  trecho = (z) => TRECHO.findIndex((t) => z < t[1]);
+  GALERIA = 29,
+  trecho = (z, x = 0) => ((naCav(x) ? x - CAVX : x) > GALERIA ? 4 : TRECHO.findIndex((t) => z < t[1]));

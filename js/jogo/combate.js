@@ -9,13 +9,17 @@ function kill(m) {
   const l = m.t.l,
     jo = m.t.jo || 1,
     b = m.t.boss || m.t.gd == 2;
-  gain(Math.floor(mxp(l) * (b ? 25 : m.el ? 5 : 1) * D.exp));
+  gain(Math.floor(mxp(l) * (b ? 25 : m.el ? 5 : m.alfa ? ALFA.exp : 1) * D.exp));
   if (D.vamp) S.hp = Math.min(D.hp, S.hp + D.hp * D.vamp);
   spark(m.x, 1, m.z, m.t.c, 10);
   voz(m, { r: 0.8, v: 1.1 }) || snd(160, 0.22, 'sawtooth', 0.05, 40);
   toca('cai', { x: m.x, z: m.z });
-  if (R() < 0.55 || b)
-    drop(m.x, m.z, { gold: Math.floor((5 + l * 5) * (0.7 + R() * 0.6) * (b ? 20 : m.el ? 6 : 1) * D.gold) });
+  if (R() < 0.55 || b || m.alfa)
+    drop(m.x, m.z, {
+      gold: Math.floor(
+        (5 + l * 5) * (0.7 + R() * 0.6) * (b ? 20 : m.el ? 6 : m.alfa ? ALFA.ouro : 1) * D.gold,
+      ),
+    });
   if (R() < (m.el ? 0.7 : 0.12) || S.kills == 3)
     drop(m.x, m.z, { it: rndItem(l, R() < (m.el ? 0.2 : 0.025)) });
   if (R() < 0.07) {
@@ -28,6 +32,16 @@ function kill(m) {
   for (const k in DROPJ) {
     const j = DROPJ[k];
     if (l >= j.l && R() < (m.el ? j.el : j.p * (j.jo ? jo : 1))) drop(m.x, m.z, { gem: k });
+  }
+  if (m.alfa) {
+    drop(m.x, m.z, { it: rndItem(l, R() < ALFA.rel, true) });
+    drop(m.x, m.z, {
+      gem: (m.t.cav ? 'trsn' : l < 5 ? 't' : l < 10 ? 'tr' : 'trs')[
+        ri(0, m.t.cav ? 3 : l < 5 ? 0 : l < 10 ? 1 : 2)
+      ],
+    });
+    big('Derrotou: ' + nomeMob(m) + '!');
+    toca('vitoria');
   }
   for (const k in UNICO)
     if (MOB[UNICO[k].m].n == m.t.n && R() < UNICO[k].p) {

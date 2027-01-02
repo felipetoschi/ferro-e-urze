@@ -8,7 +8,7 @@ const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1'
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false').replace('MELHORA_100 = true', 'MELHORA_100 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, ALFA, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const refino100 = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('MELHORA_100 = true');
@@ -34,6 +34,7 @@ const dano = (m) => {
   const b = (6 + m.l * 3.3) * (m.gd == 1 ? 1.3 : J.mdn(m));
   return `${n(b * 0.8)} a ${n(b * 1.2)}`;
 };
+const salaDe = (i) => { const s = J.SPOTC.find((s) => s[0] == i); return J.TRECHO[s ? J.trecho(s[2], s[1]) : 3][0]; };
 const nivCav = (i) => { const l = J.SPOTC.filter((s) => s[0] == i).map((s) => s[3]); return `${Math.min(...l)} a ${Math.max(...l)}`; };
 const mobs = MOB.map((m, i) => [
   m.n, m.cav && !m.boss ? nivCav(i) : m.l, n(J.mhp(m) * (m.gd == 1 ? 4 : 1)), dano(m),
@@ -41,7 +42,7 @@ const mobs = MOB.map((m, i) => [
   n((5 + m.l * 5) * (chefe(m) ? 20 : m.gd == 1 ? 6 : 1)),
   m.ag ? 'Ataca primeiro' : 'Passivo',
   m.rg ? `À distância (${v(m.rg)})` : 'Perto',
-  m.gd ? 'Invasão' : m.cav ? 'Caverna, ' + J.TRECHO[i == J.VERME.m ? 3 : i - 11][0].toLowerCase() : m.boss ? xy(...J.MAMUTE) : SPOT.filter((s) => s[0] == i).map((s) => xy(s[1], s[2])).join('<br>'),
+  m.gd ? 'Invasão' : m.cav ? 'Caverna, ' + salaDe(i).toLowerCase() : m.boss ? xy(...J.MAMUTE) : SPOT.filter((s) => s[0] == i).map((s) => xy(s[1], s[2])).join('<br>'),
 ]);
 
 /* rankings: do mais fraco ao mais forte */
@@ -160,7 +161,7 @@ A recarga da Meia-lua e do Rodopio diminui com a velocidade de ataque.
 
 ## 5. Monstros
 
-O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são os do meio da sala (níveis 22, 28 e 35). Moedas são a média de cada vez que caem.
+O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são os do meio da sala (níveis 22, 28, 35, 43 e 47). Moedas são a média de cada vez que caem.
 
 ${tab(['Monstro', 'Nível', 'Vida', 'Dano', 'Exp', 'Moedas', 'Atitude', 'Alcance', 'Lugares'], mobs)}
 
@@ -178,6 +179,8 @@ ${tab(['Monstro', 'Golpe', 'O que faz', 'Aviso', 'Dano'], MOB.flatMap((m) => [].
 - **Cobra Verde:** o cuspe envenena por 3 segundos. **Morcego Gigante:** recupera ${pct(MOB[11].su)} da vida quando morde. **Lobo Cinzento:** quando entra em luta, uiva e chama os lobos a até ${J.MATILHA} de distância.
 - **Veneno:** tira ${pc1(J.VENENO)} da vida máxima por segundo, mas nunca mata. **Teia:** metade da velocidade; esquivar solta. **Enfraquecido:** −${pct(1 - J.FRACO)} de dano. **Derrubado:** não anda nem ataca. O efeito ativo aparece no canto de cima.
 
+**Animal Alfa:** cada vez que um bicho comum renasce, há ${pct(J.ALFA.p)} de chance de vir Alfa: maior, com anel dourado no chão, ${J.ALFA.vida} vezes a vida e ${v(J.ALFA.dano)} vez o dano. O lugar dele aparece nas mensagens. Dá ${J.ALFA.exp} vezes a experiência, ${J.ALFA.ouro} vezes as moedas, 1 item com refino de missão (${pct(J.ALFA.rel)} de chance de relíquia) e 1 joia. O automático só procura um Alfa de nível menor que o seu.
+
 ## 6. Drop
 
 ${tab(['Drop', 'Comum', 'Lobo Dourado', 'Mamute Ancestral e Urso Dourado', 'Verme de Pedra'], [
@@ -187,7 +190,7 @@ ${tab(['Drop', 'Comum', 'Lobo Dourado', 'Mamute Ancestral e Urso Dourado', 'Verm
   ['Poção (1 a 3)', '7%', '7%', '7%', '7%'],
   ...['t', 'r', 's', 'n'].map((k) => {
     const j = J.DROPJ[k], c = pc1(j.p), nome = GEM[k].n + (j.l > 1 ? ` (monstro nível ${j.l}+)` : '');
-    return [nome, c + (j.jo ? ` (Escorpião ${pc1(j.p * 2)}, Aranha-Rainha ${pc1(j.p * 3)})` : ''), j.l > 8 ? 'não cai' : pc1(j.el), c + ' + 1 garantida', c + (k == 'n' ? ' + 3 garantidas' : ' + 1 garantida')];
+    return [nome, c + (j.jo ? ` (Escorpião ${pc1(j.p * 2)}, Aranha-Rainha ${pc1(j.p * 3)}, sala 4 ${pc1(j.p * 4)})` : ''), j.l > 8 ? 'não cai' : pc1(j.el), c + ' + 1 garantida', c + (k == 'n' ? ' + 3 garantidas' : ' + 1 garantida')];
   }),
 ])}
 
@@ -196,7 +199,7 @@ ${tab(['Drop', 'Comum', 'Lobo Dourado', 'Mamute Ancestral e Urso Dourado', 'Verm
 - O item pode vir refinado, de +0 a +6: ${J.REFMOB.map((x, i) => `+${i} ${pc1(x)}`).join(', ')}. Vale para todos os monstros. Nas [missões](#14-missões) as chances são melhores. 18% das armas e armaduras vêm com adicional.
 - A cura que cai é maçã até o monstro de nível 4, e poção de vida do 5 em diante.
 - O 3º abate do personagem sempre derruba um item.
-- **Titânio** só cai na sala 3 da caverna e no Verme de Pedra (exige monstro de nível 32 ou mais). **Aço e Ferro** caem em toda a caverna, no Mamute Ancestral e no Urso Dourado.
+- **Titânio** só cai nas salas 3 e 4 da caverna e no Verme de Pedra (exige monstro de nível 32 ou mais). **Aço e Ferro** caem em toda a caverna, no Mamute Ancestral e no Urso Dourado.
 
 ## 7. Itens
 
@@ -373,20 +376,22 @@ Toda missão, menos a do cavalo, dá também um item, sempre do melhor material 
 
 ${tab(J.REFMIS.map((_, i) => '+' + i), [J.REFMIS.map(pct)])}
 
-O painel do Bento tem duas abas: Floresta e Caverna.
+O painel do Bento tem três abas: Floresta, Floresta 11+ e Caverna.
 
 ## 15. Caverna
 
 A entrada fica na borda norte, em ${xy(...J.BOCA.p)}, e pede nível ${J.CAVN}. Pise na boca para entrar e na luz do dia para sair. O **Mover (M)** leva até a porta. O pergaminho funciona lá dentro.
 
 ${tab(['Trecho', 'Monstro', 'Nível', 'Quantos', 'O que cai'], [
-  ...[11, 12, 13].map((i) => [J.TRECHO[i - 11][0], MOB[i].n, nivCav(i), J.SPOTC.filter((s) => s[0] == i).length, ['Aço e Ferro', 'Aço e Ferro, com o dobro de Soul e Life', 'Titânio, com o triplo de Soul e Life'][i - 11]]),
+  ...[11, 12, 13, 17, 18].map((i) => [salaDe(i), MOB[i].n, nivCav(i), J.SPOTC.filter((s) => s[0] == i).length, (MOB[i].l < 32 ? 'Aço e Ferro' : 'Titânio') + (MOB[i].jo ? `, com ${MOB[i].jo} vezes a chance de Soul e Life` : '')]),
   [J.TRECHO[3][0], MOB[J.VERME.m].n, MOB[J.VERME.m].l, 1, 'Titânio e relíquia garantidos, 3 Chaos'],
 ])}
 
-- **Risco:** tudo ataca primeiro. Os monstros comuns têm ${v(J.CAVF.vida)} vez a vida a de um monstro normal do mesmo nível. O dano é igual ao normal no nível ${J.CAVN} e sobe ${pct(J.CAVF.sobe)} por nível, até ${v((J.CAVF.dano + 18 * J.CAVF.sobe).toFixed(1))} vezes no 38. Não há área segura.
+- **Risco:** tudo ataca primeiro. Os monstros comuns têm ${v(J.CAVF.vida)} vez a vida a de um monstro normal do mesmo nível. O dano é igual ao normal no nível ${J.CAVN} e sobe ${pct(J.CAVF.sobe)} por nível, até ${v(J.CAVF.max)} vezes. Não há área segura.
 - **Verme de Pedra:** anda por baixo da terra e sai para morder. A cada ${J.TREMOR.cada} segundos marca um círculo vermelho onde você está; ${v(J.TREMOR.aviso)} segundo depois o chão treme e tira ${pct(J.TREMOR.dano)} da sua vida máxima, sem contar defesa nem esquiva. Saia do círculo. Com menos da metade da vida, ele marca 3 círculos de uma vez.
 - **Volta do chefe:** ${J.VERME.min} minutos no relógio, mesmo com o jogo fechado. O tempo aparece no canto, na sala 3 e no covil.
+- **Sala 4:** fica a leste da sala 3, sem passar pelo chefe.
+- **Veios de minério:** são ${J.VEIO.length}, rente às paredes, com pepitas douradas. Fique parado ao lado por ${v(J.MINA.seg)} segundos, sem monstro bravo por perto, para quebrar. Cada um dá cerca de ${[0, 1, 2].map((k) => J.MINA.ped[k]).join(', ')} ou ${J.MINA.ped[4]} pedaços (salas 1, 2, 3 e 4), com ${pct(J.MINA.joia)} de chance de uma joia, e volta em ${J.MINA.min} minutos. O automático não quebra veio.
 - Morrer na caverna leva de volta à vila.
 `;
 fs.mkdirSync(path.join(raiz, 'docs'), { recursive: true });

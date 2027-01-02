@@ -171,6 +171,7 @@ function step(dt) {
     }
   }
   portas();
+  minera(dt);
   zonas(dt);
   if ((evT -= dt) < 0) invade();
   for (const m of mobs) {

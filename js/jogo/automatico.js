@@ -133,7 +133,7 @@ function autoStep() {
             !m.dead &&
             /* chefe: revida qualquer um, mas só procura o Mamute, do nível 12 em diante; do tremor da caverna ele não sabe desviar */
             (m.ag || !m.t.boss || (!m.t.cav && S.lvl >= m.t.l - 3)) &&
-            (m.ag || m.t.l <= S.lvl + 4) &&
+            (m.ag || m.t.l <= S.lvl + (m.alfa ? -1 : 4)) &&
             !(m.nt > tm) &&
             hy(m.x - P.ax, m.z - P.az) < A.r,
         )

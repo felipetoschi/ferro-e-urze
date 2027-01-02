@@ -17,6 +17,10 @@ const MISSOES = [
   { m: 14, q: 1, o: 20000, g: { r: 5, s: 4, n: 4 } },
   /* cav: o prêmio é o cavalo, uma vez só */
   { m: 7, q: 25, o: 0, g: {}, cav: 1, l: 15 },
+  { m: 15, q: 20, o: 3800, g: { t: 3, r: 3, s: 1 } },
+  { m: 16, q: 20, o: 4800, g: { r: 4, s: 2, n: 1 } },
+  { m: 17, q: 20, o: 15000, g: { r: 5, s: 4, n: 2 } },
+  { m: 18, q: 20, o: 20000, g: { r: 6, s: 4, n: 3 } },
 ];
 /* joias de quem repete a missão: de um bicho comum e de um chefe */
 const REPETE = [{ t: 1 }, { t: 1, r: 1, n: 1 }];

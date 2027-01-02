@@ -94,7 +94,7 @@ function ui() {
   const m = P.tgt || hov;
   $('tg').hidden = !m || m.dead;
   if (m) {
-    $('tn').textContent = m.t.n + ', nível ' + m.t.l;
+    $('tn').textContent = nomeMob(m) + ', nível ' + m.t.l;
     $('tb').style.width = Math.max(0, (m.hp / m.max) * 100) + '%';
   }
 }

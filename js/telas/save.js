@@ -120,6 +120,7 @@ function limpaSave(o) {
     n.fx = [...o.fx];
   n.inv = lista(o.inv);
   n.bau = Array.from({ length: cl(o.bau?.length || 3, 3, 3 + BAUMAIS.length) }, (_, p) => lista(o.bau?.[p]));
+  n.ve = VEIO.map((_, i) => int(o.ve?.[i], 0, Date.now() + MINA.min * 6e4, 0));
   n.ped = int(o.ped, 0, 1e9, 0);
   n.eq = {};
   for (const k of [
@@ -162,6 +163,7 @@ function aplicaSave(novo) {
   clr();
   sel = fsel = ssel = null;
   arrumaVerme();
+  arrumaVeios();
   upd();
   aplicaToque();
   save();

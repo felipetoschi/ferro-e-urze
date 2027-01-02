@@ -29,6 +29,8 @@ const P = {
   fra: 0,
   ton: 0,
   rol: 0,
+  /* segundos quebrando um veio */
+  mina: 0,
 };
 /* efeitos */
 const fx = [],

@@ -739,12 +739,17 @@ function passoBicho(l, fase, amp, galope) {
   else if (u.cab !== undefined) l.rotation.set(u.cab + Math.sin(fase) * amp * 0.16, 0, 0);
 }
 const PESADO = { bear: 1, mammoth: 1 },
-  CAVE = { bat: 1, scorpion: 1, worm: 1 };
+  /* não galopam */
+  CAVE = { bat: 1, scorpion: 1, worm: 1, gator: 1, mole: 1, centipede: 1 },
+  /* corpo em gomos, que ondula */
+  GOMOS = { snake: 1, centipede: 1 },
+  /* ataca de cabeça baixa, sem pular */
+  MARRA = { boar: 1, buffalo: 1, gator: 1, mole: 1 };
 function animaMonstro(m, dt) {
   const g = m.g,
     K = m.t.k,
     v = hy(m.x - S.x, m.z - S.z) < (Qv == 2 ? 42 : 34),
-    es = m.t.s * (m.el ? 1.45 : 1);
+    es = tamanho(m);
   if (m.dead) {
     /* tomba, quica de leve e afunda */
     const t = m.dt;
@@ -797,10 +802,10 @@ function animaMonstro(m, dt) {
     inc = -pre * 0.5 + bo * 0.14;
     alto = pre * 0.3 * es;
     frente = bo * 0.5 - pre * 0.1;
-  } else if (K == 'boar') {
+  } else if (MARRA[K]) {
     inc = pre * 0.12 - bo * 0.1;
     frente = bo * 1.05 - pre * 0.4;
-  } else if (K == 'snake') {
+  } else if (GOMOS[K]) {
     frente = bo * 0.15;
   } else if (K == 'bat') {
     /* paira, sobe um pouco e mergulha */
@@ -829,7 +834,7 @@ function animaMonstro(m, dt) {
   } else if (galope) {
     alto += Math.max(0, Math.sin(m.ph + 0.8)) * 0.16 * an * es;
     inc += Math.sin(m.ph) * 0.09 * an;
-  } else if (K != 'snake') alto += Math.abs(Math.sin(m.ph)) * 0.04 * an * es;
+  } else if (!GOMOS[K]) alto += Math.abs(Math.sin(m.ph)) * 0.04 * an * es;
   const rec = tr * (pes ? 0.1 : 0.28);
   /* preparando o golpe especial: treme no lugar; no pulo, sobe */
   alto += m.pu || 0;
@@ -842,10 +847,11 @@ function animaMonstro(m, dt) {
   g.rotation.set(
     inc - tr * (pes ? 0.06 : 0.16),
     turn(g.rotation.y, fr, mola(9, dt)),
-    (K == 'snake' || K == 'spider' ? 0 : Math.sin(m.ph) * 0.035 * an) + tr * 0.06,
+    (GOMOS[K] || K == 'spider' ? 0 : Math.sin(m.ph) * 0.035 * an) + tr * 0.06,
   );
   g.scale.set(es * (2 - esY), es * esY, es * (2 - esY));
   const parado = 1 - an;
+  if (m.halo) m.halo.scale.setScalar(1.7 + Math.sin(tm * 3) * 0.12);
   m.L.forEach((l, i) => {
     const u = l.userData;
     if (u.sn) {
@@ -900,16 +906,16 @@ function animaMonstro(m, dt) {
     }
     passoBicho(l, m.ph, (galope ? 0.85 : 0.6) * an, galope);
     if (u.cab !== undefined) {
-      if (K == 'snake')
+      if (GOMOS[K])
         l.rotation.set(-pre * 0.6 + bo * 0.95, Math.sin(tm * 1.1 + m.hx) * 0.2 * parado * (1 - pre - bo), 0);
       else {
-        l.rotation.x += K == 'boar' || K == 'mammoth' ? pre * 0.45 - bo * 0.65 : -pre * 0.4 + bo * 0.45;
+        l.rotation.x += MARRA[K] || K == 'mammoth' ? pre * 0.45 - bo * 0.65 : -pre * 0.4 + bo * 0.45;
         l.rotation.y = m.ag ? 0 : Math.sin(tm * 0.7 + m.hx) * 0.45 * parado;
         l.rotation.z = (K == 'wolf' || K == 'cat') && m.ag ? bo * 0.3 : 0;
       }
     } else if (u.pe > 1) {
       /* da frente: esticam no bote */
-      l.rotation.x -= pes ? pre * 1.15 + bo * 0.15 : K == 'boar' ? pre * 0.5 : bo * 1.1;
+      l.rotation.x -= pes ? pre * 1.15 + bo * 0.15 : MARRA[K] ? pre * 0.5 : bo * 1.1;
     } else if (u.pe !== undefined && !pes) l.rotation.x += K == 'frog' ? bo * 1.2 : bo * 0.7;
     else if (u.jo > 1 && pes) l.rotation.x += pre * 0.7;
     if (u.jo !== undefined && !pes) l.rotation.x += pre * 0.35;

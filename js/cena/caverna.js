@@ -21,7 +21,9 @@ let cvs = 11;
 const cvr = () => (cvs = (cvs * 16807) % 2147483647) / 2147483647;
 const cvg = new T.Group(),
   /* luzes: [x, z, cor, força, alcance] */
-  LAMP = [];
+  LAMP = [],
+  /* veios prontos para usar: x e z do mundo, p pepitas, sala */
+  VEIOS = [];
 {
   cvg.position.x = CAVX;
   cvg.visible = false;
@@ -46,6 +48,9 @@ const cvg = new T.Group(),
     [-2, 32, -0.9],
     [4, 61, -2.5],
     [4, 61, -0.95],
+    [50, 34, -2.4],
+    [50, 34, -1.57],
+    [50, 34, -0.8],
   ]) {
     const [u, v] = parede(x, z, a, -0.9);
     add(fix, 'c', woodM, u, 1.05, v, 0.14, 2.1, 0.14);
@@ -60,6 +65,7 @@ const cvg = new T.Group(),
     [4, -8, [2.3, 1.2, 0.3, -0.5, 3.7], 0x5ad86a],
     [-2, 32, [2.6, 1.9, 0.7, 0.1, 3.3, -1.6], 0xa060ff],
     [4, 61, [2.6, 1.57, 0.5, 3.3, -0.3, -1.57], 0xff5a2a],
+    [50, 34, [2.6, 2, 1.2, 0.5, -0.2, -2.9], 0xffc23a],
   ])
     for (const a of L) {
       const [u, v] = parede(x, z, a, -0.2),
@@ -105,9 +111,10 @@ const cvg = new T.Group(),
   }
   /* pedras e estalagmites rente à parede: não precisam de colisão */
   const pd = TM(rockT, 0.5, 0xb0a090);
-  for (let i = 0, n = 0; i < 9000 && n < 150; i++) {
-    const x = (cvr() - 0.5) * 56,
-      z = -74 + cvr() * 149,
+  for (let i = 0, n = 0; i < 12000 && n < 205; i++) {
+    const g4 = n >= 150,
+      x = g4 ? 30 + cvr() * 40 : (cvr() - 0.5) * 56,
+      z = g4 ? 12 + cvr() * 44 : -74 + cvr() * 149,
       d = cavD(x, z);
     if (d < -0.75 || d > 0.25) continue;
     n++;
@@ -144,15 +151,63 @@ const cvg = new T.Group(),
     else add(fix, 's', osso, u, 0.16, v, 0.34, 0.3, 0.4, 0, cvr() * 6);
   }
   cvg.add(bakeFixo(fix));
+  /* veios de minério: a pedra fica; as pepitas somem quando alguém quebra */
+  const ouro = eb(0xffb52e, 1.5),
+    prata = M(0xd8e2ea, { metalness: 0.8, roughness: 0.25 });
+  for (const [a, b, an, sala] of VEIO) {
+    const [x, z] = parede(a, b, an, -1),
+      g = new T.Group(),
+      r = new T.Group(),
+      p = new T.Group();
+    for (let i = 0; i < 4; i++)
+      add(
+        r,
+        i % 2 ? 'r' : 'r2',
+        pd,
+        (cvr() - 0.5) * 1.1,
+        0.25 + i * 0.14,
+        (cvr() - 0.5) * 1.1,
+        1.1 - i * 0.12,
+        0.95,
+        1,
+        0,
+        cvr() * 6,
+      );
+    for (let i = 0; i < 14; i++) {
+      /* mais do lado da câmera */
+      const u = 0.785 + (cvr() - 0.5) * 3.8,
+        h = 0.25 + cvr() * 0.9,
+        k = 1 - h * 0.45;
+      add(
+        p,
+        'd',
+        i % 3 ? ouro : prata,
+        Math.cos(u) * k,
+        h,
+        Math.sin(u) * k,
+        0.32,
+        0.46,
+        0.32,
+        cvr(),
+        cvr() * 3,
+        cvr(),
+      );
+    }
+    g.position.set(x, 0, z);
+    g.add(bake(r), bake(p));
+    cvg.add(g);
+    VEIOS.push({ x: x + CAVX, z, p, sala });
+    LAMP.push([x, z, C(0xffb52e), 1.1, 4]);
+  }
 
   /* chão e rocha: uma malha de relevo só, com a luz das tochas pintada nos vértices */
   const Q = LEVE ? 1.1 : 0.75,
     X0 = -33,
     Z0 = -80,
-    nx = Math.ceil(66 / Q),
+    nx = Math.ceil(105 / Q),
     nz = Math.ceil(160 / Q),
     pt = [],
-    TOM = [C(0xc8b49c), C(0xa8b09a), C(0xa49cb8), C(0xb89890)];
+    TOM = [C(0xc8b49c), C(0xa8b09a), C(0xa49cb8), C(0xb89890), C(0xb8a888)];
   for (let j = 0; j <= nz; j++)
     for (let i = 0; i <= nx; i++) {
       const x = X0 + i * Q,
@@ -160,11 +215,11 @@ const cvg = new T.Group(),
         d = cavD(x, z),
         s = cl((d + 0.35) / 1.3, 0, 1),
         y = s * s * (3 - 2 * s) * (2.9 + Math.sin(x * 0.9 + z * 0.4) * 0.5 + Math.sin(z * 1.3) * 0.35),
-        k = TOM[Math.max(0, trecho(z))],
+        k = TOM[Math.max(0, trecho(z, x))],
         /* a rocha some no escuro longe da sala */
         e = d > 0.6 ? Math.max(0, 1 - (d - 0.6) / 4) * 0.6 : 1,
         c = [0.62, 0.62, 0.7];
-      for (const [a, b, cor, f, r] of LAMP) {
+      for (const [a, b, cor, f, r] of d > 6 ? [] : LAMP) {
         const l = hy(x - a, z - b, (y - 1.5) * 0.7);
         if (l > r) continue;
         const g = f * (1 - l / r) ** 2;
@@ -301,9 +356,9 @@ function trocaMundo() {
 /* quanto mais fundo, mais perto fica o escuro. No Bonito, uma luz segue o jogador e outra a tocha mais próxima */
 function luzCaverna() {
   const k = cam.position.distanceTo(v3.set(S.x, 1, S.z)),
-    t = Math.max(0, trecho(S.z));
-  sc.fog.near = k + [3, 1.5, 0, 2][t];
-  sc.fog.far = k + [24, 20, 16, 22][t];
+    t = Math.max(0, trecho(S.z, S.x));
+  sc.fog.near = k + [3, 1.5, 0, 2, 0.5][t];
+  sc.fog.far = k + [24, 20, 16, 22, 17][t];
   if (!pl1.visible) return;
   let b = LAMP[0],
     bd = 1e9;

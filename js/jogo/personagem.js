@@ -44,6 +44,7 @@ let S = {
   atl: [null, null, null],
   cb: 0,
   ped: 0,
+  ve: [],
 };
 /* cópia do começo, para zerar o jogo */
 const INICIAL = JSON.stringify(S);

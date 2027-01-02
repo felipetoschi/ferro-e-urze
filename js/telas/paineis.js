@@ -320,29 +320,30 @@ const VP = {
   viajar: () => [
     'Mover',
     `<p><b>${fmt(S.gold)}</b> moedas</p><div class="row"><span>Vila</span><button data-w="-1">Ir de graça</button></div>` +
-      MOB.filter((m) => !m.boss && !m.gd && !m.cav)
+      MOB.map((m, t) => [m, t])
+        .filter(([m]) => !m.boss && !m.gd && !m.cav)
         .map(
-          (m, t) =>
-            `<div class="row"><span>${m.n}<br><small class="mut">nível ${m.l}, ${m.ag ? 'ataca primeiro' : 'passivo'}, pede nível ${Math.max(1, m.l - 3)}<br>X ${cx(SPOT.find((s) => s[0] == t)[1])}, Y ${cx(SPOT.find((s) => s[0] == t)[2])}</small></span><button data-w="${t}" ${S.gold < preco(m.l * 15) || S.lvl < m.l - 3 ? 'disabled' : ''}>${preco(m.l * 15)}</button></div>${t == 3 ? '<!--|-->' : ''}`,
+          ([m, t], n) =>
+            `<div class="row"><span>${m.n}<br><small class="mut">nível ${m.l}, ${m.ag ? 'ataca primeiro' : 'passivo'}, pede nível ${Math.max(1, m.l - 3)}<br>X ${cx(SPOT.find((s) => s[0] == t)[1])}, Y ${cx(SPOT.find((s) => s[0] == t)[2])}</small></span><button data-w="${t}" ${S.gold < preco(m.l * 15) || S.lvl < m.l - 3 ? 'disabled' : ''}>${preco(m.l * 15)}</button></div>${n == 4 ? '<!--|-->' : ''}`,
         )
         .join('') +
-      `<div class="row"><span>Caverna<br><small class="mut">nível ${CAVN} a 40, ataca primeiro, pede nível ${CAVN}<br>X ${cx(BOCA.p[0])}, Y ${cx(BOCA.p[1])}</small></span><button data-w="-2" ${S.gold < preco(CAVN * 15) || S.lvl < CAVN ? 'disabled' : ''}>${preco(CAVN * 15)}</button></div>`,
+      `<div class="row"><span>Caverna<br><small class="mut">nível ${CAVN} a ${Math.max(...SPOTC.map((s) => s[3]))}, ataca primeiro, pede nível ${CAVN}<br>X ${cx(BOCA.p[0])}, Y ${cx(BOCA.p[1])}</small></span><button data-w="-2" ${S.gold < preco(CAVN * 15) || S.lvl < CAVN ? 'disabled' : ''}>${preco(CAVN * 15)}</button></div>`,
   ],
   missao: () => {
     const a = missao(),
-      L = MISSOES.map((q, i) => [q, i]).filter(([q]) => !!MOB[q.m].cav == !!msAba && !(q.cav && S.cav));
+      L = MISSOES.map((q, i) => [q, i]).filter(([q]) => abaMissao(q) == msAba && !(q.cav && S.cav));
     return [
       'Bento, o caçador',
       `<div class="mat">${
         a
           ? `<div class="det"><p><b>${MOB[a.m].n}: ${S.ms.n} de ${a.q}</b></p><p class="mut">${missaoPronta() ? 'Missão cumprida.' : 'Fica ' + ondeMob(a.m) + '.'}</p><div class="row"><button data-ms="ok" ${missaoPronta() ? '' : 'disabled'}>Receber recompensa</button>${missaoPronta() ? '' : '<button data-ms="no">Desistir</button>'}</div></div>`
-          : '<p>Escolha uma missão. Dá para repetir quantas vezes quiser, menos a do cavalo. As joias grandes são da primeira vez.</p>' +
+          : '<p>Escolha uma missão. Dá para repetir quantas vezes quiser, menos a do cavalo. As joias grandes são da primeira vez. Dão também um item de +0 a +6.</p>' +
             msg
       }</div>` +
-        `<div class="row abas">${['Floresta', 'Caverna'].map((n, i) => `<button data-ma="${i}" class="${msAba == i ? 'on' : ''}">${n}</button>`).join('')}<small class="mut">Dão também um item de +0 a +6.</small></div>` +
+        `<div class="row abas">${MSABAS.map((n, i) => `<button data-ma="${i}" class="${msAba == i ? 'on' : ''}">${n}</button>`).join('')}</div>` +
         L.map(
           ([q, i], n) =>
-            `<div class="row"><span><b>${MOB[q.m].n}: abater ${q.q}</b><br><small class="mut">pede nível ${nivelMissao(q)}, ${ondeMob(q.m)}<br>${premioMissao(q)}</small></span><button data-ms="${i}" class="${S.ms?.i == i ? 'on' : ''}" ${S.ms || S.lvl < nivelMissao(q) ? 'disabled' : ''}>${S.ms?.i == i ? 'Ativa' : 'Aceitar'}</button></div>${n == (msAba ? 1 : 3) ? '<!--|-->' : ''}`,
+            `<div class="row"><span><b>${MOB[q.m].n}: abater ${q.q}</b><br><small class="mut">pede nível ${nivelMissao(q)}, ${ondeMob(q.m)}<br>${premioMissao(q)}</small></span><button data-ms="${i}" class="${S.ms?.i == i ? 'on' : ''}" ${S.ms || S.lvl < nivelMissao(q) ? 'disabled' : ''}>${S.ms?.i == i ? 'Ativa' : 'Aceitar'}</button></div>${n == (L.length > 5 ? 2 : 1) ? '<!--|-->' : ''}`,
         ).join(''),
     ];
   },

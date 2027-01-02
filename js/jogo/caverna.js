@@ -37,12 +37,14 @@ function arrumaVerme() {
   } else if (m.dead) revive(m);
 }
 const textoCaverna = () => {
-  const i = trecho(S.z),
+  const i = trecho(S.z, S.x),
     m = verme(),
     t = Math.ceil(m.dead);
   return (
     'Caverna: ' +
     TRECHO[i][0] +
-    (i > 1 && t > 0 ? `. O Verme volta em ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` : '')
+    ((i == 2 || i == 3) && t > 0
+      ? `. O Verme volta em ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
+      : '')
   );
 };

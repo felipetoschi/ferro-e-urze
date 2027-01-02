@@ -112,7 +112,7 @@ A recarga da Meia-lua e do Rodopio diminui com a velocidade de ataque.
 
 ## 5. Monstros
 
-O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são os do meio da sala (níveis 22, 28 e 35). Moedas são a média de cada vez que caem.
+O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são os do meio da sala (níveis 22, 28, 35, 43 e 47). Moedas são a média de cada vez que caem.
 
 | Monstro | Nível | Vida | Dano | Exp | Moedas | Atitude | Alcance | Lugares |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -131,8 +131,12 @@ O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são
 | Escorpião | 26 a 31 | 1.065 | 122 a 184 | 950 | 145 | Ataca primeiro | Perto | Caverna, sala 2 |
 | Aranha-Rainha | 32 a 38 | 1.519 | 199 a 298 | 1.480 | 180 | Ataca primeiro | À distância (5,5) | Caverna, sala 3 |
 | Verme de Pedra | 40 | 26.004 | 242 a 364 | 48.250 | 4.100 | Ataca primeiro | Perto | Caverna, covil do verme |
+| Búfalo do Banhado | 17 | 319 | 49 a 74 | 356 | 90 | Passivo | Perto | X 70, Y 153<br>X 107, Y 152<br>X 153, Y 115<br>X 153, Y 72<br>X 7, Y 45<br>X 7, Y 84<br>X 118, Y 17<br>X 30, Y 7<br>X 68, Y 7 |
+| Jacaré-Açu | 19 | 373 | 54 a 82 | 443 | 100 | Ataca primeiro | Perto | X 25, Y 108<br>X 19, Y 100<br>X 11, Y 107<br>X 131, Y 33<br>X 138, Y 39<br>X 145, Y 32 |
+| Centopeia de Brasa | 41 a 45 | 2.133 | 248 a 372 | 2.228 | 220 | Ataca primeiro | Perto | Caverna, sala 4 |
+| Toupeira Cega | 45 a 48 | 2.479 | 270 a 405 | 2.660 | 240 | Ataca primeiro | Perto | Caverna, sala 4 |
 
-- **Lugares:** são 85 monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
+- **Lugares:** são 100 monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
 - **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
 - **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
 - **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
@@ -153,9 +157,15 @@ Cada bicho luta do seu jeito. O golpe especial sempre avisa antes: o chão fica 
 | Urso Dourado | pisão | derruba por 0,7 s | 1 s | × 1,5 |
 | Escorpião | ferrão | envenena por 4 s | 0,85 s | × 1,2 |
 | Aranha-Rainha | teia | deixa lento por 3 s | 0,9 s | × 0,5 |
+| Búfalo do Banhado | estouro | corre de longe em linha reta e derruba | 0,9 s | × 1,7 |
+| Jacaré-Açu | rabada | gira o rabo e derruba quem está em volta | 0,85 s | × 1,5 |
+| Centopeia de Brasa | rastro de brasa | corre em linha reta e queima por 4 s, como veneno | 0,8 s | × 1,4 |
+| Toupeira Cega | toca | entra na terra e sai embaixo de você | 1,1 s | × 1,7 |
 
 - **Cobra Verde:** o cuspe envenena por 3 segundos. **Morcego Gigante:** recupera 6% da vida quando morde. **Lobo Cinzento:** quando entra em luta, uiva e chama os lobos a até 24 de distância.
 - **Veneno:** tira 2,5% da vida máxima por segundo, mas nunca mata. **Teia:** metade da velocidade; esquivar solta. **Enfraquecido:** −25% de dano. **Derrubado:** não anda nem ataca. O efeito ativo aparece no canto de cima.
+
+**Animal Alfa:** cada vez que um bicho comum renasce, há 2% de chance de vir Alfa: maior, com anel dourado no chão, 8 vezes a vida e 1,6 vez o dano. O lugar dele aparece nas mensagens. Dá 10 vezes a experiência, 8 vezes as moedas, 1 item com refino de missão (35% de chance de relíquia) e 1 joia. O automático só procura um Alfa de nível menor que o seu.
 
 ## 6. Drop
 
@@ -166,8 +176,8 @@ Cada bicho luta do seu jeito. O golpe especial sempre avisa antes: o chão fica 
 | Chance de o equipamento ser relíquia | 2,5% | 20% | 1 garantida | 1 garantida |
 | Poção (1 a 3) | 7% | 7% | 7% | 7% |
 | Bless | 1,7% | 20% | 1,7% + 1 garantida | 1,7% + 1 garantida |
-| Soul (monstro nível 5+) | 1,1% (Escorpião 2,2%, Aranha-Rainha 3,3%) | 15% | 1,1% + 1 garantida | 1,1% + 1 garantida |
-| Life (monstro nível 7+) | 0,6% (Escorpião 1,2%, Aranha-Rainha 1,8%) | 10% | 0,6% + 1 garantida | 0,6% + 1 garantida |
+| Soul (monstro nível 5+) | 1,1% (Escorpião 2,2%, Aranha-Rainha 3,3%, sala 4 4,4%) | 15% | 1,1% + 1 garantida | 1,1% + 1 garantida |
+| Life (monstro nível 7+) | 0,6% (Escorpião 1,2%, Aranha-Rainha 1,8%, sala 4 2,4%) | 10% | 0,6% + 1 garantida | 0,6% + 1 garantida |
 | Chaos (monstro nível 10+) | 0,6% | não cai | 0,6% + 1 garantida | 0,6% + 3 garantidas |
 
 - O equipamento vem do melhor material liberado para o nível do monstro, com 45% de chance de vir um abaixo.
@@ -175,7 +185,7 @@ Cada bicho luta do seu jeito. O golpe especial sempre avisa antes: o chão fica 
 - O item pode vir refinado, de +0 a +6: +0 60%, +1 18%, +2 10%, +3 6%, +4 3,5%, +5 1,7%, +6 0,8%. Vale para todos os monstros. Nas [missões](#14-missões) as chances são melhores. 18% das armas e armaduras vêm com adicional.
 - A cura que cai é maçã até o monstro de nível 4, e poção de vida do 5 em diante.
 - O 3º abate do personagem sempre derruba um item.
-- **Titânio** só cai na sala 3 da caverna e no Verme de Pedra (exige monstro de nível 32 ou mais). **Aço e Ferro** caem em toda a caverna, no Mamute Ancestral e no Urso Dourado.
+- **Titânio** só cai nas salas 3 e 4 da caverna e no Verme de Pedra (exige monstro de nível 32 ou mais). **Aço e Ferro** caem em toda a caverna, no Mamute Ancestral e no Urso Dourado.
 
 ## 7. Itens
 
@@ -536,6 +546,10 @@ O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de
 | Aranha-Rainha | 20 | 32 | 11.000 | 5× Soul, 3× Life, 2× Chaos |
 | Verme de Pedra | 1 | 37 | 20.000 | 5× Soul, 4× Life, 4× Chaos |
 | Urso Pardo | 25 | 15 | - | 1 cavalo (uma vez só) |
+| Búfalo do Banhado | 20 | 14 | 3.800 | 3× Bless, 3× Soul, 1× Life |
+| Jacaré-Açu | 20 | 16 | 4.800 | 4× Soul, 2× Life, 1× Chaos |
+| Centopeia de Brasa | 20 | 40 | 15.000 | 5× Soul, 4× Life, 2× Chaos |
+| Toupeira Cega | 20 | 44 | 20.000 | 6× Soul, 4× Life, 3× Chaos |
 
 As joias da tabela são da primeira vez. Quem repete ganha 1× Bless (nos chefes, 1× Bless, 1× Soul, 1× Chaos), além das moedas e do item.
 
@@ -545,7 +559,7 @@ Toda missão, menos a do cavalo, dá também um item, sempre do melhor material 
 | --- | --- | --- | --- | --- | --- | --- |
 | 25% | 20% | 17% | 14% | 11% | 8% | 5% |
 
-O painel do Bento tem duas abas: Floresta e Caverna.
+O painel do Bento tem três abas: Floresta, Floresta 11+ e Caverna.
 
 ## 15. Caverna
 
@@ -554,11 +568,15 @@ A entrada fica na borda norte, em X 98, Y 6, e pede nível 20. Pise na boca para
 | Trecho | Monstro | Nível | Quantos | O que cai |
 | --- | --- | --- | --- | --- |
 | Sala 1 | Morcego Gigante | 20 a 25 | 9 | Aço e Ferro |
-| Sala 2 | Escorpião | 26 a 31 | 10 | Aço e Ferro, com o dobro de Soul e Life |
-| Sala 3 | Aranha-Rainha | 32 a 38 | 10 | Titânio, com o triplo de Soul e Life |
+| Sala 2 | Escorpião | 26 a 31 | 10 | Aço e Ferro, com 2 vezes a chance de Soul e Life |
+| Sala 3 | Aranha-Rainha | 32 a 38 | 10 | Titânio, com 3 vezes a chance de Soul e Life |
+| Sala 4 | Centopeia de Brasa | 41 a 45 | 7 | Titânio, com 4 vezes a chance de Soul e Life |
+| Sala 4 | Toupeira Cega | 45 a 48 | 6 | Titânio, com 4 vezes a chance de Soul e Life |
 | Covil do Verme | Verme de Pedra | 40 | 1 | Titânio e relíquia garantidos, 3 Chaos |
 
-- **Risco:** tudo ataca primeiro. Os monstros comuns têm 1,6 vez a vida a de um monstro normal do mesmo nível. O dano é igual ao normal no nível 20 e sobe 7% por nível, até 2,3 vezes no 38. Não há área segura.
+- **Risco:** tudo ataca primeiro. Os monstros comuns têm 1,6 vez a vida a de um monstro normal do mesmo nível. O dano é igual ao normal no nível 20 e sobe 7% por nível, até 2,1 vezes. Não há área segura.
 - **Verme de Pedra:** anda por baixo da terra e sai para morder. A cada 6 segundos marca um círculo vermelho onde você está; 1,5 segundo depois o chão treme e tira 80% da sua vida máxima, sem contar defesa nem esquiva. Saia do círculo. Com menos da metade da vida, ele marca 3 círculos de uma vez.
 - **Volta do chefe:** 10 minutos no relógio, mesmo com o jogo fechado. O tempo aparece no canto, na sala 3 e no covil.
+- **Sala 4:** fica a leste da sala 3, sem passar pelo chefe.
+- **Veios de minério:** são 10, rente às paredes, com pepitas douradas. Fique parado ao lado por 2,4 segundos, sem monstro bravo por perto, para quebrar. Cada um dá cerca de 3, 5, 7 ou 11 pedaços (salas 1, 2, 3 e 4), com 12% de chance de uma joia, e volta em 5 minutos. O automático não quebra veio.
 - Morrer na caverna leva de volta à vila.

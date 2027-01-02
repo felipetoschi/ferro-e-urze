@@ -28,6 +28,9 @@ const POND = [
   [-15, 39, 4],
   [35, -37, 4.5],
   [-37, 16, 3],
+  /* lagos dos jacarés */
+  [-62, 27, 4.5],
+  [58, -48, 4.5],
 ];
 {
   const g = new T.PlaneGeometry(HALF * 3, HALF * 3, 1, 1);
@@ -42,7 +45,9 @@ const POND = [
       'varying vec2 vW;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position.xz;');
     s.fragmentShader =
-      'varying vec2 vW;uniform sampler2D tD,tC,tN;uniform vec3 uP[3];\n' +
+      'varying vec2 vW;uniform sampler2D tD,tC,tN;uniform vec3 uP[' +
+      POND.length +
+      '];\n' +
       s.fragmentShader.replace(
         '#include <map_fragment>',
         `
@@ -51,7 +56,7 @@ vec3 g=mapTexelToLinear(texture2D(map,vW*.19)).rgb;g=mix(g,mapTexelToLinear(text
 g*=mix(vec3(.42,.55,.40),vec3(.86,.78,.55),smoothstep(.68,.9,n1+(n2-.8)*.4));
 vec3 d=mapTexelToLinear(texture2D(tD,vW*.17)).rgb*.9,c=mapTexelToLinear(texture2D(tC,vW*.145)).rgb*.86;
 float e=(n2-.8)*2.6+(n3-.8)*1.6,pd=min(abs(vW.x+sin(vW.y*.12)*2.),abs(vW.y+sin(vW.x*.12)*2.));
-float wd=1.-smoothstep(1.5,2.5,pd+e);vec2 rq=abs(vW)-14.;float rd=length(max(rq,0.))+min(max(rq.x,rq.y),0.);wd=max(wd,1.-smoothstep(1.9,2.8,abs(rd-4.1)+e*.8));for(int i=0;i<3;i++)wd=max(wd,1.-smoothstep(uP[i].z+.2,uP[i].z+1.3,length(vW-uP[i].xy)+e));
+float wd=1.-smoothstep(1.5,2.5,pd+e);vec2 rq=abs(vW)-14.;float rd=length(max(rq,0.))+min(max(rq.x,rq.y),0.);wd=max(wd,1.-smoothstep(1.9,2.8,abs(rd-4.1)+e*.8));for(int i=0;i<${POND.length};i++)wd=max(wd,1.-smoothstep(uP[i].z+.2,uP[i].z+1.3,length(vW-uP[i].xy)+e));
 float b=max(abs(vW.x),abs(vW.y)),wc=1.-smoothstep(12.6,14.6,b+e*.9);
 vec3 col=mix(g,d,wd);col=mix(col*mix(1.,.72,wc*(1.-wc)*4.),c,wc);col=mix(col,g*.9,wc*smoothstep(.86,.93,n1*.5+n2*.5)*.75);
 diffuseColor.rgb*=col;`,

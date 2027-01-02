@@ -1,11 +1,19 @@
 /* missões: S.ms = { i posição em MISSOES, n abates } ou null */
 const missao = () => (S.ms ? MISSOES[S.ms.i] : null),
   missaoPronta = () => !!S.ms && S.ms.n >= missao().q;
+/* trecho da caverna onde fica o bicho de posição m em MOB */
+const trechoMob = (m) => {
+  const s = SPOTC.find((s) => s[0] == m);
+  return s ? trecho(s[2], s[1]) : 3;
+};
 const ondeMob = (m) => {
-  if (MOB[m].cav) return 'na caverna, ' + TRECHO[m == VERME.m ? 3 : m - 11][0].toLowerCase();
+  if (MOB[m].cav) return 'na caverna, ' + TRECHO[trechoMob(m)][0].toLowerCase();
   const [, x, z] = SPOT.find((s) => s[0] == m) || [0, ...MAMUTE];
   return 'em ' + onde(x, z);
 };
+/* abas do painel do Bento */
+const MSABAS = ['Floresta', 'Floresta 11+', 'Caverna'],
+  abaMissao = (q) => (MOB[q.m].cav ? 2 : nivelMissao(q) > 7 ? 1 : 0);
 /* S.mf: posições das missões que já pagaram o prêmio da primeira vez */
 const joiasDe = (q) => (S.mf.includes(MISSOES.indexOf(q)) ? REPETE[q.q == 1 ? 1 : 0] : q.g);
 const joiasMissao = (q) =>

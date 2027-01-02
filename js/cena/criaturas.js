@@ -262,6 +262,86 @@ function model(t) {
       q = l;
     }
   }
+  if (t.k == 'centipede') {
+    /* gomos de casca com brasa nas juntas e um par de patas em cada um */
+    const casca = M(t.c, { roughness: 0.35 }),
+      esc = M(dk(0.5), { roughness: 0.4 }),
+      br = eb(0xff7a1e, 2),
+      pt = M(0xd08a3a, { roughness: 0.5 }),
+      cb = part(g, 0, 0.42, 0.95, { cab: 0 });
+    add(cb, 's', casca, 0, 0.06, 0.1, 0.62, 0.42, 0.66);
+    add(cb, 's', esc, 0, 0.16, 0.02, 0.5, 0.3, 0.5);
+    for (const s of S2) {
+      add(cb, 'o', eb(0xffd23a, 2.2), s * 0.19, 0.16, 0.34, 0.11);
+      tube(
+        cb,
+        esc,
+        [
+          [s * 0.2, 0, 0.3],
+          [s * 0.34, -0.05, 0.58],
+          [s * 0.08, -0.08, 0.76],
+        ],
+        0.08,
+        0.015,
+        7,
+        6,
+      );
+      tube(
+        cb,
+        pt,
+        [
+          [s * 0.12, 0.18, 0.36],
+          [s * 0.42, 0.55, 0.75],
+          [s * 0.7, 0.42, 1.15],
+        ],
+        0.03,
+        0.01,
+        8,
+        5,
+      );
+    }
+    let q = g;
+    const n = 9,
+      c = 0.33;
+    for (let i = 0; i < n; i++) {
+      const l = part(q, 0, i ? 0 : 0.4, i ? -c : 0.72, { sn: i + 1 }),
+        r = 0.3 * (1 - Math.pow(i / n, 2.4) * 0.6);
+      add(l, 's', i % 2 ? casca : esc, 0, 0, -c / 2, r * 2.1, r * 1.35, c * 1.5);
+      add(l, 's', casca, 0, r * 0.35, -c / 2, r * 1.7, r * 0.9, c * 1.05);
+      add(l, 's', br, 0, 0, -c, r * 1.75, r * 1.15, 0.07);
+      for (const s of S2) {
+        const p = part(l, s * r * 0.9, -0.04, -c / 2, { y: 1 });
+        tube(
+          p,
+          pt,
+          [
+            [0, 0, 0],
+            [s * 0.26, 0.16, 0.02],
+            [s * 0.46, -0.34, -0.05],
+          ],
+          0.05,
+          0.014,
+          7,
+          5,
+        );
+      }
+      q = l;
+    }
+    for (const s of S2)
+      tube(
+        q,
+        esc,
+        [
+          [s * 0.06, 0, -c],
+          [s * 0.2, 0.05, -c - 0.3],
+          [s * 0.3, 0.16, -c - 0.6],
+        ],
+        0.05,
+        0.012,
+        6,
+        5,
+      );
+  }
   if (t.k == 'bat') {
     /* fica no ar: o corpo já nasce alto e as asas são peças que batem */
     const y = 1.5,
@@ -561,7 +641,7 @@ function model(t) {
     add(hd, 's', car, 0, 0.42, 0, 1, 0.5, 1);
     add(hd, 's', br, 0, 0.6, 0, 0.42, 0.24, 0.42);
   }
-  if (['wolf', 'boar', 'cat', 'bear', 'mammoth', 'horse'].includes(t.k))
+  if (['wolf', 'boar', 'cat', 'bear', 'mammoth', 'horse', 'buffalo', 'gator', 'mole'].includes(t.k))
     quadrupede(g, t, { m, d, lt, part, S2 });
   return bake(g);
 }
@@ -574,6 +654,9 @@ const QUAD = {
   cat: { h: 1.02, c: 1.65, w: 0.58, b: 0.62, p: 0.12, cy: 1.38, cz: 1.1, hr: 0.5, f: [0.27, 0.2, 0.22] },
   bear: { h: 1.1, c: 1.6, w: 1, b: 1.05, p: 0.2, cy: 1.35, cz: 1.15, hr: 0.64, f: [0.28, 0.24, 0.36] },
   mammoth: { h: 1.5, c: 1.75, w: 1.15, b: 1.25, p: 0.23, cy: 1.95, cz: 1.15, hr: 0.9, f: [0.4, 0.4, 0.2] },
+  buffalo: { h: 1.2, c: 1.8, w: 0.98, b: 1.08, p: 0.15, cy: 1.3, cz: 1.3, hr: 0.56, f: [0.34, 0.3, 0.34] },
+  gator: { h: 0.5, c: 2, w: 0.86, b: 0.5, p: 0.12, cy: 0.52, cz: 1.25, hr: 0.46, f: [0.38, 0.17, 0.95] },
+  mole: { h: 0.66, c: 1.3, w: 1, b: 0.96, p: 0.13, cy: 0.62, cz: 0.9, hr: 0.66, f: [0.22, 0.2, 0.4] },
   horse: { h: 1.45, c: 1.75, w: 0.62, b: 0.7, p: 0.1, cy: 2.3, cz: 1.35, hr: 0.38, f: [0.22, 0.23, 0.5] },
 };
 function quadrupede(g, t, { m, d, lt, part, S2 }) {
@@ -606,7 +689,7 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
     10,
   );
   /* cabeça */
-  const hd = part(g, 0, cy, cz, { cab: k == 'horse' ? 0.6 : k == 'boar' ? 0.25 : 0 });
+  const hd = part(g, 0, cy, cz, { cab: k == 'horse' ? 0.6 : k == 'boar' || k == 'buffalo' ? 0.25 : 0 });
   hd.rotation.x = hd.userData.cab;
   add(hd, 's', m, 0, 0, 0, hr, hr * 0.92, hr);
   add(
@@ -637,7 +720,7 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
     add(
       hd,
       's',
-      k == 'boar' ? M(0xb07a6a) : pt,
+      k == 'boar' || k == 'mole' ? M(k == 'mole' ? 0xe08a96 : 0xb07a6a) : pt,
       0,
       -hr * 0.1 + f[1] * (k == 'boar' ? -0.1 : 0.22),
       nz,
@@ -648,7 +731,7 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
   }
   for (const s of S2) {
     const ol = t.boss ? eb(0xff3a1a, 3) : t.ag ? eb(0xffd23a, 2) : eb(0x140d0a, 1);
-    add(hd, 'o', ol, s * hr * 0.33, hr * 0.13, hr * 0.37, hr * 0.15);
+    if (k != 'mole') add(hd, 'o', ol, s * hr * 0.33, hr * 0.13, hr * 0.37, hr * 0.15);
     if (k == 'wolf' || k == 'boar' || k == 'horse')
       add(
         hd,
@@ -664,7 +747,9 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
         0,
         -s * 0.2,
       );
-    else if (k != 'mammoth') {
+    else if (k == 'buffalo')
+      add(hd, 's', m, s * hr * 0.62, hr * 0.16, -hr * 0.12, hr * 0.5, hr * 0.18, hr * 0.24, 0, 0, -s * 0.3);
+    else if (k != 'mammoth' && k != 'gator' && k != 'mole') {
       add(hd, 's', m, s * hr * 0.37, hr * 0.42, -hr * 0.05, hr * 0.32, hr * 0.32, hr * 0.14);
       add(hd, 's', d, s * hr * 0.37, hr * 0.42, 0, hr * 0.2, hr * 0.2, hr * 0.12);
     }
@@ -682,7 +767,7 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
         7,
         6,
       );
-    else if (k != 'horse' && k != 'mammoth')
+    else if (k != 'horse' && k != 'mammoth' && k != 'buffalo' && k != 'gator')
       add(hd, 'k', mf, s * f[0] * 0.34, -hr * 0.14 - f[1] * 0.55, nz - 0.07, 0.045, 0.13, 0.045, 3.14);
   }
   /* pernas: 2 de trás e 2 da frente, para o golpe levantar as da frente */
@@ -726,7 +811,7 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
       5,
       8,
     );
-    if (k == 'mammoth' || cs || k == 'boar')
+    if (k == 'mammoth' || cs || k == 'boar' || k == 'buffalo')
       add(j, 't', pt, 0, jy - y + 0.07, 0.01 - jz, p * 2.3, 0.15, p * 2.4);
     else {
       add(j, 's', m, 0, jy - y + 0.07, p * 0.6 - jz, p * 2.1, 0.17, p * 3);
@@ -752,6 +837,24 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
         7,
       );
       fur(l, m, 46, [0, -0.2, -0.42], [0.09, 0.15, 0.3], 0.2, 0.09, () => 1, 1.2);
+    } else if (k == 'gator') {
+      tube(
+        l,
+        m,
+        [
+          [0, -0.05, 0.2],
+          [0, -0.12, -0.6],
+          [0, -0.26, -1.3],
+          [0.1, -0.34, -1.9],
+        ],
+        0.3,
+        0.05,
+        12,
+        9,
+      );
+      for (let i = 0; i < 11; i++)
+        for (const s of i > 6 ? [0] : S2)
+          add(l, 'k', d, s * (0.13 - i * 0.012), 0.16 - i * 0.045, 0.05 - i * 0.17, 0.09, 0.22, 0.15, -0.35);
     } else if (k == 'cat') {
       tube(
         l,
@@ -809,6 +912,86 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
     pelo(d, 80, tr[0], 0.15, 0.05, (x, y) => y > 0);
     for (let i = 0; i < 15; i++)
       add(g, 'k', pt, 0, h + b * 0.5 + 0.06, c * 0.42 - i * 0.08, 0.05, 0.28 - i * 0.008, 0.1, -0.5);
+  }
+  if (k == 'buffalo') {
+    /* corcova, topete e chifres que descem e sobem */
+    add(g, 's', m, 0, h + b * 0.38, c * 0.26, w * 0.82, b * 0.6, c * 0.44);
+    pelo(d, 80, tr[0], 0.18, 0.1, (x, y) => y > -0.1);
+    fur(g, d, 60, [0, (h + cy) / 2 + 0.1, c * 0.46], [0.3, 0.36, 0.22], 0.24, 0.1, () => 1, 0.9);
+    fur(hd, d, 34, [0, hr * 0.42, 0.02], [0.2, 0.12, 0.2], 0.2, 0.09, (x, y) => y > 0, 0.8);
+    const ch = M(0x2b2420, { roughness: 0.35 });
+    add(hd, 's', ch, 0, hr * 0.46, 0.06, hr * 1.05, hr * 0.3, hr * 0.4);
+    for (const s of S2)
+      tube(
+        hd,
+        ch,
+        [
+          [s * 0.2, hr * 0.46, 0.06],
+          [s * 0.56, hr * 0.28, 0.04],
+          [s * 0.82, hr * 0.6, 0.1],
+          [s * 0.7, hr * 1.25, 0.2],
+        ],
+        0.12,
+        0.022,
+        14,
+        8,
+      );
+  }
+  if (k == 'gator') {
+    /* placas nas costas, mandíbula e dentes */
+    for (let i = 0; i < 9; i++)
+      for (const s of [-1.5, -0.5, 0.5, 1.5])
+        add(
+          g,
+          'k',
+          i % 2 ? d : m,
+          s * 0.17,
+          h + b * 0.5 - Math.abs(s) * 0.05,
+          c * 0.42 - i * 0.21,
+          0.13,
+          0.16,
+          0.2,
+          -0.3,
+        );
+    add(hd, 'b', lt, 0, -hr * 0.42, hr * 0.3 + f[2] * 0.46, f[0] * 0.88, 0.09, f[2] * 0.96, 0.07);
+    for (const s of S2) {
+      add(hd, 's', m, s * hr * 0.3, hr * 0.34, hr * 0.14, 0.2, 0.2, 0.24);
+      add(hd, 'o', eb(0xffd23a, 2.2), s * hr * 0.42, hr * 0.38, hr * 0.26, 0.09, 0.12, 0.09);
+      add(hd, 's', d, s * 0.09, 0.05, nz - 0.07, 0.13, 0.1, 0.15);
+      for (let i = 0; i < 7; i++)
+        add(hd, 'k', mf, s * f[0] * 0.47, -hr * 0.3, hr * 0.45 + i * 0.12, 0.05, 0.13, 0.05, 3.14);
+    }
+  }
+  if (k == 'mole') {
+    /* pelo curto, focinho em estrela e unhas de cavar */
+    for (const a of tr) pelo(d, 70, a, 0.1, 0.06, (x, y) => y > -0.2);
+    const es = M(0xe08a96);
+    for (let i = 0; i < 11; i++) {
+      const a = i * 0.571;
+      add(
+        hd,
+        'k',
+        es,
+        Math.sin(a) * 0.15,
+        -0.04 + Math.cos(a) * 0.15,
+        nz + 0.03,
+        0.06,
+        0.22,
+        0.06,
+        Math.cos(a) * 1.3,
+        0,
+        -Math.sin(a) * 1.3,
+      );
+    }
+    g.children
+      .filter((l) => l.userData.pe > 1)
+      .forEach((l) => {
+        const j = l.children.find((o) => o.userData.jo !== undefined),
+          y = (h - b * 0.12) * 0.52 - (h - b * 0.12);
+        add(j, 's', es, 0, y + 0.1, 0.12, 0.42, 0.18, 0.4);
+        for (let i = -2; i < 3; i++)
+          add(j, 'k', mf, i * 0.085, y + 0.08, 0.42, 0.075, 0.4, 0.075, 1.75, 0, -i * 0.14);
+      });
   }
   if (k == 'cat' && t.v)
     for (const [ax, ay, az, sx, sy, sz] of tr)
