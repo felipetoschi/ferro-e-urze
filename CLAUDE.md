@@ -154,7 +154,7 @@ Pontos em aberto:
 1. **Menus parados.** O tamanho do painel não pode mudar enquanto ele está aberto.
    - No celular, os menus diminuem e aumentam o tempo todo para caber na tela. Ao abrir a loja e clicar em algo, o painel muda de tamanho.
    - No computador também: na forja, ao subir o nível ou encantar um item, o botão sai do lugar. Ele precisa ficar fixo, para dar para clicar várias vezes seguidas.
-   - Continua valendo a regra 4: sem barra de rolagem. A escala que muda fica no fim de `show()`, em `js/telas/paineis.js` (`scale(k)`).
+   - Continua valendo a regra 4: sem barra de rolagem. A causa é `fitP()`, que refaz escala e altura a cada clique, em `js/telas/paineis.js`.
 2. **Dois toques no celular.** Tocar duas vezes em um item move, vende ou equipa, conforme o painel aberto. É o mesmo que o botão direito já faz no computador (`contextmenu` em `js/telas/arrastar.js`).
 
 Ordem sugerida: equilíbrio, mapa 2, cooperativo para 2 e segunda classe.
