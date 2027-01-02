@@ -1,16 +1,6 @@
 /* itens */
 function fit(it, L = S.inv) {
-  const w = SLOT[it.s].w,
-    h = SLOT[it.s].h;
-  for (let y = 0; y <= 8 - h; y++)
-    for (let x = 0; x <= 8 - w; x++)
-      if (
-        L.every(
-          (o) =>
-            o === it || x + w <= o.gx || o.gx + SLOT[o.s].w <= x || y + h <= o.gy || o.gy + SLOT[o.s].h <= y,
-        )
-      )
-        return [x, y];
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (free(it, x, y, L)) return [x, y];
   return null;
 }
 const count = (k) => S.inv.reduce((n, i) => n + (i.s == k ? i.q : 0), 0);
@@ -85,22 +75,9 @@ function drop(x, z, d) {
         : d.it.luck || d.it.l
           ? '#9fd6ff'
           : '#f7ead9';
-  d.m = add(
-    sc,
-    d.gold ? 'c' : d.gem ? 'd' : 'b',
-    M(c, {
-      emissive: c,
-      emissiveIntensity: d.gold ? 0.35 : d.gem || d.it.rel ? 1.6 : 0.5,
-      metalness: d.gold ? 0.8 : 0.2,
-      roughness: 0.25,
-    }),
-    d.x,
-    0.25,
-    d.z,
-    d.gold ? 0.45 : 0.4,
-    d.gold ? 0.12 : 0.4,
-    d.gold ? 0.45 : 0.4,
-  );
+  d.m = modeloChao(d, c);
+  d.m.position.set(d.x, 0, d.z);
+  sc.add(d.m);
   d.e = document.createElement('button');
   d.e.className = 'dr';
   d.e.style.color = c;
@@ -124,7 +101,6 @@ function drop(x, z, d) {
 }
 const rmDrop = (d) => {
   sc.remove(d.m);
-  d.m.material.dispose();
   d.e.remove();
   drops.splice(drops.indexOf(d), 1);
   if (P.pick == d) P.pick = null;

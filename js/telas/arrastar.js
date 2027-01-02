@@ -2,19 +2,9 @@
 let dg = null,
   moved = false;
 const pn = $('pn');
-const free = (it, x, y, L = S.inv) => {
-  const w = SLOT[it.s].w,
-    h = SLOT[it.s].h;
-  return (
-    x >= 0 &&
-    y >= 0 &&
-    x + w <= 8 &&
-    y + h <= 8 &&
-    L.every(
-      (o) => o === it || x + w <= o.gx || o.gx + SLOT[o.s].w <= x || y + h <= o.gy || o.gy + SLOT[o.s].h <= y,
-    )
-  );
-};
+/* todo item ocupa um espaço só */
+const free = (it, x, y, L = S.inv) =>
+  x >= 0 && y >= 0 && x < 8 && y < 8 && L.every((o) => o === it || o.gx != x || o.gy != y);
 const fits = (k, i) => k == i.s || (i.s == 'anel' && k.startsWith('anel'));
 pn.addEventListener('pointerdown', (e) => {
   pdn = true;
@@ -76,8 +66,8 @@ const endDrag = (e) => {
       if (b) {
         const q = b.getBoundingClientRect(),
           c = q.width / 8,
-          x = cl(Math.round((e.clientX - g.ox - q.left) / c), 0, 8 - SLOT[i.s].w),
-          y = cl(Math.round((e.clientY - g.oy - q.top) / c), 0, 8 - SLOT[i.s].h);
+          x = cl(Math.round((e.clientX - g.ox - q.left) / c), 0, 7),
+          y = cl(Math.round((e.clientY - g.oy - q.top) / c), 0, 7);
         if (putIn(i, b.id == 'gb' ? S.bau[bpg] : S.inv, x, y)) snd(400, 0.05, 'triangle', 0.05, 500);
       }
     } else if (k && k.dataset.e && !w) {
@@ -85,8 +75,8 @@ const endDrag = (e) => {
     } else if (at && at.closest('#gr')) {
       const q = gr.getBoundingClientRect(),
         c = q.width / 8,
-        x = cl(Math.round((e.clientX - (w ? (SLOT[i.s].w * c) / 2 : g.ox) - q.left) / c), 0, 8 - SLOT[i.s].w),
-        y = cl(Math.round((e.clientY - (w ? (SLOT[i.s].h * c) / 2 : g.oy) - q.top) / c), 0, 8 - SLOT[i.s].h),
+        x = cl(Math.round((e.clientX - (w ? c / 2 : g.ox) - q.left) / c), 0, 7),
+        y = cl(Math.round((e.clientY - (w ? c / 2 : g.oy) - q.top) / c), 0, 7),
         st = isP(i) && S.inv.find((o) => o !== i && o.s == i.s && o.t == i.t && o.gx == x && o.gy == y);
       if (st) {
         const a = Math.min(i.q, 100 - st.q);

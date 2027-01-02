@@ -39,8 +39,8 @@ function limpaSave(o) {
       n.rel = Object.hasOwn(RELS, i.rel) ? i.rel : null;
       n.o = int(i.o, 0, 4, 0);
     }
-    n.gx = int(i.gx, 0, 8 - SLOT[i.s].w, 0);
-    n.gy = int(i.gy, 0, 8 - SLOT[i.s].h, 0);
+    n.gx = int(i.gx, 0, 7, 0);
+    n.gy = int(i.gy, 0, 7, 0);
     return n;
   };
   const lista = (l) => {

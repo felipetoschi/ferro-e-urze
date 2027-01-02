@@ -34,15 +34,6 @@ let pan = null,
   sel = null,
   fsel = null,
   msg = '';
-const GI = {
-  t: ['M20 3l13 13-5 18H12L7 16z', 'M20 3v31M7 16h26'],
-  r: ['M20 4l15 9-3 17-12 7-12-7L5 13z', 'M5 13l15 7 15-7M20 20v17'],
-  n: ['M20 2l5 12 13 6-13 6-5 12-5-12L2 20l13-6z', 'M20 2v36M2 20h36'],
-  s: ['M20 3q15 17 11 26-4 8-11 8T9 29Q5 20 20 3z', 'M14 27q3 6 9 5'],
-};
-const gsv = (k) =>
-  `<svg viewBox="0 0 40 40" fill="${GEM[k].c}"><path d="${GI[k][0]}"/><path d="${GI[k][1]}" stroke="#0005" stroke-width="2" fill="none"/></svg>`;
-const corI = (i) => (i.s == 'manto' ? '#d23a62' : acc(i) ? ACC[i.t] : isP(i) ? '#fff' : mat(i).c);
 const nomeP = (x) => (x.m ? CAVALO.n : x.g ? GEM[x.g].n : nm(x.i));
 const detG = (k) =>
   `<div class="det"><p><b style="color:${GEM[k].c}">${GEM[k].n}</b></p><p>${GD[k]}</p><p class="mut">Você tem ${fmt(S.gem[k])}.</p>`;
@@ -53,10 +44,8 @@ const detP = (x) =>
     : x.g
       ? detG(x.g)
       : det(x.i).replace(' ×1', '');
-const isv = (i) =>
-  `<svg viewBox="0 0 ${i.s == 'arma' ? '24 60' : '40 40'}" fill="${corI(i)}">${isP(i) ? potI(i) : ICON[i.s]}</svg>`;
 const ic = (i, x = '') =>
-  `<button class="it ${i.rel ? 'rel' : ''} ${sel == i.id || fsel == i.id ? 'sel' : ''}" data-i="${i.id}" aria-label="${nm(i)}" ${x}><svg viewBox="0 0 ${i.s == 'arma' ? '24 60' : '40 40'}" fill="${corI(i)}">${isP(i) ? potI(i) : ICON[i.s]}</svg><em>${isP(i) ? i.q : i.l ? '+' + i.l : ''}</em></button>`;
+  `<button class="it ${i.rel ? 'rel' : ''} ${sel == i.id || fsel == i.id ? 'sel' : ''}" data-i="${i.id}" aria-label="${nm(i)}" ${x}>${isv(i)}<em>${isP(i) ? i.q : i.l ? '+' + i.l : ''}</em></button>`;
 const all = () => [...S.inv, ...Object.values(S.eq), ...S.bau.flat()],
   find = (id) => all().find((i) => i.id == id);
 const has = (c) => Object.keys(c).every((k) => (k == 'g' ? S.gold >= c.g : S.gem[k] >= c[k]));
@@ -155,7 +144,7 @@ const gems = () =>
     .map((k) => `<b style="color:${GEM[k].c}">${GEM[k].n}</b> ${GD[k]}`)
     .join('; ')}.</p>`;
 const grid = (L = S.inv, id = 'gr') =>
-  `<div id="${id}" class="gr">${L.map((i) => ic(i, `style="left:${i.gx * 12.5}%;top:${i.gy * 12.5}%;width:${SLOT[i.s].w * 12.5}%;height:${SLOT[i.s].h * 12.5}%"`)).join('')}</div>`;
+  `<div id="${id}" class="gr">${L.map((i) => ic(i, `style="left:${i.gx * 12.5}%;top:${i.gy * 12.5}%"`)).join('')}</div>`;
 let bpg = 0;
 const inB = (i) => S.bau[bpg].includes(i);
 function putIn(i, L, x, y) {

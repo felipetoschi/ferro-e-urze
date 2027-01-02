@@ -407,6 +407,8 @@ h2 {
 }
 .gr button {
   position: absolute;
+  width: 12.5%;
+  height: 12.5%;
   padding: 0;
   min-height: 0;
   background: #4a3150;
