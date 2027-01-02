@@ -30,7 +30,7 @@ async function novos(p) {
     r.mapa =
       !document.querySelector('#mm, #bm, #bN') &&
       /^X \d+ +Y \d+$/.test(document.getElementById('xy').textContent);
-    /* sempre o pior sorteio: nada pode falhar com a melhora em 100% */
+    /* sempre o pior sorteio: nada falha com a melhora em 100%; sem ela, cai ou quebra como prometido */
     const rnd = Math.random,
       it = g.mk('arma', 0);
     Math.random = () => 0.999999;
@@ -38,9 +38,20 @@ async function novos(p) {
     g.S.gold = 1e6;
     g.S.inv = [];
     g.store(it);
+    MELHORA_100 = true;
     for (let i = 0; i < 11; i++) refine(it);
     for (let i = 0; i < 4; i++) sap(it);
-    r.melhora = !MELHORA_100 || (it.l == 11 && it.o == 4 && mch(it) == 100);
+    r.melhora = it.l == 11 && it.o == 4 && mch(it) == 100;
+    MELHORA_100 = false;
+    const cai = [5, 6, 7, 8].map((l) => {
+      it.l = l;
+      refine(it);
+      return it.l;
+    });
+    it.l = 9;
+    g.S.ped = 0;
+    refine(it);
+    r.melhora = r.melhora && cai.join() == '6,5,5,6' && !g.S.inv.includes(it) && g.S.ped > 9;
     Math.random = rnd;
     g.S.inv = [];
     const loja = SHOP();
@@ -127,7 +138,7 @@ async function novos(p) {
   });
   ok('câmera para na terceira rolada', r.zoom);
   ok('sem mapa, só coordenadas', r.mapa);
-  ok('melhoria em 100%', r.melhora);
+  ok('refino: 100% no teste; no normal cai, e quebra com sobra', r.melhora);
   ok('maçã antes da poção pequena, e save antigo mantém as poções', r.maca);
   ok('anda a 62,5% da velocidade até a bota +5', r.vel, r.velT);
   ok('monstro e missão dão até +6', r.drop);
@@ -628,10 +639,48 @@ async function caverna(p) {
         m.max == Math.floor(mhp(m.t) * (1 + 3 * MUNDO.vida)) &&
         Math.abs(g.D.gold / o0 - 1 - 3 * MUNDO.premio) < 1e-9;
       g.S.res = 99;
-      r.mundo = r.mundo && mundo('vida') == 1 + MUNDO.max * MUNDO.vida;
+      r.mundo = r.mundo && g.D.exp == livro('exp') && mundo('vida') == 1 + MUNDO.max * MUNDO.vida;
       g.S.res = 0;
       calc();
       revive(m);
+    }
+    /* na mão rende mais que no automático; tiro acerta mesmo sem desenhar a tela */
+    {
+      const ganha = (auto) => {
+        g.S.xp = 0;
+        g.S.lvl = 30;
+        g.P.auto = auto;
+        const m = g.mobs.find((m) => m.t.n == 'Javali');
+        revive(m);
+        kill(m);
+        g.P.auto = false;
+        return g.S.xp;
+      };
+      const nv = g.S.lvl,
+        a = ganha(true);
+      r.mao = Math.abs(ganha(false) / a - MAO) < 0.02;
+      const c = g.mobs.find((m) => m.t.n == 'Cobra Verde'),
+        pos = [g.S.x, g.S.z];
+      revive(c);
+      [g.S.x, g.S.z] = [c.x + 3, c.z];
+      g.P.dead = 0;
+      g.S.hp = 1e6;
+      const esq = g.D.dodge;
+      g.D.dodge = 0;
+      c.ag = true;
+      c.ec = 99;
+      for (let i = 0; i < 60; i++) {
+        g.P.act = null;
+        g.step(0.05);
+      }
+      r.tiro = g.S.hp < 1e6 - 5;
+      g.D.dodge = esq;
+      limpaEfeitos();
+      g.S.lvl = nv;
+      g.S.xp = 0;
+      [g.S.x, g.S.z] = pos;
+      c.dead = 1e9;
+      calc();
     }
     /* missões especiais: caixas, horda vencida e horda perdida */
     {
@@ -739,6 +788,8 @@ async function caverna(p) {
   ok('veios de minério: alcançáveis, dão pedaços e voltam', r.veio, r.veioT);
   ok('livro de caça dá bônus e fica salvo', r.livro);
   ok('reset deixa monstros e prêmios maiores', r.mundo);
+  ok('na mão rende mais que no automático', r.mao);
+  ok('tiro de monstro acerta sem desenhar a tela', r.tiro);
   ok('caixas perdidas: lugares alcançáveis e missão completa', r.caixa);
   ok('horda: fugir perde, vencer completa', r.horda);
   ok('missão repetida paga menos joias', r.repete);
@@ -1396,10 +1447,12 @@ async function bot(p) {
         fsel = g.S.inv[0].id;
         show();
         const a = med();
+        MELHORA_100 = true;
         for (let n = 0; n < 11; n++) {
           document.querySelector('[data-a="fref"]').click();
           if (med() != a) r.par.push('refino ' + n);
         }
+        MELHORA_100 = false;
         if (g.S.inv[0].l != 11) r.par.push('não refinou: ' + g.S.inv[0].l);
       }
     }

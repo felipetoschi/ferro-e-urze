@@ -44,7 +44,6 @@ function draw(dt) {
       f.m.material.opacity = 0.8 * (1 - p);
     }
     if (p >= 1) {
-      if (f.sh) hitP(f.sh);
       sc.remove(f.m);
       f.sh || f.m.material.dispose();
       fx.splice(i, 1);

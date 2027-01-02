@@ -96,7 +96,9 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 | 40 | 65.620 |
 | 49 | 116.515 |
 
-**Reset:** volta ao nível 1 com os atributos iniciais e recebe 100 pontos × número de resets. Fica com itens, joias, moedas, baú e Livro de caça. Cada reset, até o 10º, deixa os monstros com +20% de vida e +12% de dano, e aumenta em 20% as moedas, a experiência e as chances de item, relíquia e joia.
+**Reset:** volta ao nível 1 com os atributos iniciais e recebe 100 pontos × número de resets. Fica com itens, joias, moedas, baú e Livro de caça. Cada reset, até o 10º, deixa os monstros com +30% de vida e +30% de dano, e aumenta em 20% as moedas e as chances de item, relíquia e joia. A experiência fica igual.
+
+**Caçar na mão:** com o automático desligado, a experiência e a chance de joia são 30% maiores.
 
 **Livro de caça:** abates dão até 3 estrelas por bicho: 50, 200, 600 abates nos comuns e 3, 10, 30 nos chefes e dourados. Cada estrela dá um bônus permanente, conforme o bicho: +1% de vida, +1% de defesa, +1% de dano, +2% de moedas, +1% de experiência. Abre com L ou pelo botão na Ficha.
 
@@ -133,12 +135,12 @@ O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são
 | Escorpião | 26 a 31 | 1.065 | 122 a 184 | 950 | 145 | Ataca primeiro | Perto | Caverna, sala 2 |
 | Aranha-Rainha | 32 a 38 | 1.519 | 199 a 298 | 1.480 | 180 | Ataca primeiro | À distância (5,5) | Caverna, sala 3 |
 | Verme de Pedra | 40 | 26.004 | 242 a 364 | 48.250 | 4.100 | Ataca primeiro | Perto | Caverna, covil do verme |
-| Búfalo do Banhado | 17 | 319 | 49 a 74 | 356 | 90 | Passivo | Perto | X 70, Y 153<br>X 107, Y 152<br>X 153, Y 115<br>X 153, Y 72<br>X 7, Y 45<br>X 7, Y 84<br>X 118, Y 17<br>X 30, Y 7<br>X 68, Y 7 |
-| Jacaré-Açu | 19 | 373 | 54 a 82 | 443 | 100 | Ataca primeiro | Perto | X 25, Y 108<br>X 19, Y 100<br>X 11, Y 107<br>X 131, Y 33<br>X 138, Y 39<br>X 145, Y 32 |
+| Búfalo do Banhado | 17 | 319 | 49 a 74 | 356 | 90 | Passivo | Perto | X 70, Y 153<br>X 107, Y 152<br>X 153, Y 115<br>X 153, Y 72<br>X 7, Y 45<br>X 7, Y 84<br>X 118, Y 17<br>X 30, Y 7<br>X 68, Y 7<br>X 65, Y 152<br>X 102, Y 153<br>X 152, Y 110<br>X 152, Y 67<br>X 7, Y 40<br>X 8, Y 89<br>X 122, Y 14<br>X 35, Y 7<br>X 63, Y 7 |
+| Jacaré-Açu | 19 | 373 | 54 a 82 | 443 | 100 | Ataca primeiro | Perto | X 25, Y 108<br>X 19, Y 100<br>X 11, Y 107<br>X 131, Y 33<br>X 138, Y 39<br>X 145, Y 32<br>X 18, Y 115<br>X 26, Y 102<br>X 130, Y 27<br>X 138, Y 24 |
 | Centopeia de Brasa | 41 a 45 | 2.133 | 248 a 372 | 2.228 | 220 | Ataca primeiro | Perto | Caverna, sala 4 |
 | Toupeira Cega | 45 a 48 | 2.479 | 270 a 405 | 2.660 | 240 | Ataca primeiro | Perto | Caverna, sala 4 |
 
-- **Lugares:** são 100 monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
+- **Lugares:** são 113 monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
 - **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
 - **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
 - **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
@@ -389,7 +391,7 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 
 ## 9. Joias e refino
 
-> **Modo de teste ligado:** no jogo, refino, adicional e manto dão certo sempre (100%). Abaixo estão as chances normais.
+Na Ficha, o botão de teste "Refino 100%" faz tudo dar certo até recarregar a página.
 
 | Joia | Uso |
 | --- | --- |
@@ -406,11 +408,11 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 | +4 | 100% | 100% | 1 Bless | não falha |
 | +5 | 100% | 100% | 1 Bless | não falha |
 | +6 | 100% | 100% | 1 Bless | não falha |
-| +7 | 55% | 75% | 1 Soul | cai para +5 |
-| +8 | 55% | 75% | 1 Soul | volta para +0 |
-| +9 | 55% | 75% | 1 Soul | volta para +0 |
-| +10 | 60% | 75% | 1 Chaos, 1 Bless, 1 Soul, 2.000 moedas | o item quebra |
-| +11 | 50% | 65% | 1 Chaos, 2 Bless, 2 Soul, 4.000 moedas | o item quebra |
+| +7 | 65% | 85% | 1 Soul | cai para +5 |
+| +8 | 65% | 85% | 1 Soul | cai para +5 |
+| +9 | 65% | 85% | 1 Soul | cai para +6 |
+| +10 | 60% | 75% | 1 Chaos, 1 Bless, 1 Soul, 2.000 moedas | o item quebra e sobram os pedaços do desmanche |
+| +11 | 50% | 65% | 1 Chaos, 2 Bless, 2 Soul, 4.000 moedas | o item quebra e sobram os pedaços do desmanche |
 
 - **Adicional:** 50% de chance de subir +4. Se falhar, zera.
 - **Manto de Urze:** sacrifica um item +4 ou mais e 1 Chaos. A chance é 30% no +4, mais 9% por nível, mais 5% com sorte e 20% com relíquia, até 95%. Se falhar, perde os dois. Anel, colar e manto não servem.

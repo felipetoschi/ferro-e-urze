@@ -64,13 +64,15 @@ function refine(i) {
       toca('brilha');
     }
   } else if (i.l >= 9) {
-    msg = `<p class="no">Quebrou: ${nm(i)} foi perdido.</p>`;
+    const n = pedacos(i);
+    S.ped += n;
+    msg = `<p class="no">Quebrou: ${nm(i)}. Sobraram ${n} pedaços.</p>`;
     del(i);
     sel = fsel = null;
     big('Quebrou…');
     toca('quebra') || snd(200, 0.7, 'sawtooth', 0.1, 30);
   } else {
-    i.l = i.l == 6 ? 5 : 0;
+    i.l = queda(i);
     msg = `<p class="no">Falhou: caiu para +${i.l}.</p>`;
     toca('falha') || snd(220, 0.4, 'sawtooth', 0.08, 60);
   }
@@ -79,7 +81,7 @@ function refine(i) {
 function sap(i) {
   if (!S.gem.s || (i.o || 0) >= 4 || acc(i) || isP(i)) return;
   S.gem.s--;
-  if (R() < CHLIFE) {
+  if (R() < chLife()) {
     i.o = (i.o || 0) + 1;
     msg = '<p class="ok">Adicional subiu.</p>';
     toca('brilha') || chord([500, 800]);
@@ -151,10 +153,10 @@ const det = (i) => {
 const refB = (i) =>
   i.l >= 11
     ? '<p class="ok">Refino máximo.</p>'
-    : `<p class="mut">+${i.l + 1}: ${Math.round(chance(i) * 100)}% de chance. Gasta ${ctx(cost(i))}. ${chance(i) >= 1 ? '' : i.l == 6 ? 'Se falhar, perde 1 nível.' : i.l < 9 ? 'Se falhar, volta para +0.' : 'Se falhar, o item quebra.'}</p>`;
+    : `<p class="mut">+${i.l + 1}: ${Math.round(chance(i) * 100)}% de chance. Gasta ${ctx(cost(i))}. ${chance(i) >= 1 ? '' : i.l < 9 ? `Se falhar, cai para +${queda(i)}.` : `Se falhar, quebra e sobram ${pedacos(i)} pedaços.`}</p>`;
 const GD = {
   t: '+1 ao +6, nunca falha',
-  r: '+7 ao +9' + (MELHORA_100 ? '' : ', pode cair'),
+  r: '+7 ao +9, pode cair',
   n: 'forja: +10, +11 e manto',
   s: 'adicional +4, até +16',
 };
@@ -254,7 +256,7 @@ const VP = {
       `<p class="mut">Cada nível dá 5 pontos; do 31 em diante, 6.</p><!--|-->` +
       `<div class="det"><p>Dano: ${D.min} a ${D.max}</p><p>Precisão: ${fmt(D.acc)}</p><p>Defesa: ${D.def}${D.full ? ' (conjunto completo, +12%)' : ''}</p><p>Vida: ${D.hp}, mana: ${D.mp}</p><p>${D.run ? 'Correndo' : 'Andando: bota +' + BOTA_CORRE + ' ou mais faz correr'}</p><p>Ataques por segundo: ${D.as.toFixed(2).replace('.', ',')}</p><p>Crítico: ${Math.round(D.crit * 100)}%, esquiva: ${Math.round(D.dodge * 100)}%</p><p>Abates: ${fmt(S.kills)}</p></div><div class="row"><button data-a="livro">Livro de caça (L)</button></div><h2 style="font-size:24px">Reset</h2><p>No nível ${RESET}, volta ao nível 1 e zera os atributos. Fica com os itens e ganha 100 pontos por reset. Cada reset deixa os monstros mais fortes e os prêmios ${MUNDO.premio * 100}% maiores.</p><button data-a="reset" ${S.lvl < RESET ? 'disabled' : ''}>${msg == 'rs' ? 'Confirmar reset' : 'Resetar'}</button>` +
       (BOTOES_NIVEL
-        ? `<h2 style="font-size:24px">Teste</h2><div class="row">${[1, 10].map((n) => `<button data-lv="${n}" ${S.lvl < RESET ? '' : 'disabled'}>+${n} ${n > 1 ? 'níveis' : 'nível'}</button>`).join('')}</div>`
+        ? `<h2 style="font-size:24px">Teste</h2><div class="row">${[1, 10].map((n) => `<button data-lv="${n}" ${S.lvl < RESET ? '' : 'disabled'}>+${n} ${n > 1 ? 'níveis' : 'nível'}</button>`).join('')}<button data-a="m100" class="${MELHORA_100 ? 'on' : ''}">Refino 100%</button></div>`
         : ''),
   ],
   mochila: () => {
@@ -278,7 +280,7 @@ const VP = {
               : (where(i)
                   ? '<button data-a="uneq">Tirar</button>'
                   : `<button data-a="eq" ${canEq(i) ? '' : 'disabled'}>Equipar</button>`) +
-                `<button data-a="drop" ${where(i) ? 'disabled' : ''}>Largar</button><button data-a="ref" ${i.l < 9 && has(cost(i)) ? '' : 'disabled'}>Refinar</button><button data-a="opt" title="${CHLIFE * 100}% de chance de +4 no adicional, até +16.${CHLIFE < 1 ? ' Se falhar, zera.' : ''}" ${!acc(i) && S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Life (${CHLIFE * 100}%)</button>`,
+                `<button data-a="drop" ${where(i) ? 'disabled' : ''}>Largar</button><button data-a="ref" ${i.l < 9 && has(cost(i)) ? '' : 'disabled'}>Refinar</button><button data-a="opt" title="${chLife() * 100}% de chance de +4 no adicional, até +16.${chLife() < 1 ? ' Se falhar, zera.' : ''}" ${!acc(i) && S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Life (${chLife() * 100}%)</button>`,
           i &&
             det(i) + (isP(i) ? '' : refB(i) + (i.l > 8 && i.l < 11 ? '<p class="mut">Só na forja.</p>' : '')),
           'Arraste para equipar, mover ou jogar no chão. Botão direito (no celular, dois toques) equipa ou usa. Poção e pergaminho também vão para os atalhos.</p><p class' +
@@ -585,6 +587,10 @@ $('pn').onclick = (e) => {
   const a = d.a;
   if (a == 'x') return open(pan);
   if (a == 'livro') return open('livro');
+  if (a == 'm100') {
+    MELHORA_100 = BOTOES_NIVEL && !MELHORA_100;
+    return show();
+  }
   if (a == 'zero') {
     if (msg == 'zr') return zeraJogo();
     msg = 'zr';

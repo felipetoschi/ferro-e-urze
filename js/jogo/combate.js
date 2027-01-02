@@ -1,7 +1,8 @@
 /* combate */
 function kill(m) {
   if (m.t.boss && m.t.cav) S.cb = Date.now() + VERME.min * 6e4;
-  m.dead = m.t.boss ? 90 : 9 + R() * 5;
+  /* os do começo voltam mais depressa */
+  m.dead = m.t.boss ? 90 : (m.t.l < 6 ? 5 : 9) + R() * 5;
   m.dt = 0;
   S.kills++;
   contaMissao(m);
@@ -9,8 +10,9 @@ function kill(m) {
   if (P.tgt == m) P.tgt = null;
   const l = m.t.l,
     jo = m.t.jo || 1,
-    b = m.t.boss || m.t.gd == 2;
-  gain(Math.floor(mxp(l) * (b ? 25 : m.el ? 5 : m.alfa ? ALFA.exp : 1) * D.exp));
+    b = m.t.boss || m.t.gd == 2,
+    mao = P.auto ? 1 : MAO;
+  gain(Math.floor(mxp(l) * (b ? 25 : m.el ? 5 : m.alfa ? ALFA.exp : 1) * D.exp * mao));
   if (D.vamp) S.hp = Math.min(D.hp, S.hp + D.hp * D.vamp);
   spark(m.x, 1, m.z, m.t.c, 10);
   voz(m, { r: 0.8, v: 1.1 }) || snd(160, 0.22, 'sawtooth', 0.05, 40);
@@ -33,7 +35,7 @@ function kill(m) {
   }
   for (const k in DROPJ) {
     const j = DROPJ[k];
-    if (l >= j.l && R() < (m.el ? j.el : j.p * (j.jo ? jo : 1)) * pr) drop(m.x, m.z, { gem: k });
+    if (l >= j.l && R() < (m.el ? j.el : j.p * (j.jo ? jo : 1)) * pr * mao) drop(m.x, m.z, { gem: k });
   }
   if (m.alfa) {
     drop(m.x, m.z, { it: rndItem(l, R() < ALFA.rel, true) });

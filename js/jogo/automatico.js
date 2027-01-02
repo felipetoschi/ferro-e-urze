@@ -165,7 +165,10 @@ const setAuto = () => {
       P.an = true;
       log('Automático livre ligado: caça onde você estiver.', '#5fd3c0');
     }
-  } else log('Automático desligado.');
+  } else
+    log(
+      `Automático desligado. Na mão, você ganha ${Math.round((MAO - 1) * 100)}% a mais de experiência e de chance de joia.`,
+    );
   ui();
 };
 function recall() {

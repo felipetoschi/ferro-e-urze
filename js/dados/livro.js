@@ -13,6 +13,7 @@ const metaLivro = (i) => (MOB[i].boss || MOB[i].gd ? LIVROQ.raro : LIVROQ.comum)
   /* soma do bônus k em todo o livro, como multiplicador */
   livro = (k) => MOB.reduce((a, _, i) => a + (BONUS[i % 5].k == k ? estrelas(i) * BONUS[i % 5].p : 0), 1);
 /* cada reset deixa o mundo mais forte e mais generoso, até max resets.
-   vida e dano dos monstros; premio multiplica moedas, experiência e as chances de item, relíquia e joia */
-const MUNDO = { vida: 0.2, dano: 0.12, premio: 0.2, max: 10 };
+   vida e dano dos monstros; premio multiplica moedas e as chances de item, relíquia e joia.
+   A experiência não aumenta: senão cada volta ao 50 ficaria mais curta que a anterior */
+const MUNDO = { vida: 0.3, dano: 0.3, premio: 0.2, max: 10 };
 const mundo = (k) => 1 + MUNDO[k] * Math.min(S.res, MUNDO.max);

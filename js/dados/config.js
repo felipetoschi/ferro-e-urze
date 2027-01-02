@@ -17,6 +17,6 @@ const LEVE = matchMedia('(pointer:coarse)').matches;
 const TUDO_A_1 = false;
 /* MODO DE TESTE: true mostra na Ficha os botões de subir nível */
 const BOTOES_NIVEL = true;
-/* MODO DE TESTE: true faz refino, adicional e manto darem certo sempre. Volte para false para valer a chance normal */
-const MELHORA_100 = true;
+/* MODO DE TESTE: true faz refino, adicional e manto darem certo sempre. Começa desligado; o botão de teste na Ficha liga até recarregar a página */
+let MELHORA_100 = false;
 const preco = (c) => (TUDO_A_1 ? 1 : c);

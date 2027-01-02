@@ -152,7 +152,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro. Em celular, o padrão é Médio.
 - Medida em celular, Médio, com monstros na tela: cerca de 540 chamadas e 750 mil triângulos no quadro com sombra. Evite passar disso.
 
-## Situação atual (v2.5)
+## Situação atual (v2.6)
 
 Pronto: 1 classe, 1 mapa (níveis 1 a 19), 10 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, caverna com 4 salas (níveis 20 a 48) e o chefe Verme de Pedra (40), zerar o jogo, atalhos Q/R/T configuráveis, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina, lojas só até o Couro, cavalo por missão, dois toques no celular, sons gravados, 7 músicas gravadas, efeitos e música com controle separado, automático que caça o Mamute e com três opções de pegar itens, golpes especiais com aviso no chão, esquiva (E), 4 estilos de arma, itens únicos, desmanche em joia, troca de bônus de relíquia, baú maior, animais Alfa, veios de minério, Livro de caça, missões especiais, mundo mais forte a cada reset.
 
@@ -160,12 +160,12 @@ Pontos em aberto:
 
 - **Botões de subir nível:** `BOTOES_NIVEL` em `js/dados/config.js` mostra na Ficha os botões de teste (`sobeTeste()`). Voltar para `false` antes de abrir ao público.
 - Preços em moedas estão normais. `TUDO_A_1 = true`, no mesmo arquivo, volta tudo para 1 moeda. Preço novo passa por `preco()`.
-- **Melhora em 100%:** `MELHORA_100`, no mesmo arquivo, faz refino, adicional e manto nunca falharem. Voltar para `false` antes de abrir ao público.
-- Na floresta, com poção, o automático quase não morre. Na caverna ele gasta cerca de 5 poções por minuto no nível 22, 2 no 28 e quase nada do 34 em diante.
+- **Refino:** valem as chances reais. `MELHORA_100` começa desligado; o botão "Refino 100%", ao lado dos de subir nível, liga até recarregar a página.
+- Equilíbrio medido na v2.6, no automático: 30 s por nível no começo, 1,5 min no 15, 5 min no 48, 4 a 6 poções por minuto, sem mortes. Do 1º ao 10º reset o ritmo é quase o mesmo (`MUNDO`), e a experiência não cresce com o reset de propósito.
+- Dano de monstro sai em `step()`, nunca em `draw()`: em segundo plano nada é desenhado.
 - O automático vence o Mamute no nível 15 com Couro +4 e cerca de 50 poções; no 12 quase consegue.
 - Os sons e as músicas não foram ouvidos por quem programou: volume e escolha dependem do dono. As músicas da v2.0, feitas em código, ele achou chatas.
 - Para baixar do OpenGameArt, a sessão precisa usar o ambiente "ferro-e-urze", que libera o site.
-- No nível 1, o automático abate cerca de 50 em 5 minutos no teste (eram 115 na v1.3): rever a experiência.
 - No celular, os painéis ainda ficam pequenos.
 
 Ordem sugerida: equilíbrio, mapa 2, cooperativo para 2 e segunda classe.

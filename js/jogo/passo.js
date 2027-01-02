@@ -2,7 +2,10 @@
 let hold = -1,
   rh = false;
 /* duração do bote dos monstros */
-const GOLPE = 0.5;
+const GOLPE = 0.5,
+  /* tempo que o tiro leva até o jogador */
+  TIRO = 0.35,
+  segundoPlano = () => document.hidden;
 const turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 let rp = 0,
   evT = 240;
@@ -210,10 +213,15 @@ function step(dt) {
       hd = hy(m.x - m.hx, m.z - m.hz),
       safe = inTown(S.x, S.z) || P.dead;
     m.mv = false;
+    /* o tiro acerta aqui, e não no desenho: em segundo plano nada é desenhado */
+    if (m.tiro > 0 && (m.tiro -= dt) <= 0 && !safe) hitP(m);
     /* o dano sai no meio do bote, não no começo */
     if (m.gp && m.sw < GOLPE * 0.52) {
       m.gp = false;
-      if (!safe) m.t.rg ? fx.length < 140 && fx.push(shot(m)) : hitP(m);
+      if (!safe && m.t.rg) {
+        m.tiro = TIRO;
+        if (!segundoPlano() && fx.length < 140) fx.push(shot(m));
+      } else if (!safe) hitP(m);
     }
     if (m.t.ag && !m.ag && !safe && d < (m.t.gd ? 11 : 6.5)) m.ag = true;
     if (m.ag && !m.agA) chama(m);
@@ -315,5 +323,5 @@ function shot(m) {
     0,
     0,
   );
-  return { m: o, t: 0, life: 0.35, sh: m, x: m.x, z: m.z };
+  return { m: o, t: 0, life: TIRO, sh: m, x: m.x, z: m.z };
 }

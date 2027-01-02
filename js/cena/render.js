@@ -258,6 +258,7 @@ function arrumaMundo() {
 }
 /* alfa: força ser ou não ser; sem valor, sorteia */
 function revive(m, alfa) {
+  m.tiro = 0;
   const a = R() * 6.28,
     r = m.t.boss ? 0 : R() * (m.t.gd ? 4.5 : 3);
   m.x = m.hx + Math.cos(a) * r;

@@ -6,5 +6,7 @@ const SK = [
   { n: 'Investida', lv: 20, mp: 14, ag: 14, rg: 7, cd: 4, m: 2.3 },
   { n: 'Brado', lv: 30, mp: 30, ag: 20, rg: 99, cd: 30 },
 ];
+/* caçar na mão, sem o automático, multiplica a experiência e a chance de joia */
+const MAO = 1.3;
 const need = (l) => Math.floor((6 + l * 0.7) * (10 + l * l * 1.2)),
   mxp = (l) => 10 + l * l * 1.2;

@@ -5,13 +5,12 @@ const vm = require('vm');
 
 const raiz = path.join(__dirname, '..');
 const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/missoes', 'dados/drop', 'dados/musicas', 'dados/golpes', 'dados/livro', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
-const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false').replace('MELHORA_100 = true', 'MELHORA_100 = false'); // a doc mostra os preços normais
+const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, ALFA, LIVROQ, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, queda, MAO, ALFA, LIVROQ, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
-const refino100 = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('MELHORA_100 = true');
 const xy = (x, z) => `X ${x + J.HALF}, Y ${z + J.HALF}`;
 const emTeste = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('TUDO_A_1 = true');
 const n = (x) => Math.floor(x).toLocaleString('pt-BR');
@@ -148,7 +147,9 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 
 ${tab(['Nível', 'Exp para o próximo'], [1, 5, 10, 15, 20, 30, 40, 49].map((l) => [l, n(J.need(l))]))}
 
-**Reset:** volta ao nível 1 com os atributos iniciais e recebe 100 pontos × número de resets. Fica com itens, joias, moedas, baú e Livro de caça. Cada reset, até o ${J.MUNDO.max}º, deixa os monstros com +${pct(J.MUNDO.vida)} de vida e +${pct(J.MUNDO.dano)} de dano, e aumenta em ${pct(J.MUNDO.premio)} as moedas, a experiência e as chances de item, relíquia e joia.
+**Reset:** volta ao nível 1 com os atributos iniciais e recebe 100 pontos × número de resets. Fica com itens, joias, moedas, baú e Livro de caça. Cada reset, até o ${J.MUNDO.max}º, deixa os monstros com +${pct(J.MUNDO.vida)} de vida e +${pct(J.MUNDO.dano)} de dano, e aumenta em ${pct(J.MUNDO.premio)} as moedas e as chances de item, relíquia e joia. A experiência fica igual.
+
+**Caçar na mão:** com o automático desligado, a experiência e a chance de joia são ${pct(J.MAO - 1)} maiores.
 
 **Livro de caça:** abates dão até 3 estrelas por bicho: ${J.LIVROQ.comum.join(', ')} abates nos comuns e ${J.LIVROQ.raro.join(', ')} nos chefes e dourados. Cada estrela dá um bônus permanente, conforme o bicho: ${J.BONUS.map((b) => `+${pct(b.p)} de ${b.n}`).join(', ')}. Abre com L ou pelo botão na Ficha.
 
@@ -280,7 +281,9 @@ ${tab(['Posição', 'Item', 'Defesa', 'Pede força', 'Pede agilidade'], rank(def
 ${tab(['Posição', 'Anel', 'Vida', 'Colar', 'Dano'], rank(TARMA.map((_, t) => [nome(item('anel', t)), `+${J.val(item('anel', t))}%`, nome(item('colar', t)), `+${J.val(item('colar', t))}%`])))}
 
 ## 9. Joias e refino
-${refino100 ? '\n> **Modo de teste ligado:** no jogo, refino, adicional e manto dão certo sempre (100%). Abaixo estão as chances normais.\n' : ''}
+
+Na Ficha, o botão de teste "Refino 100%" faz tudo dar certo até recarregar a página.
+
 ${tab(['Joia', 'Uso'], [
   [GEM.t.n, 'Refino do +1 ao +6'],
   [GEM.r.n, 'Refino do +7 ao +9'],
@@ -293,7 +296,7 @@ ${tab(['Refino', 'Chance', 'Com sorte', 'Custo', 'Se falhar'], Array.from({ leng
   return [
     '+' + (l + 1), pct(J.chance({ l })), pct(J.chance({ l, luck: true })),
     Object.keys(c).map((k) => (k == 'g' ? n(c.g) + ' moedas' : `${c[k]} ${GEM[k].n}`)).join(', '),
-    l < 6 ? 'não falha' : l == 6 ? 'cai para +5' : l < 9 ? 'volta para +0' : 'o item quebra',
+    l < 6 ? 'não falha' : l < 9 ? 'cai para +' + J.queda({ l }) : 'o item quebra e sobram os pedaços do desmanche',
   ];
 }))}
 
