@@ -167,6 +167,58 @@ function model(t) {
       }
     }
   }
+  if (t.k == 'ninho') {
+    /* v 0: casulos de teia; v 1: ovos em um monte de lama. Não tem peça que se move */
+    const o = new T.Group(),
+      cl0 = t.v ? M(0x4a3a26) : M(0xd8d4dc, { roughness: 0.95 }),
+      ov = t.v ? M(0xa8b070, { roughness: 0.3 }) : M(0xb8b0c4);
+    g.add(o);
+    add(o, 'h', cl0, 0, 0, 0, 2.7, t.v ? 1 : 1.3, 2.7);
+    for (let i = 0; i < 9; i++) {
+      const a = i * 2.4,
+        q = 0.35 + (i % 4) * 0.22,
+        h = t.v ? 0.5 : 0.85;
+      add(
+        o,
+        's',
+        ov,
+        Math.cos(a) * q,
+        h - q * 0.25,
+        Math.sin(a) * q,
+        0.44,
+        t.v ? 0.56 : 0.72,
+        0.44,
+        a * 0.1,
+        a,
+      );
+      if (i % 3 == 0)
+        add(
+          o,
+          'o',
+          eb(t.v ? 0xb8f05a : 0xc8a0ff, 1.3),
+          Math.cos(a) * q * 1.25,
+          h,
+          Math.sin(a) * q * 1.25,
+          0.14,
+        );
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = i * 0.785;
+      tube(
+        o,
+        t.v ? M(0x5c4a30) : cl0,
+        [
+          [Math.cos(a) * 1, 0.4, Math.sin(a) * 1],
+          [Math.cos(a) * 1.6, 0.15, Math.sin(a) * 1.6],
+          [Math.cos(a) * 2.2, 0, Math.sin(a) * 2.2],
+        ],
+        t.v ? 0.12 : 0.06,
+        0.03,
+        5,
+        5,
+      );
+    }
+  }
   if (t.k == 'frog') {
     const be = M(0xd9d59a),
       ol = eb(0xffc832, 1.3);

@@ -58,7 +58,7 @@ const SK = [
     d: 'Corte que voa longe e atravessa todos na linha.',
   },
 ];
-/* caçar na mão, sem o automático, multiplica a experiência e a chance de joia */
+/* multiplica a experiência e a chance de joia de todo abate */
 const MAO = 1.3;
 const need = (l) => Math.floor((6 + l * 0.7) * (10 + l * l * 1.2)),
   mxp = (l) => 10 + l * l * 1.2;

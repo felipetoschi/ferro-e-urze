@@ -13,7 +13,7 @@
 9. [Joias e refino](#9-joias-e-refino)
 10. [Loja](#10-loja)
 11. [Mapa](#11-mapa)
-12. [Automático](#12-automático)
+12. [Territórios e campanha](#12-territórios-e-campanha)
 13. [Como expandir](#13-como-expandir)
 14. [Missões](#14-missões)
 
@@ -37,15 +37,11 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | 1 a 6 | Usar habilidade, na direção do monstro selecionado ou do mouse |
 | Q / R / T | Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila |
 | Espaço | Pegar o item mais próximo, até 16 de distância |
-| Dois toques no item (celular) | O mesmo que o botão direito: equipa, usa, vende ou guarda, conforme o painel |
 | E | Esquivar: rolamento de 4,8 de distância na direção das teclas. Gasta 12 de vigor, recarrega em 1,6 s, e nada acerta durante ele |
 | H | Montar e desmontar do cavalo |
-| Z / P | Ligar o automático / salvar a posição dele |
-| C / V / X / L | Ficha / mochila / ajustes / Livro de caça |
+| C / V / X / L / O | Ficha / mochila / ajustes / Livro de caça / objetivos |
 | M / N / B / F | Mover para uma área / efeitos sonoros / música / tela cheia |
 | Roda do mouse | Zoom, sempre perto: 3 voltas do mais perto ao limite |
-
-**No celular:** tocar no monstro ataca, e segurar o dedo em uma habilidade mostra o que ela faz. Analógico à esquerda e botões à direita (atacar, 6 habilidades, esquivar, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
 
 O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
 
@@ -84,7 +80,7 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 **Experiência**
 
 - Para subir: (6 + nível × 0,7) × (10 + nível² × 1,2).
-- Por monstro comum: 10 + nível² × 1,2.
+- Por monstro comum: (10 + nível² × 1,2) × 1,3. A chance de joia também é × 1,3.
 
 | Nível | Exp para o próximo |
 | --- | --- |
@@ -98,8 +94,6 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 | 49 | 116.515 |
 
 **Reset:** volta ao nível 1 com os atributos iniciais e recebe 100 pontos × número de resets. Fica com itens, joias, moedas, baú e Livro de caça. Cada reset, até o 10º, deixa os monstros com +30% de vida e +30% de dano, e aumenta em 20% as moedas e as chances de item, relíquia e joia. A experiência fica igual.
-
-**Caçar na mão:** com o automático desligado, a experiência e a chance de joia são 30% maiores.
 
 **Livro de caça:** abates dão até 3 estrelas por bicho: 50, 200, 600 abates nos comuns e 3, 10, 30 nos chefes e dourados. Cada estrela dá um bônus permanente, conforme o bicho: +1% de vida, +1% de defesa, +1% de dano, +2% de moedas, +1% de experiência. Abre com L ou pelo botão na Ficha.
 
@@ -123,23 +117,23 @@ O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são
 
 | Monstro | Nível | Vida | Dano | Exp | Moedas | Atitude | Alcance | Lugares |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Aranha Pequena | 1 | 31 | 7 a 11 | 11 | 10 | Passivo | Perto | X 57, Y 76<br>X 88, Y 103<br>X 90, Y 57<br>X 69, Y 57<br>X 103, Y 91<br>X 103, Y 69<br>X 56, Y 93<br>X 55, Y 57<br>X 67, Y 114<br>X 80, Y 116<br>X 79, Y 48<br>X 44, Y 75 |
-| Sapo do Brejo | 3 | 53 | 12 a 19 | 20 | 20 | Passivo | Perto | X 119, Y 80<br>X 86, Y 37<br>X 110, Y 108<br>X 41, Y 62<br>X 35, Y 84<br>X 69, Y 37<br>X 97, Y 120<br>X 112, Y 51<br>X 101, Y 45<br>X 60, Y 46<br>X 56, Y 115 |
-| Cobra Verde | 5 | 79 | 18 a 27 | 40 | 30 | Passivo | À distância (5,5) | X 46, Y 109<br>X 125, Y 97<br>X 125, Y 63<br>X 85, Y 129<br>X 49, Y 42<br>X 104, Y 34<br>X 56, Y 30<br>X 28, Y 102<br>X 26, Y 64<br>X 69, Y 130<br>X 34, Y 48 |
-| Lobo Cinzento | 7 | 109 | 23 a 34 | 68 | 40 | Ataca primeiro | Perto | X 52, Y 131<br>X 114, Y 131<br>X 15, Y 76<br>X 69, Y 145<br>X 100, Y 141<br>X 148, Y 81<br>X 131, Y 124<br>X 94, Y 19<br>X 136, Y 73<br>X 140, Y 94<br>X 28, Y 116 |
-| Javali | 9 | 143 | 28 a 42 | 107 | 50 | Passivo | Perto | X 86, Y 150<br>X 135, Y 44<br>X 63, Y 12<br>X 37, Y 31<br>X 9, Y 95<br>X 123, Y 27<br>X 9, Y 59<br>X 120, Y 137<br>X 44, Y 139<br>X 20, Y 51<br>X 141, Y 120 |
-| Onça-Pintada | 11 | 181 | 33 a 50 | 155 | 60 | Ataca primeiro | Perto | X 151, Y 59<br>X 148, Y 108<br>X 23, Y 38<br>X 30, Y 131<br>X 54, Y 151<br>X 111, Y 10<br>X 135, Y 131<br>X 148, Y 45<br>X 152, Y 95<br>X 50, Y 13 |
-| Leão | 13 | 223 | 39 a 58 | 212 | 70 | Ataca primeiro | Perto | X 14, Y 117<br>X 117, Y 150<br>X 38, Y 14<br>X 38, Y 151<br>X 132, Y 143<br>X 151, Y 31<br>X 128, Y 9<br>X 9, Y 31<br>X 25, Y 22<br>X 19, Y 129 |
-| Urso Pardo | 15 | 269 | 44 a 66 | 280 | 80 | Ataca primeiro | Perto | X 140, Y 20<br>X 150, Y 136<br>X 20, Y 150<br>X 9, Y 140<br>X 14, Y 15<br>X 26, Y 10<br>X 144, Y 147<br>X 152, Y 125<br>X 151, Y 21 |
-| Mamute Ancestral | 15 | 5.929 | 97 a 146 | 7.000 | 1.600 | Ataca primeiro | Perto | X 80, Y 14 |
+| Aranha Pequena | 1 | 31 | 7 a 11 | 11 | 10 | Passivo | Perto | Teias, 16 lugares |
+| Sapo do Brejo | 3 | 53 | 12 a 19 | 20 | 20 | Passivo | Perto | Brejo, 10 lugares |
+| Cobra Verde | 5 | 79 | 18 a 27 | 40 | 30 | Passivo | À distância (5,5) | Brejo, 12 lugares |
+| Lobo Cinzento | 7 a 12 | 109 | 23 a 34 | 68 | 40 | Ataca primeiro | Perto | Alcateia, 39 lugares |
+| Javali | 9 a 12 | 143 | 28 a 42 | 107 | 50 | Passivo | Perto | Campo, 14 lugares |
+| Onça-Pintada | 11 a 13 | 181 | 33 a 50 | 155 | 60 | Ataca primeiro | Perto | Savana, 17 lugares |
+| Leão | 13 a 15 | 223 | 39 a 58 | 212 | 70 | Ataca primeiro | Perto | Savana, 15 lugares |
+| Urso Pardo | 15 a 19 | 269 | 44 a 66 | 280 | 80 | Ataca primeiro | Perto | Mata dos Ursos, 40 lugares |
+| Mamute Ancestral | 15 | 5.929 | 97 a 146 | 7.000 | 1.600 | Ataca primeiro | Perto | X 128, Y 22 |
 | Lobo Dourado | 8 | 504 | 33 a 50 | 434 | 270 | Ataca primeiro | Perto | Invasão |
 | Urso Dourado | 16 | 4.704 | 103 a 155 | 7.930 | 1.700 | Ataca primeiro | Perto | Invasão |
 | Morcego Gigante | 20 a 25 | 739 | 71 a 107 | 590 | 115 | Ataca primeiro | Perto | Caverna, sala 1 |
 | Escorpião | 26 a 31 | 1.065 | 122 a 184 | 950 | 145 | Ataca primeiro | Perto | Caverna, sala 2 |
 | Aranha-Rainha | 32 a 38 | 1.519 | 199 a 298 | 1.480 | 180 | Ataca primeiro | À distância (5,5) | Caverna, sala 3 |
 | Verme de Pedra | 40 | 26.004 | 242 a 364 | 48.250 | 4.100 | Ataca primeiro | Perto | Caverna, covil do verme |
-| Búfalo do Banhado | 17 | 319 | 49 a 74 | 356 | 90 | Passivo | Perto | X 70, Y 153<br>X 107, Y 152<br>X 153, Y 115<br>X 153, Y 72<br>X 7, Y 45<br>X 7, Y 84<br>X 118, Y 17<br>X 30, Y 7<br>X 68, Y 7<br>X 65, Y 152<br>X 102, Y 153<br>X 152, Y 110<br>X 152, Y 67<br>X 7, Y 40<br>X 8, Y 89<br>X 122, Y 14<br>X 35, Y 7<br>X 63, Y 7 |
-| Jacaré-Açu | 19 | 373 | 54 a 82 | 443 | 100 | Ataca primeiro | Perto | X 25, Y 108<br>X 19, Y 100<br>X 11, Y 107<br>X 131, Y 33<br>X 138, Y 39<br>X 145, Y 32<br>X 18, Y 115<br>X 26, Y 102<br>X 130, Y 27<br>X 138, Y 24 |
+| Búfalo do Banhado | 15 a 17 | 319 | 49 a 74 | 356 | 90 | Passivo | Perto | Campo, 18 lugares |
+| Jacaré-Açu | 19 | 373 | 54 a 82 | 443 | 100 | Ataca primeiro | Perto | Brejo, 14 lugares |
 | Centopeia de Brasa | 41 a 45 | 2.133 | 248 a 372 | 2.228 | 220 | Ataca primeiro | Perto | Caverna, sala 4 |
 | Toupeira Cega | 45 a 48 | 2.479 | 270 a 405 | 2.660 | 240 | Ataca primeiro | Perto | Caverna, sala 4 |
 | Carneiro da Serra | 20 a 25 | 739 | 71 a 107 | 590 | 207 | Passivo | Perto | Serra, sopé |
@@ -148,8 +142,14 @@ O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são
 | Leopardo-das-Neves | 38 a 43 | 1.891 | 231 a 347 | 1.930 | 369 | Ataca primeiro | Perto | Serra, garganta |
 | Urso Branco | 45 a 48 | 2.479 | 270 a 405 | 2.660 | 432 | Ataca primeiro | Perto | Serra, topo |
 | Alce Ancestral | 48 | 35.332 | 289 a 434 | 69.370 | 4.900 | Ataca primeiro | Perto | Serra, topo |
+| Aranha-Tecelã | 3 | 53 | 12 a 19 | 20 | 20 | Passivo | Perto | Teias, 18 lugares |
+| Aranha-Saltadora | 5 | 79 | 18 a 27 | 40 | 30 | Passivo | Perto | Teias, 18 lugares |
+| Sapo-Boi | 9 | 143 | 28 a 42 | 107 | 50 | Passivo | Perto | Brejo, 14 lugares |
+| Sucuri | 13 | 223 | 39 a 58 | 212 | 70 | Passivo | Perto | Brejo, 12 lugares |
+| Aranha-Mãe | 8 | 2.772 | 19 a 29 | 1.041 | 900 | Ataca primeiro | Perto | Toca, X 194, Y 168 |
+| Jacaré Ancião | 20 | 8.844 | 55 a 83 | 5.880 | 2.100 | Ataca primeiro | Perto | Toca, X 22, Y 234 |
 
-- **Lugares:** são 113 monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
+- **Lugares:** são 257 monstros na floresta, cada um no território da sua família. Renascem perto do seu ponto em 5 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
 - **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
 - **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
 - **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
@@ -180,11 +180,21 @@ Cada bicho luta do seu jeito. O golpe especial sempre avisa antes: o chão fica 
 | Urso Branco | pisão gelado | gela o chão em volta e deixa lento por 3 s | 1 s | × 1,5 |
 | Alce Ancestral | nevasca | gela o lugar onde você está e deixa lento por 3 s | 1,2 s | × 1,5 |
 | Alce Ancestral | investida | corre em linha reta e derruba | 1,1 s | × 1,5 |
+| Aranha-Tecelã | teia | deixa lento por 3 s | 0,9 s | × 0,5 |
+| Aranha-Saltadora | pulo | salta em cima de você | 0,9 s | × 1,4 |
+| Sapo-Boi | cuspe | cospe onde você está e envenena por 4 s | 1 s | × 1,1 |
+| Sucuri | mergulho | some na lama e sai embaixo de você, deixando lento por 2 s | 1,1 s | × 1,6 |
+| Aranha-Mãe | teia | deixa lento por 3 s | 0,9 s | × 0,5 |
+| Aranha-Mãe | bote | salta de longe | 0,75 s | × 1,6 |
+| Aranha-Mãe | cuspe | cospe onde você está e envenena por 4 s | 1 s | × 1,1 |
+| Jacaré Ancião | rabada | gira o rabo e derruba quem está em volta | 0,85 s | × 1,5 |
+| Jacaré Ancião | estouro | corre de longe em linha reta e derruba | 0,9 s | × 1,7 |
+| Jacaré Ancião | mergulho | some na lama e sai embaixo de você, deixando lento por 2 s | 1,1 s | × 1,6 |
 
 - **Cobra Verde:** o cuspe envenena por 3 segundos. **Morcego Gigante:** recupera 6% da vida quando morde. **Lobo Cinzento e Lobo Branco:** quando um entra em luta, uiva e chama os outros a até 24 de distância.
 - **Veneno:** tira 2,5% da vida máxima por segundo, mas nunca mata. **Teia:** metade da velocidade; esquivar solta. **Enfraquecido:** −25% de dano. **Derrubado:** não anda nem ataca. O efeito ativo aparece no canto de cima.
 
-**Animal Alfa:** cada vez que um bicho comum renasce, há 2% de chance de vir Alfa: maior, com anel dourado no chão, 8 vezes a vida e 1,6 vez o dano. O lugar dele aparece nas mensagens. Dá 10 vezes a experiência, 8 vezes as moedas, 1 item com refino de missão (35% de chance de relíquia) e 1 joia. O automático só procura um Alfa de nível menor que o seu.
+**Animal Alfa:** cada vez que um bicho comum renasce, há 2% de chance de vir Alfa: maior, com anel dourado no chão, 8 vezes a vida e 1,6 vez o dano. O lugar dele aparece nas mensagens. Dá 10 vezes a experiência, 8 vezes as moedas, 1 item com refino de missão (35% de chance de relíquia) e 1 joia.
 
 ## 6. Drop
 
@@ -309,7 +319,7 @@ Dá para usar 2 anéis. Anel e colar sobem 0,8% por nível de refino, arredondad
 
 Até 100 por espaço. Intervalo de meio segundo entre um uso e outro.
 
-**Atalhos Q, R e T:** o primeiro de cada tipo que entra na mochila vai sozinho para o seu atalho (cura no Q, mana no R, pergaminho no T). Para trocar, arraste o item da mochila até a barra, ou clique nele e escolha Q, R ou T. Para tirar, botão direito no atalho, ou clique de novo na letra. Atalho esvaziado por você não volta a encher sozinho. Se o item do atalho acabar, ele usa outro do mesmo tipo até você repor. O automático não depende dos atalhos: usa sempre a maior poção.
+**Atalhos Q, R e T:** o primeiro de cada tipo que entra na mochila vai sozinho para o seu atalho (cura no Q, mana no R, pergaminho no T). Para trocar, arraste o item da mochila até a barra, ou clique nele e escolha Q, R ou T. Para tirar, botão direito no atalho, ou clique de novo na letra. Atalho esvaziado por você não volta a encher sozinho. Se o item do atalho acabar, ele usa outro do mesmo tipo até você repor.
 
 ## 8. Ranking de itens
 
@@ -475,7 +485,7 @@ Na Ficha, o botão de teste "Refino 100%" faz tudo dar certo até recarregar a p
 | Luvas de Couro | 200 |
 | Botas de Couro | 200 |
 
-**Cavalo:** não se vende e não cai de monstro. É o prêmio de uma missão do Bento, no nível 15 (veja Missões). H monta e desmonta (no celular, no Menu). Anda 60% mais rápido; atacar, usar habilidade ou cair desmonta.
+**Cavalo:** não se vende e não cai de monstro. É o prêmio de uma missão do Bento, no nível 15 (veja Missões). H monta e desmonta. Anda 60% mais rápido; atacar, usar habilidade ou cair desmonta.
 
 **Nina, a colecionadora** (vila, perto da saída sul): vende armas, armaduras e acessórios. As duas lojas só vendem até a armadura de Couro e a arma do mesmo nível, a de Madeira. Joias só vêm de monstros e missões.
 
@@ -505,19 +515,43 @@ Na Ficha, o botão de teste "Refino 100%" faz tudo dar certo até recarregar a p
 
 ## 11. Mapa
 
-- As coordenadas X e Y vão de 0 a 160, e a vila fica no centro (80, 80). Não há mapa na tela: só as coordenadas, no canto de cima.
+- As coordenadas X e Y vão de 0 a 256, e a vila fica no centro (128, 128). Não há mapa na tela: só as coordenadas, no canto de cima.
 - A vila é área segura e recupera vida e mana. O rio só se atravessa pelas 4 pontes.
-- **Mover (M):** ir para a vila é grátis. Ir a uma área custa nível do monstro × 15 moedas e pede até 3 níveis abaixo dele.
+- **Mover (M):** ir para a vila é grátis. Ir à entrada de um território custa 15 moedas × o nível mais baixo de lá, e pede até 2 níveis abaixo dele.
+- Nada é pego sozinho, nem moeda: clique no item, ou aperte Espaço.
 
-## 12. Automático
+## 12. Territórios e campanha
 
-- **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
-- Andar ou atacar não desliga: ele espera e retoma.
-- Usa Meia-lua, Rodopio, Salto, Brado e Onda de Corte (cada uma liga e desliga em Ajustes), e não procura monstros mais de 4 níveis acima do seu. O Mamute ele caça do nível 12 em diante; o Verme de Pedra, nunca. Se um chefe atacar, ele revida.
-- **Esquiva:** rola para fora dos avisos no chão, se tiver vigor. Dá para desligar em Ajustes.
-- **Caverna:** se o ponto de caça for lá dentro, ele entra e sai pela porta sozinho.
-- **Pegar o que cai:** Nada; Só o que vale (moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados); ou Tudo. Com o automático desligado nada é pego sozinho, nem moeda: clique no item, aperte Espaço ou use o botão da mão.
-- Sem poção de vida, vai à vila, compra e volta, se a opção estiver ligada e houver moedas.
+O mundo é dividido em 8 territórios, cada um de uma família de bichos.
+
+| Território | Família | Nível | Entrada | Campanha |
+| --- | --- | --- | --- | --- |
+| Teias | aranhas | 1 a 5 | X 127, Y 153 | Aranha-Mãe |
+| Brejo | sapos, cobras e jacarés | 3 a 19 | X 76, Y 175 | Jacaré Ancião |
+| Alcateia | lobos | 7 a 12 | X 150, Y 176 | em uma próxima versão |
+| Campo | javalis e búfalos | 9 a 17 | X 177, Y 130 | em uma próxima versão |
+| Savana | onças e leões | 11 a 15 | X 176, Y 80 | em uma próxima versão |
+| Mata dos Ursos | ursos | 15 a 19 | X 127, Y 74 | em uma próxima versão |
+| Caverna | morcegos e insetos | 20 a 48 | X 146, Y 6 | em uma próxima versão |
+| Serra Nevada | bichos da neve | 20 a 48 | X 5, Y 129 | em uma próxima versão |
+
+**Objetivo do jogo:** juntar os 8 fragmentos, um de cada território, para abrir o portão do último chefe. O portão ainda não existe nesta versão.
+
+Em cada território, na ordem e sem precisar aceitar com ninguém:
+
+1. **Caçar** os bichos da família.
+2. **Destruir os ninhos.** Atacado, o ninho solta 2 crias a cada 5 segundos, até 6 vivas. Cria dá experiência, mas não larga nada. Quem se afasta encontra o ninho inteiro de novo; o que já caiu fica caído.
+3. **Vencer a guarda** na toca do chefe. Cair ou fugir faz a guarda voltar inteira.
+4. **Derrotar o chefe**, que só aparece depois disso, e pegar o fragmento. O fragmento não some do chão e fica salvo.
+
+| Território | Caça | Ninhos | Guarda | Chefe | Toca |
+| --- | --- | --- | --- | --- | --- |
+| Teias | 25 | X 171, Y 101<br>X 90, Y 96<br>X 92, Y 165<br>X 161, Y 166 | 3× Guardiã das Teias, nível 6 | Aranha-Mãe, nível 8 | X 194, Y 168 |
+| Brejo | 35 | X 64, Y 170<br>X 44, Y 202<br>X 76, Y 220<br>X 22, Y 180 | 3× Guarda do Brejo, nível 18 | Jacaré Ancião, nível 20 | X 22, Y 234 |
+
+- **Prêmio das três primeiras missões:** 400, 800 e 1.200 moedas em Teias; 2.500, 5.000 e 7.500 moedas em Brejo, mais 1 Bless cada.
+- **Chefes:** a mordida é fraca, mas os golpes com aviso no chão valem 3 vezes mais. Com metade da vida, e de novo com um quarto, entram em fúria: chamam crias e atacam mais vezes. Dão 1 relíquia garantida e joias, e voltam 5 minutos depois.
+- O próximo passo aparece no canto de cima, e o painel **Objetivos (O)** mostra todos os territórios.
 
 ## 13. Como expandir
 
@@ -536,7 +570,7 @@ Na Ficha, o botão de teste "Refino 100%" faz tudo dar certo até recarregar a p
 | Golpes especiais e esquiva | `js/dados/golpes.js` e `js/jogo/golpes.js` |
 | Chances de joia e de refino do drop | `js/dados/drop.js` |
 | Sons e músicas | `js/dados/sons.js`, `js/dados/musicas.js` e `sons/` |
-| Automático | `js/jogo/automatico.js` |
+| Territórios, missões deles e chefes | `js/dados/territorios.js`, `js/jogo/campanha.js` e `js/cena/territorios.js` |
 | Caverna: salas, monstros, portas e chefe | `js/dados/caverna.js`, `js/jogo/caverna.js` e `js/cena/caverna.js` |
 | Missões | `js/dados/missoes.js` e `js/jogo/missoes.js` |
 | Cenário | `js/cena/mapa1.js` |
@@ -548,7 +582,7 @@ Os arquivos são carregados em ordem pelo `index.html` e compartilham as mesmas 
 
 ## 14. Missões
 
-O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de avisos (X 74, Y 83). Uma missão por vez; dá para desistir e para repetir quantas vezes quiser, menos a do cavalo. O andamento aparece no canto de cima.
+O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de avisos (X 122, Y 131). Uma missão por vez; dá para desistir e para repetir quantas vezes quiser, menos a do cavalo. O andamento aparece no canto de cima.
 
 | Abater | Quantidade | Pede nível | Moedas | Prêmio |
 | --- | --- | --- | --- | --- |
@@ -586,7 +620,7 @@ O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de
 | Vencer a horda | Vá ao ponto na estrada do norte e vença 3 ondas sem cair nem fugir. | 10 | 5.000 | 3× Bless, 2× Soul, 2× Life, 1× Chaos |
 | Quebrar 5 veios de minério | Na caverna: fique parado ao lado do veio. | 20 | 6.000 | 4× Bless, 2× Soul, 2× Life |
 
-A horda começa em X 80, Y 40, com ondas de 4, 5, 6 bichos perto do seu nível; o último grupo traz um Alfa. Cair ou se afastar mais de 26 perde a tentativa, não a missão. Nas especiais, o item do prêmio segue o nível do jogador. Os lugares das caixas são sorteados a cada vez.
+A horda começa em X 128, Y 88, com ondas de 4, 5, 6 bichos perto do seu nível; o último grupo traz um Alfa. Cair ou se afastar mais de 26 perde a tentativa, não a missão. Nas especiais, o item do prêmio segue o nível do jogador. Os lugares das caixas são sorteados a cada vez.
 
 As joias da tabela são da primeira vez. Quem repete ganha 1× Bless (nos chefes, 1× Bless, 1× Soul, 1× Chaos), além das moedas e do item.
 
@@ -600,7 +634,7 @@ O painel do Bento tem cinco abas: Floresta, 11+ (floresta do nível 11 em diante
 
 ## 15. Caverna
 
-A entrada fica na borda norte, em X 98, Y 6, e pede nível 20. Pise na boca para entrar e na luz do dia para sair. O **Mover (M)** leva até a porta. O pergaminho funciona lá dentro.
+A entrada fica na borda norte, em X 146, Y 6, e pede nível 20. Pise na boca para entrar e na luz do dia para sair. O **Mover (M)** leva até a porta. O pergaminho funciona lá dentro.
 
 | Trecho | Monstro | Nível | Quantos | O que cai |
 | --- | --- | --- | --- | --- |
@@ -615,12 +649,12 @@ A entrada fica na borda norte, em X 98, Y 6, e pede nível 20. Pise na boca para
 - **Verme de Pedra:** anda por baixo da terra e sai para morder. A cada 6 segundos marca um círculo vermelho onde você está; 1,5 segundo depois o chão treme e tira 80% da sua vida máxima, sem contar defesa nem esquiva. Saia do círculo. Com menos da metade da vida, ele marca 3 círculos de uma vez.
 - **Volta do chefe:** 10 minutos no relógio, mesmo com o jogo fechado. O tempo aparece no canto, na sala 3 e no covil.
 - **Sala 4:** fica a leste da sala 3, sem passar pelo chefe.
-- **Veios de minério:** são 10, rente às paredes, com pepitas douradas. Fique parado ao lado por 2,4 segundos, sem monstro bravo por perto, para quebrar. Cada um dá cerca de 3, 5, 7 ou 11 pedaços (salas 1, 2, 3 e 4), com 12% de chance de uma joia, e volta em 5 minutos. O automático não quebra veio.
+- **Veios de minério:** são 10, rente às paredes, com pepitas douradas. Fique parado ao lado por 2,4 segundos, sem monstro bravo por perto, para quebrar. Cada um dá cerca de 3, 5, 7 ou 11 pedaços (salas 1, 2, 3 e 4), com 12% de chance de uma joia, e volta em 5 minutos.
 - Morrer na caverna leva de volta à vila.
 
 ## 16. Serra Nevada
 
-Outro caminho do nível 20 ao 50, ao ar livre. A entrada fica no fim da estrada do oeste, em X 5, Y 81, e pede nível 20. O **Mover (M)** leva até a porta.
+Outro caminho do nível 20 ao 50, ao ar livre. A entrada fica no fim da estrada do oeste, em X 5, Y 129, e pede nível 20. O **Mover (M)** leva até a porta.
 
 | Trecho | Monstro | Nível | Quantos | Ataca primeiro |
 | --- | --- | --- | --- | --- |
@@ -633,4 +667,4 @@ Outro caminho do nível 20 ao 50, ao ar livre. A entrada fica no fim da estrada 
 
 - **Caverna ou serra:** vida e dano seguem a mesma conta da caverna. A serra dá 1,8 vez as moedas e 1,6 vez a chance de item; a caverna dá até 4 vezes a chance de Soul e Life e tem os veios.
 - **Lagos gelados:** dá para andar por cima.
-- **Alce Ancestral:** marca o chão onde você está e gela, deixando lento por 3 segundos; de longe, corre em linha reta. Solta Titânio e relíquia garantidos, 3 Chaos e, às vezes, o Elmo da Galhada. Volta 5 minutos depois. O automático procura por ele do nível 45 em diante.
+- **Alce Ancestral:** marca o chão onde você está e gela, deixando lento por 3 segundos; de longe, corre em linha reta. Solta Titânio e relíquia garantidos, 3 Chaos e, às vezes, o Elmo da Galhada. Volta 5 minutos depois.

@@ -1,5 +1,6 @@
 /* n nome, l nível, s tamanho, k modelo, c cor, v variação, ag ataca primeiro, rg alcance, sc cor do tiro, boss chefe, gd animal dourado da invasão (1 pequeno, 2 grande),
    cav vive na caverna, ser na serra, mo e it vezes as moedas e a chance de item, jo vezes a chance de Soul e Life, es golpe especial (ESP em golpes.js; 'veneno' é no próprio tiro),
+   ter chefe da campanha de um território, vi e da vezes a vida e o dano, fixo não anda nem ataca (ninho),
    mat chama a matilha, su parte da própria vida que recupera quando morde */
 const MOB = [
   { n: 'Aranha Pequena', l: 1, s: 0.55, k: 'spider', c: 0x5a4632 },
@@ -71,6 +72,36 @@ const MOB = [
     ser: 1,
     es: ['nevasca', 'investida'],
   },
+  /* Teias e Brejo: as variações da família de cada território */
+  { n: 'Aranha-Tecelã', l: 3, s: 0.75, k: 'spider', c: 0x8a8a92, es: 'teia' },
+  { n: 'Aranha-Saltadora', l: 5, s: 0.95, k: 'spider', c: 0x3a3038, es: 'pulo' },
+  { n: 'Sapo-Boi', l: 9, s: 1.3, k: 'frog', c: 0x8a7a34, es: 'cuspe' },
+  { n: 'Sucuri', l: 13, s: 1.5, k: 'snake', c: 0x5a5a2a, es: 'mergulho' },
+  {
+    n: 'Aranha-Mãe',
+    l: 8,
+    s: 2.3,
+    k: 'spider',
+    c: 0x4a3a5a,
+    v: 1,
+    boss: 1,
+    ag: 1,
+    ter: 1,
+    da: 0.34,
+    es: ['teia', 'bote', 'cuspe'],
+  },
+  {
+    n: 'Jacaré Ancião',
+    l: 20,
+    s: 2.3,
+    k: 'gator',
+    c: 0x3a4a2c,
+    boss: 1,
+    ag: 1,
+    ter: 1,
+    da: 0.44,
+    es: ['rabada', 'estouro', 'mergulho'],
+  },
 ];
 /* animal Alfa: qualquer bicho comum pode renascer assim, com chance p. vida, dano, tam, exp e ouro multiplicam os dele;
    rel é a chance de o item dele ser relíquia */
@@ -79,8 +110,11 @@ const ALFA = { p: 0.02, vida: 8, dano: 1.6, tam: 1.35, exp: 10, ouro: 8, rel: 0.
 const CAVF = { vida: 1.6, dano: 1, sobe: 0.07, max: 2.1 };
 const mhp = (t) =>
   Math.floor(
-    (22 + t.l * 9 + t.l * t.l * 0.5) * (t.boss ? 22 : t.gd == 2 ? 16 : t.cav || t.ser ? CAVF.vida : 1),
+    (t.vi || 1) *
+      (22 + t.l * 9 + t.l * t.l * 0.5) *
+      (t.boss ? 22 : t.gd == 2 ? 16 : t.cav || t.ser ? CAVF.vida : 1),
   );
 /* quanto o dano do monstro é multiplicado (ouro pequeno é tratado à parte) */
 const mdn = (t) =>
-  t.boss || t.gd == 2 ? 2.2 : t.cav || t.ser ? Math.min(CAVF.max, CAVF.dano + (t.l - CAVN) * CAVF.sobe) : 1;
+  (t.da || 1) *
+  (t.boss || t.gd == 2 ? 2.2 : t.cav || t.ser ? Math.min(CAVF.max, CAVF.dano + (t.l - CAVN) * CAVF.sobe) : 1);

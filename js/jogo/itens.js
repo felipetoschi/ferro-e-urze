@@ -66,31 +66,36 @@ function drop(x, z, d) {
     d.z = z;
   }
   d.t = 0;
-  const c = d.gold
-    ? '#ffd76b'
-    : d.gem
-      ? GEM[d.gem].c
-      : d.it.u
-        ? UNIC
-        : d.it.rel
-          ? '#7dffb0'
-          : d.it.luck || d.it.l
-            ? '#9fd6ff'
-            : '#f7ead9';
+  const c =
+    d.frag !== undefined
+      ? CAMP[d.frag].frag[1]
+      : d.gold
+        ? '#ffd76b'
+        : d.gem
+          ? GEM[d.gem].c
+          : d.it.u
+            ? UNIC
+            : d.it.rel
+              ? '#7dffb0'
+              : d.it.luck || d.it.l
+                ? '#9fd6ff'
+                : '#f7ead9';
   d.m = modeloChao(d, c);
   d.m.position.set(d.x, 0, d.z);
   sc.add(d.m);
   d.e = document.createElement('button');
   d.e.className = 'dr';
   d.e.style.color = c;
-  d.e.textContent = d.gold
-    ? fmt(d.gold) + ' moedas'
-    : d.gem
-      ? GEM[d.gem].n
-      : nm(d.it) + (d.it.q > 1 ? ' ×' + d.it.q : '') + (d.it.luck ? ' + sorte' : '');
+  d.e.textContent =
+    d.frag !== undefined
+      ? CAMP[d.frag].frag[0]
+      : d.gold
+        ? fmt(d.gold) + ' moedas'
+        : d.gem
+          ? GEM[d.gem].n
+          : nm(d.it) + (d.it.q > 1 ? ' ×' + d.it.q : '') + (d.it.luck ? ' + sorte' : '');
   d.e.onpointerdown = (e) => {
     e.stopPropagation();
-    man();
     clr();
     P.pick = d;
     ui();
@@ -98,7 +103,7 @@ function drop(x, z, d) {
   d.e.d = d;
   $('lb').append(d.e);
   drops.push(d);
-  if (d.gem) plim();
+  if (d.gem || d.frag !== undefined) plim();
   else if (d.it && d.it.rel) toca('raro') || chord([900, 1300]);
 }
 const rmDrop = (d) => {
@@ -108,6 +113,10 @@ const rmDrop = (d) => {
   if (P.pick == d) P.pick = null;
 };
 function take(d) {
+  if (d.frag !== undefined) {
+    rmDrop(d);
+    return pegaFragmento(d.frag);
+  }
   if (d.gold) S.gold += d.gold;
   else if (d.gem) {
     S.gem[d.gem]++;

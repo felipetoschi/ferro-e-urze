@@ -201,7 +201,7 @@ const cvg = new T.Group(),
   }
 
   /* chão e rocha: uma malha de relevo só, com a luz das tochas pintada nos vértices */
-  const Q = LEVE ? 1.1 : 0.75,
+  const Q = 0.75,
     X0 = -33,
     Z0 = -80,
     nx = Math.ceil(105 / Q),

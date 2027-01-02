@@ -4,8 +4,7 @@ let hold = -1,
 /* duração do bote dos monstros */
 const GOLPE = 0.5,
   /* tempo que o tiro leva até o jogador */
-  TIRO = 0.35,
-  segundoPlano = () => document.hidden;
+  TIRO = 0.35;
 const turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 let rp = 0,
   evT = 240;
@@ -46,14 +45,6 @@ function step(dt) {
       S.hp = D.hp;
       S.mp = D.mp;
       clr();
-      if (P.auto) {
-        anchor();
-        if (S.au.back && P.an) P.trip = S.au.stock && count('poh') < 10 ? 'go' : 'back';
-        log(
-          P.trip ? 'Automático voltando ao ponto de caça.' : 'Automático em espera: ande até os monstros.',
-          '#5fd3c0',
-        );
-      }
       upd();
     }
   } else {
@@ -70,7 +61,6 @@ function step(dt) {
         if (h) S.hp = Math.min(mx, S.hp + a);
         else S.mp = Math.min(mx, S.mp + a);
       }
-    if (P.auto) autoStep();
     if (P.act) {
       P.act.t += dt;
       if (P.act.k == 5)
@@ -175,13 +165,15 @@ function step(dt) {
   portas();
   minera(dt);
   eventos();
+  campanha(dt);
   zonas(dt);
   if ((evT -= dt) < 0) invade();
   for (const m of mobs) {
     if (m.t.gd && (m.tmp -= dt) < 0 && !m.ag) m.gone = 1;
     if (m.dead) {
       m.dt += dt;
-      if (m.t.gd || m.onda) {
+      /* ninho, guarda e cria não voltam; o chefe do território volta depois */
+      if (m.t.gd || m.onda || (m.camp && m.camp[1] != 'chefe')) {
         if (m.dt > 1.5) m.gone = 1;
         continue;
       }
@@ -193,11 +185,13 @@ function step(dt) {
         revive(m);
         if (m.t.boss)
           log(
-            m.t.cav
-              ? 'O Verme de Pedra voltou ao covil.'
-              : m.t.ser
-                ? 'O Alce Ancestral voltou ao topo da serra.'
-                : 'O Mamute Ancestral voltou ao norte.',
+            m.camp
+              ? `${m.t.n} voltou em ${onde(m.hx, m.hz)}.`
+              : m.t.cav
+                ? 'O Verme de Pedra voltou ao covil.'
+                : m.t.ser
+                  ? 'O Alce Ancestral voltou ao topo da serra.'
+                  : 'O Mamute Ancestral voltou ao norte.',
             '#ffb35a',
           );
       }
@@ -212,18 +206,19 @@ function step(dt) {
       m.mv = false;
       continue;
     }
+    if (m.camp && passoCamp(m, dt)) continue;
     const d = hy(S.x - m.x, S.z - m.z),
       hd = hy(m.x - m.hx, m.z - m.hz),
       safe = inTown(S.x, S.z) || P.dead;
     m.mv = false;
-    /* o tiro acerta aqui, e não no desenho: em segundo plano nada é desenhado */
+    /* o tiro acerta aqui, e não no desenho */
     if (m.tiro > 0 && (m.tiro -= dt) <= 0 && !safe) hitP(m);
     /* o dano sai no meio do bote, não no começo */
     if (m.gp && m.sw < GOLPE * 0.52) {
       m.gp = false;
       if (!safe && m.t.rg) {
         m.tiro = TIRO;
-        if (!segundoPlano() && fx.length < 140) fx.push(shot(m));
+        if (fx.length < 140) fx.push(shot(m));
       } else if (!safe) hitP(m);
     }
     if (m.t.ag && !m.ag && !safe && d < (m.t.gd ? 11 : 6.5)) m.ag = true;
@@ -309,8 +304,8 @@ function step(dt) {
   for (const d of [...drops]) {
     d.t += dt;
     if (d.full > 0) d.full -= dt;
-    if (d.t > 60) rmDrop(d);
-    else if (d.gold && P.auto && S.au.pg && !P.dead && hy(d.x - S.x, d.z - S.z) < 1.6) take(d);
+    /* o fragmento espera o tempo que for */
+    if (d.t > 60 && d.frag === undefined) rmDrop(d);
   }
 }
 function shot(m) {

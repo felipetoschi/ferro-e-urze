@@ -23,7 +23,7 @@ $('sk').innerHTML =
   ).join('') +
   `<button data-rl="1" aria-label="Esquivar (E)">${sv(SROL)}<b>E</b><u></u></button>`;
 const SB = [...$('sk').children];
-/* ícone e quantidade do atalho; serve para a barra e para os botões de toque */
+/* ícone e quantidade do atalho; fica na barra */
 function pintaAtalho(b, n) {
   const a = atalho(n),
     k = a ? chaveP(a) : '-';
@@ -40,7 +40,7 @@ function pintaAtalho(b, n) {
 $('sk').oncontextmenu = (e) => {
   e.preventDefault();
   const b = e.target.closest('[data-sl]');
-  if (b && e.pointerType != 'touch') tiraAtalho(+b.dataset.sl);
+  if (b) tiraAtalho(+b.dataset.sl);
 };
 SB.forEach(
   (b) =>
@@ -67,7 +67,8 @@ function ui() {
       ? textoCaverna()
       : naSer(S.x)
         ? textoSerra()
-        : '';
+        : ((t) => `${t.n}, nível ${t.nv[0]} a ${t.nv[1]}`)(TERR[terr(S.x, S.z)]);
+  $('obj').textContent = textoObjetivo();
   $('est').textContent = textoEfeitos();
   const q = missao();
   $('qst').textContent = !q
@@ -89,25 +90,12 @@ function ui() {
   $('ag').firstChild.style.width = (S.ag / D.ag) * 100 + '%';
   $('agt').textContent = 'Vigor ' + fmt(S.ag) + ' / ' + fmt(D.ag);
   $('xy').textContent = 'X ' + cx(S.x) + '  Y ' + cx(S.z);
-  $('bZ').classList.toggle('on', P.auto);
-  $('bZ').textContent = P.auto
-    ? P.man
-      ? 'Auto: pausa'
-      : P.trip
-        ? 'Auto: indo'
-        : inTown(S.x, S.z)
-          ? 'Auto: espera'
-          : 'Auto: caça'
-    : 'Auto (Z)';
   $('bH').hidden = !S.cav;
   $('bH').classList.toggle('on', P.mont);
   $('bM').classList.toggle('on', !S.mute);
   $('bMu').classList.toggle('on', S.mus);
-  $('bC2').textContent = S.pts ? `Ficha +${S.pts}` : 'Ficha';
   $('bC').textContent = S.pts ? `Ficha +${S.pts}` : 'Ficha (C)';
   if ((pan == 'bau' || emLoja() || pan == 'forja' || pan == 'missao') && !inTown(S.x, S.z)) open(pan);
-  $('bA').classList.toggle('on', P.auto);
-  uiToque();
   const m = P.tgt || P.sel || hov;
   $('tg').hidden = !m || m.dead;
   if (m) {

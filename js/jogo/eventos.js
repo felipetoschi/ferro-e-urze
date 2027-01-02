@@ -66,7 +66,9 @@ function soltaOnda() {
     n = HORDA.ondas[o.w],
     nv = cl(S.lvl - 1, 5, 45),
     tipos = MOB.map((m, i) => [m, i])
+
       .filter(([m]) => !m.boss && !m.gd && !m.cav && !m.ser && m.l <= Math.max(5, S.lvl))
+      .sort((a, b) => a[0].l - b[0].l)
       .slice(-4);
   o.L = [];
   for (let k = 0; k < n; k++) {

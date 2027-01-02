@@ -1,9 +1,6 @@
 /* arrastar */
 let dg = null,
-  moved = false,
-  /* último toque em item, para reconhecer dois toques */
-  toqueP = false,
-  ult = { i: 0, t: 0 };
+  moved = false;
 const pn = $('pn');
 /* todo item ocupa um espaço só */
 const free = (it, x, y, L = S.inv) =>
@@ -12,7 +9,6 @@ const fits = (k, i) => k == i.s || (i.s == 'anel' && k.startsWith('anel'));
 pn.addEventListener('pointerdown', (e) => {
   pdn = true;
   moved = false;
-  toqueP = e.pointerType != 'mouse';
   $('tip').style.display = 'none';
   const b = e.target.closest('.it,.gem');
   if (!b || e.button || (pan != 'mochila' && !emLoja() && pan != 'bau') || b.dataset.h) return;
@@ -97,13 +93,7 @@ const endDrag = (e) => {
         }
         somItem(i) || snd(400, 0.05, 'triangle', 0.05, 500);
       }
-    } else if (
-      pan == 'mochila' &&
-      at &&
-      !at.closest('#pn') &&
-      !at.closest('#hud, #ta, #jy') &&
-      !at.closest('#menu')
-    ) {
+    } else if (pan == 'mochila' && at && !at.closest('#pn') && !at.closest('#hud') && !at.closest('#menu')) {
       del(i);
       drop(S.x, S.z, { it: i, full: 30 });
       sel = null;
@@ -157,12 +147,12 @@ const seg1 = (x) => String(Math.round(x * 10) / 10).replace('.', ',') + ' s',
   detSK = (i) => {
     const k = SK[i],
       mu = (k.m || 0) * D.skm;
-    return `<div class="det"><p><b>${k.n}</b> ${document.body.classList.contains('tq') ? '' : `(tecla ${i})`}</p><p>${k.d}</p>${mu ? `<p>Dano: ${fmt(D.min * mu)} a ${fmt(D.max * mu)}</p>` : ''}<p style="color:#8fb8ff">${Math.ceil(k.mp * D.eco)} de mana, ${k.ag} de vigor</p><p>Recarga: ${seg1(recarga(i))}</p>${S.lvl < k.lv ? `<p class="no">Libera no nível ${k.lv}</p>` : ''}`;
+    return `<div class="det"><p><b>${k.n}</b> (tecla ${i})</p><p>${k.d}</p>${mu ? `<p>Dano: ${fmt(D.min * mu)} a ${fmt(D.max * mu)}</p>` : ''}<p style="color:#8fb8ff">${Math.ceil(k.mp * D.eco)} de mana, ${k.ag} de vigor</p><p>Recarga: ${seg1(recarga(i))}</p>${S.lvl < k.lv ? `<p class="no">Libera no nível ${k.lv}</p>` : ''}`;
   },
   detRL = () =>
-    `<div class="det"><p><b>Esquiva</b> ${document.body.classList.contains('tq') ? '' : '(tecla E)'}</p><p>Rola para o lado. Nada acerta você durante o rolamento.</p><p style="color:#8fb8ff">${ROLA.ag} de vigor</p><p>Recarga: ${seg1(ROLA.cd)}</p>`;
+    `<div class="det"><p><b>Esquiva</b> (tecla E)</p><p>Rola para o lado. Nada acerta você durante o rolamento.</p><p style="color:#8fb8ff">${ROLA.ag} de vigor</p><p>Recarga: ${seg1(ROLA.cd)}</p>`;
 function dica(e) {
-  if (e.pointerType != 'mouse' || dg || e.buttons) return (tip.style.display = 'none');
+  if (dg || e.buttons) return (tip.style.display = 'none');
   const b = e.target.closest?.('.it,.gem,[data-h],[data-sl],#sk [data-k],#sk [data-rl],.dr'),
     chao = b ? b.d : e.target == cv ? dropAt(e.clientX, e.clientY) : null;
   let h = '';

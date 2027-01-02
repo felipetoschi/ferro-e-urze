@@ -17,8 +17,8 @@ for (const [L, G] of [
   [OBS, GRS],
 ])
   for (const [x, z, r] of L)
-    for (let i = -6; i < 7; i++)
-      for (let j = -6; j < 7; j++) {
+    for (let i = -8; i < 9; i++)
+      for (let j = -8; j < 9; j++) {
         const a = Math.round(x) + i,
           b = Math.round(z) + j;
         if (Math.abs(a) <= HALF && Math.abs(b) <= HALF && hy(a - x, b - z) < r + 0.45)

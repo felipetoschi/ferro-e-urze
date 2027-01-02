@@ -5,7 +5,14 @@ const haloG = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const haloM = {};
 function modeloChao(d, c) {
   const i = d.it,
-    k = d.gold ? 'ouro' : d.gem ? 'gem' + d.gem : i.s + i.t + (i.w || '');
+    k =
+      d.frag !== undefined
+        ? 'frag' + d.frag
+        : d.gold
+          ? 'ouro'
+          : d.gem
+            ? 'gem' + d.gem
+            : i.s + i.t + (i.w || '');
   if (!MODCH[k]) {
     const g = new T.Group(),
       cor = i && !isP(i) ? (i.s == 'manto' ? '#b02848' : acc(i) ? ACC[i.t] : mat(i).c) : c,
@@ -13,7 +20,12 @@ function modeloChao(d, c) {
       m = M(cor, me ? { metalness: 0.7, roughness: 0.3 } : { roughness: 0.8 }),
       es = M(0x4a2c1a),
       o = M(0xd9a441, { metalness: 0.8, roughness: 0.3 });
-    if (d.gold)
+    if (d.frag !== undefined) {
+      const b = M(c, { emissive: c, emissiveIntensity: 1.2, roughness: 0.1 });
+      add(g, 'd', b, 0, 0.8, 0, 0.6, 1.5, 0.5, 0, 0, 0.2);
+      add(g, 'd', b, 0.32, 0.45, 0.1, 0.3, 0.8, 0.3, 0, 0.5, -0.5);
+      add(g, 'd', b, -0.3, 0.4, -0.1, 0.26, 0.7, 0.26, 0.3, 0, 0.6);
+    } else if (d.gold)
       for (let n = 0; n < 9; n++)
         add(
           g,

@@ -82,7 +82,7 @@ function setQ(n) {
   relevo();
   sizeR();
 }
-/* relevo das texturas só no Bonito: pesa muito no celular */
+/* relevo das texturas só no Bonito: é o que mais pesa */
 function relevo() {
   sc.traverse((o) => {
     const m = o.material;
@@ -212,9 +212,9 @@ function trailUp() {
   trG.attributes.position.needsUpdate = trG.attributes.color.needsUpdate = true;
 }
 const mobs = [];
-/* l: nível diferente do normal (na caverna ele sobe conforme entra) */
-const spawn = (ti, hx, hz, l) => {
-  const t = l ? { ...MOB[ti], l } : MOB[ti],
+/* l: nível diferente do normal (na caverna ele sobe conforme entra); ex: o que mais muda no bicho */
+const spawn = (ti, hx, hz, l, ex) => {
+  const t = l ? { ...MOB[ti], l, ...ex } : MOB[ti],
     b = beast(t),
     m = { t, ...b, hx, hz, el: false };
   mobs.push(m);
@@ -260,7 +260,7 @@ function arrumaMundo() {
 function revive(m, alfa) {
   m.tiro = 0;
   const a = R() * 6.28,
-    r = m.t.boss ? 0 : R() * (m.t.gd ? 4.5 : 3);
+    r = m.t.boss || m.t.fixo ? 0 : R() * (m.t.gd ? 4.5 : 3);
   m.x = m.hx + Math.cos(a) * r;
   m.z = m.hz + Math.sin(a) * r;
   if (blk(m.x, m.z)) {

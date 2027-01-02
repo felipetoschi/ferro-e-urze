@@ -37,7 +37,6 @@ const dropAt = (x, y) => {
   return melhor;
 };
 function atualizaCursor() {
-  if (ptr == 'touch') return;
   hov = pickAt(
     ...mouse,
     mobs.filter((m) => m.g.visible),

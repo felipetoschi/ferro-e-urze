@@ -20,8 +20,14 @@ function migraSave(o) {
   return o;
 }
 
-/* opção de pegar itens: até a v1.9 era só all, sim ou não */
-const pegaSave = (A) => ([0, 1, 2].includes(A?.pg) ? A.pg : A?.all === true ? 2 : 1);
+/* campanha: etapa e andamento de cada território */
+const cpSave = (L) =>
+  CAMP.map((c, k) => {
+    const o = (Array.isArray(L) && L[k]) || {},
+      i = (v, b) => (Number.isFinite(v) ? Math.floor(cl(v, 0, b)) : 0),
+      e = i(o.e, 5);
+    return { e, n: i(o.n, e == 0 ? c.caca - 1 : e == 1 ? (1 << c.ninho.L.length) - 2 : 0) };
+  });
 /* até a v2.0, mute calava também a música: quem estava com tudo desligado continua em silêncio */
 const musSave = (o) => ({
   mus: o.mus !== false && !(o.vm === undefined && o.mute === true),
@@ -75,7 +81,6 @@ function limpaSave(o) {
     z: 6,
     mute: o.mute === true,
     ...musSave(o),
-    an: null,
   };
   n.lvl = int(o.lvl, 1, RESET, 1);
   n.xp = int(o.xp, 0, need(n.lvl), 0);
@@ -90,7 +95,6 @@ function limpaSave(o) {
   for (const k of ['hp', 'mp', 'ag']) n[k] = num(o[k], 1, 1e9, 999);
   n.sk = int(o.sk, 1, SK.length - 1, 1);
   if ([0, 1, 2].includes(o.q)) n.q = o.q;
-  if (typeof o.tq == 'boolean') n.tq = o.tq;
   n.ms =
     Number.isInteger(o.ms?.i) && MISSOES[o.ms.i]
       ? {
@@ -115,23 +119,11 @@ function limpaSave(o) {
   n.cb = int(o.cb, 0, Date.now() + VERME.min * 6e4, 0);
   n.gem = {};
   for (const k in GEM) n.gem[k] = int(o.gem?.[k], 0, 1e6, 0);
-  const A = o.au || {};
-  n.au = { hp: int(A.hp, 1, 99, 50), mp: int(A.mp, 1, 99, 25), r: int(A.r, 5, 40, 15) };
-  for (const k of ['s1', 's2', 's4', 's5', 'k5', 'k6', 'stock', 'back']) n.au[k] = A[k] !== false;
-  n.au.pg = pegaSave(A);
-  for (const k of ['sell', 'fix']) n.au[k] = A[k] === true;
-  if (
-    Array.isArray(o.fx) &&
-    o.fx.length == 2 &&
-    o.fx.every((p) => Number.isFinite(p)) &&
-    Math.abs(o.fx[0] - desl(o.fx[0])) < HALF &&
-    Math.abs(o.fx[1]) < HALF
-  )
-    n.fx = [...o.fx];
   n.inv = lista(o.inv);
   n.bau = Array.from({ length: cl(o.bau?.length || 3, 3, 3 + BAUMAIS.length) }, (_, p) => lista(o.bau?.[p]));
   n.ve = VEIO.map((_, i) => int(o.ve?.[i], 0, Date.now() + MINA.min * 6e4, 0));
   n.liv = MOB.map((_, i) => int(o.liv?.[i], 0, 1e9, 0));
+  n.cp = cpSave(o.cp);
   n.ped = int(o.ped, 0, 1e9, 0);
   n.eq = {};
   for (const k of [
@@ -166,37 +158,34 @@ function leSave(texto) {
 
 function aplicaSave(novo) {
   S = novo;
-  P.auto = P.man = false;
-  P.trip = P.act = null;
+  P.act = null;
   for (const c of P.cortes) c.l = 0;
   P.dead = P.buff = 0;
   P.hl = { poh: 0, pom: 0 };
   P.mont = false;
   clr();
+  limpaCamp();
   sel = fsel = ssel = null;
   arrumaVerme();
   arrumaVeios();
   arrumaMundo();
   upd();
-  aplicaToque();
   save();
 }
 
-/* apaga o personagem e a cópia anterior e começa de novo. Ficam só gráficos, toque e som, que são do aparelho */
+/* apaga o personagem e a cópia anterior e começa de novo. Ficam só gráficos e som, que são do computador */
 function zeraJogo() {
-  const { q, tq, mute, mus, vm } = S;
+  const { q, mute, mus, vm } = S;
   for (const d of [...drops]) rmDrop(d);
   for (const m of mobs) {
     m.ag = false;
     m.hp = m.max;
   }
   P.cd = [0, 0, 0, 0, 0];
-  P.an = false;
   pan = null;
   msg = '';
   S = { ...JSON.parse(INICIAL), mute, mus, vm };
   if (q !== undefined) S.q = q;
-  if (tq !== undefined) S.tq = tq;
   kitInicial();
   aplicaSave(S);
   S.hp = D.hp;

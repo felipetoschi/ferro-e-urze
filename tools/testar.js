@@ -1,4 +1,4 @@
-// Teste automático do jogo. Uma vez: npm i --no-save playwright three@0.128.0 && npx playwright install chromium
+// Testes do jogo. Uma vez: npm i --no-save playwright three@0.128.0 && npx playwright install chromium
 // Uso: node tools/testar.js   (CHROME=/caminho/do/chrome usa um navegador já instalado)
 const fs = require('fs');
 const path = require('path');
@@ -73,9 +73,9 @@ async function novos(p) {
       g.S.x = -1;
       g.S.z = 26;
       g.P.rt = 0;
-      JOY.y = 1;
+      KD.s = true;
       for (let i = 0; i < 20; i++) g.step(0.05);
-      soltaJoy();
+      KD.s = false;
       return g.S.z - 26;
     };
     g.S.eq.botas = g.mk('botas', 0, 4);
@@ -217,7 +217,7 @@ async function novos(p) {
     __g.S.lvl = 30;
     __g.S.res = 2;
     __g.S.bau[0].push(__g.mk('elmo', 1));
-    __g.open('auto');
+    __g.open('ajustes');
   });
   await p.click('[data-a="zero"]');
   const antes = await p.evaluate(() => __g.S.lvl);
@@ -290,7 +290,7 @@ async function caverna(p) {
     [g.S.x, g.S.z] = BOCA.s;
     g.P.path = g.path(g.S.x, g.S.z, ...BOCA.p);
     anda(6, () => naCav(g.S.x));
-    r.entra = naCav(g.S.x) && g.cx(g.S.x) == 80;
+    r.entra = naCav(g.S.x) && g.cx(g.S.x) == HALF;
     draw(0.01);
     ui();
     r.luz = emCav && cvg.visible && document.getElementById('zone').textContent == 'Caverna: Sala 1';
@@ -301,19 +301,6 @@ async function caverna(p) {
     anda(8, () => !naCav(g.S.x));
     draw(0.01);
     r.sai = !naCav(g.S.x) && !emCav && sc.fog.far == 82 && g.mobs.every((m) => !!m.g.parent == !lado(m.hx));
-    /* automático fixo lá dentro: volta sozinho; depois do reset não tenta */
-    const dentro = [CAVX - 2, -43];
-    g.S.fx = [...dentro];
-    g.S.au.fix = true;
-    r.fx = JSON.stringify(limpaSave(JSON.parse(JSON.stringify(g.S))).fx) == JSON.stringify(dentro);
-    [g.S.x, g.S.z] = BOCA.s;
-    if (!g.P.auto) g.setAuto();
-    anda(40, () => !g.P.trip);
-    r.volta = hy(g.S.x - dentro[0], g.S.z - dentro[1]) < 4;
-    g.S.lvl = 1;
-    r.reset = !anchor();
-    g.setAuto();
-    g.S.au.fix = false;
     g.S.lvl = 40;
     /* serra: todo monstro alcançável, porta com nível, luz própria e volta pela porta */
     {
@@ -355,7 +342,7 @@ async function caverna(p) {
         naSer(g.S.x) &&
         seg_() &&
         document.getElementById('zone').textContent == 'Serra: Sopé' &&
-        g.cx(g.S.x) == 80;
+        g.cx(g.S.x) == HALF;
       function seg_() {
         return seg.visible && neve.visible && !cvg.visible && onde3 == 2;
       }
@@ -363,11 +350,6 @@ async function caverna(p) {
       vai(0, 6, 8, () => !naSer(g.S.x));
       draw(0.01);
       s.sai = !naSer(g.S.x) && !seg.visible && !neve.visible && sc.fog.far == 82;
-      /* posição salva na serra continua valendo */
-      const fx = g.S.fx;
-      g.S.fx = [SERX + 5, 40];
-      s.fx = limpaSave(JSON.parse(JSON.stringify(g.S))).fx?.[0] == SERX + 5;
-      g.S.fx = fx;
       /* o chefe volta em minutos e garante o bom */
       const a = g.mobs.find((m) => m.t.ser && m.t.boss);
       a.dead = 0;
@@ -729,21 +711,9 @@ async function caverna(p) {
       calc();
       revive(m);
     }
-    /* na mão rende mais que no automático; tiro acerta mesmo sem desenhar a tela */
+    /* tiro acerta mesmo sem desenhar a tela */
     {
-      const ganha = (auto) => {
-        g.S.xp = 0;
-        g.S.lvl = 30;
-        g.P.auto = auto;
-        const m = g.mobs.find((m) => m.t.n == 'Javali');
-        revive(m);
-        kill(m);
-        g.P.auto = false;
-        return g.S.xp;
-      };
-      const nv = g.S.lvl,
-        a = ganha(true);
-      r.mao = Math.abs(ganha(false) / a - MAO) < 0.02;
+      const nv = g.S.lvl;
       const c = g.mobs.find((m) => m.t.n == 'Cobra Verde'),
         pos = [g.S.x, g.S.z];
       revive(c);
@@ -823,8 +793,7 @@ async function caverna(p) {
         r.corte &&
         !usa(6, 34, 36, 0.1) &&
         limpaSave({ v: 3, sk: 6 }).sk == 6 &&
-        limpaSave({ v: 3, sk: 9 }).sk == 6 &&
-        limpaSave({ v: 3 }).au.k5;
+        limpaSave({ v: 3, sk: 9 }).sk == 6;
       Math.random = rnd;
       L.forEach((m) => (m.dead = 1e9));
       g.S.lvl = nv;
@@ -935,7 +904,6 @@ async function caverna(p) {
   ok('caverna: pede nível 20 e a porta leva para dentro', r.nivel && r.entra);
   ok('caverna: luz, nome da sala e só os bichos do lado certo', r.luz && r.cena);
   ok('caverna: o caminho para a vila sai pela porta', r.sai);
-  ok('caverna: automático fixo volta para dentro, menos abaixo do nível', r.fx && r.volta && r.reset);
   ok('chefe da caverna: Titânio, relíquia e Chaos', r.drop);
   ok('chefe da caverna: volta em 10 minutos no relógio', r.hora && r.cbRuim);
   ok('tremor: tira 80% de quem fica e nada de quem sai', r.fuga && r.parado && r.zonas);
@@ -948,7 +916,6 @@ async function caverna(p) {
   ok('veios de minério: alcançáveis, dão pedaços e voltam', r.veio, r.veioT + ' ' + r.veioN);
   ok('livro de caça dá bônus e fica salvo', r.livro);
   ok('reset deixa monstros e prêmios maiores', r.mundo);
-  ok('na mão rende mais que no automático', r.mao);
   ok('tiro de monstro acerta sem desenhar a tela', r.tiro);
   ok('Salto: cai no alvo, atordoa e não atravessa a muralha', r.salto);
   ok('Onda de Corte: atravessa a fila e só ela', r.corte, r.corteT);
@@ -979,20 +946,177 @@ async function caverna(p) {
   if (process.env.BENTO) await p.screenshot({ path: process.env.BENTO });
   const c1 = (await cabe()) && (await p.locator('#pn [data-ms]').count()) == 6;
   await p.click('#pn [data-ms="12"]');
-  ok(
-    'Bento: abas Floresta e Caverna cabem e aceitam',
-    c0 && c1 && (await p.evaluate(() => __g.S.ms.i == 12)),
-  );
+  const c3 = await p.evaluate(() => [__g.S.ms?.i, __g.S.lvl, pan, __g.P.dead].join());
+  ok('Bento: abas Floresta e Caverna cabem e aceitam', c0 && c1 && c3.startsWith('12,'), [c0, c1, c3].join());
   await p.evaluate(() => __g.open('viajar'));
   if (process.env.MOVER) await p.screenshot({ path: process.env.MOVER });
   const c2 = await cabe();
   await p.click('[data-w="-2"]');
   ok(
     'Mover leva até a porta da caverna',
-    c2 && (await p.evaluate(() => __g.cx(__g.S.x) == 98 && !naCav(__g.S.x))),
+    c2 && (await p.evaluate(() => __g.cx(__g.S.x) == BOCA.s[0] + HALF && !naCav(__g.S.x))),
   );
 }
-/* v2.0, em uma quarta página: começo, bot, morte, drop, moradores, sons e música */
+/* territórios e campanha (v3.0), em uma quinta página */
+async function campanhas(p) {
+  const r = await p.evaluate(() => {
+    const g = __g,
+      r = { ruim: [] },
+      anda = (s) => {
+        for (let i = 0; i < s * 20; i++) {
+          g.tm += 0.05;
+          evT = 999;
+          g.step(0.05);
+        }
+      };
+    g.fast = true;
+    for (const m of g.mobs) m.dead = 1e9;
+    /* cada bicho no território da sua família, com nível dentro da faixa */
+    const casa = { 0: 0, 25: 0, 26: 0, 1: 1, 2: 1, 27: 1, 28: 1, 16: 1, 3: 2, 4: 3, 15: 3, 5: 4, 6: 4, 7: 5 };
+    r.casa = SPOT.filter(([t, x, z, l = MOB[t].l]) => {
+      const q = terr(x, z);
+      return q != casa[t] || l < TERR[q].nv[0] || l > TERR[q].nv[1];
+    }).map(String);
+    r.todos = [0, 1, 2, 3, 4, 5].every((i) => SPOT.filter((s) => terr(s[1], s[2]) == i).length >= 25);
+    r.ent = TERR.slice(0, 6)
+      .filter((t, i) => blk(...t.ent) || !g.path(0, 6, ...t.ent).length || terr(...t.ent) != i)
+      .map((t) => t.n);
+    r.lugar = CAMP.flatMap((c) => [c.toca, ...c.ninho.L])
+      .filter(([x, z]) => blk(x, z) || !g.path(0, 6, x, z).length)
+      .map(String);
+    r.longe = CAMP.every((c) => Math.max(...c.toca.map(Math.abs)) >= ANEL);
+    const vida = () => {
+      g.P.dead = 0;
+      g.S.hp = g.D.hp = 1e6;
+    };
+    g.S.lvl = 30;
+    CAMP.forEach((c, k) => {
+      const diz = (t) => r.ruim.push(TERR[c.i].n + ': ' + t),
+        s = () => g.S.cp[k],
+        volta = () => JSON.stringify(limpaSave(JSON.parse(JSON.stringify(g.S))).cp[k]) == JSON.stringify(s());
+      [g.S.x, g.S.z] = [0, 30];
+      vida();
+      /* caça: bicho de fora não conta */
+      kill({ t: MOB[7], x: 0, z: 30 });
+      if (s().n) diz('contou bicho de fora');
+      for (let i = 0; i < c.caca; i++) {
+        if (s().e) diz('passou cedo');
+        kill({ t: MOB[c.bi[i % c.bi.length]], x: 0, z: 30 });
+      }
+      if (s().e != 1) diz('caça não passou');
+      anda(0.5);
+      const N = () => daCamp(k, 'ninho').filter((m) => !m.dead);
+      if (N().length != c.ninho.L.length) diz('ninhos ' + N().length);
+      /* ninho atacado solta crias, não anda, e elas somem de longe */
+      const n0 = N()[0];
+      [g.S.x, g.S.z] = [n0.x + 4, n0.z];
+      n0.ag = true;
+      for (let i = 0; i < 30; i++) (vida(), anda(0.5));
+      const q = daCamp(k, 'cria').length;
+      if (!q || q > CRIA.max || n0.x != n0.hx) diz('crias ' + q);
+      [g.S.x, g.S.z] = [0, 30];
+      anda(0.3);
+      if (daCamp(k, 'cria').length || n0.hp != n0.max) diz('cria ou ninho não voltou ao normal');
+      kill(n0);
+      if (ninhosCaidos(k) != 1 || !volta()) diz('ninho caído não ficou salvo');
+      /* abrir de novo não devolve o que já caiu */
+      limpaCamp();
+      anda(0.5);
+      if (N().length != c.ninho.L.length - 1) diz('ninho caído voltou');
+      for (const m of N()) kill(m);
+      if (s().e != 2) diz('ninhos não passaram');
+      /* guarda: fugir faz voltar inteira */
+      const G = () => daCamp(k, 'guarda');
+      anda(0.5);
+      if (G().length) diz('guarda apareceu de longe');
+      [g.S.x, g.S.z] = c.toca;
+      vida();
+      anda(0.5);
+      if (G().length != c.guarda.q || G().some((m) => blk(m.x, m.z))) diz('guarda ' + G().length);
+      kill(G()[0]);
+      [g.S.x, g.S.z] = [0, 30];
+      anda(0.6);
+      if (G().length || s().e != 2) diz('guarda não sumiu na fuga');
+      [g.S.x, g.S.z] = c.toca;
+      vida();
+      anda(0.5);
+      for (const m of [...G()]) kill(m);
+      if (s().e != 3) diz('guarda não passou');
+      [g.S.x, g.S.z] = [0, 30];
+      anda(0.5);
+      const B = daCamp(k, 'chefe')[0];
+      if (!B || B.t.n != MOB[c.chefe].n) return diz('sem chefe');
+      /* ferido, entra em fúria e chama crias */
+      [g.S.x, g.S.z] = [B.x + 3, B.z];
+      B.ag = B.agA = true;
+      B.hp = B.max * 0.4;
+      vida();
+      anda(0.1);
+      if (B.fase != 1 || !daCamp(k, 'cria').length) diz('sem fúria');
+      /* golpe avisado pesa mais que a mordida */
+      const rnd = Math.random;
+      Math.random = () => 0.5;
+      if (B.t.es.some((e) => danoDe(B, ESP[e].m * PESO) < danoDe(B) * 1.4)) diz('golpe fraco');
+      Math.random = rnd;
+      for (const d of [...drops]) rmDrop(d);
+      kill(B);
+      if (s().e != 4 || B.dead != VOLTA * 60) diz('chefe não passou');
+      anda(0.5);
+      const F = () => drops.filter((d) => d.frag == k);
+      if (F().length != 1) diz('fragmento ' + F().length);
+      F()[0].t = 999;
+      anda(0.1);
+      if (F().length != 1) diz('fragmento sumiu');
+      limpaCamp();
+      anda(0.5);
+      if (F().length != 1 || !volta()) diz('fragmento não voltou ao abrir de novo');
+      take(F()[0]);
+      if (s().e != 5 || fragmentos() != k + 1 || !volta() || F().length) diz('fragmento não contou');
+      anda(0.5);
+      if (F().length || daCamp(k, 'chefe').length != 1) diz('sobrou fragmento ou faltou o chefe');
+    });
+    const mau = limpaSave({
+      v: 3,
+      cp: [
+        { e: 99, n: 'x' },
+        { e: 1, n: 1e9 },
+      ],
+    }).cp;
+    r.mau =
+      mau[0].e == 5 &&
+      mau[0].n === 0 &&
+      mau[1].n < (1 << CAMP[1].ninho.L.length) - 1 &&
+      limpaSave({ v: 3, cp: 'x' }).cp.every((c) => c.e === 0 && c.n === 0);
+    /* nome do território e objetivo na tela; Mover leva a cada um */
+    g.fast = false;
+    g.S.gold = 1e6;
+    calc();
+    g.P.dead = 0;
+    g.S.hp = g.D.hp;
+    r.mover = TERR.slice(0, 6).every((t, i) => {
+      travel(i);
+      ui();
+      return terr(g.S.x, g.S.z) == i && $('zone').textContent.startsWith(t.n) && $('obj').textContent;
+    });
+    g.S.lvl = 3;
+    const x0 = g.S.z;
+    travel(0);
+    const x1 = g.S.z;
+    travel(5);
+    r.mover = r.mover && x0 != x1 && g.S.z == x1;
+    return r;
+  });
+  ok('territórios: cada bicho na sua casa e no seu nível', !r.casa.length && r.todos, r.casa.join(' | '));
+  ok(
+    'territórios: entradas, tocas e ninhos alcançáveis',
+    !r.ent.length && !r.lugar.length && r.longe,
+    [...r.ent, ...r.lugar].join(' | '),
+  );
+  ok('campanha: caça, ninhos, guarda, chefe e fragmento', !r.ruim.length, r.ruim.join(' | '));
+  ok('campanha: save estragado é limpo', r.mau);
+  ok('Mover leva a cada território e respeita o nível', r.mover);
+}
+/* v2.0, em uma quarta página: começo, morte, drop, moradores, sons e música */
 async function bot(p) {
   const r = await p.evaluate(() => {
     const g = __g,
@@ -1018,7 +1142,6 @@ async function bot(p) {
     };
     const limpa = () => {
       for (const d of [...drops]) rmDrop(d);
-      if (g.P.auto) g.setAuto();
       g.P.dead = 0;
       g.S.inv = [];
       g.S.x = 0;
@@ -1035,160 +1158,32 @@ async function bot(p) {
     };
     /* o que é pego em cada opção */
     g.S.eq.peito = g.mk('peito', 1);
-    const pega = (auto, pg) => {
-      limpa();
-      g.S.gold = g.S.gem.t = 0;
-      g.S.au.pg = pg;
-      drop(0, 30, { gold: 7 });
-      drop(0, 30, { gem: 't' });
-      drop(0, 30, { it: g.mk('peito', 0) });
-      if (auto) {
-        g.addPot('poh', 0, 5);
-        g.setAuto();
-      }
-      anda(6);
-      return [g.S.gold, g.S.gem.t, g.S.inv.filter((i) => !isP(i)).length].join();
-    };
-    r.pega = [pega(false, 2), pega(true, 0), pega(true, 1), pega(true, 2)].join(' | ');
+    limpa();
+    g.S.gold = g.S.gem.t = 0;
+    drop(0, 30, { gold: 7 });
+    drop(0, 30, { gem: 't' });
+    drop(0, 30, { it: g.mk('peito', 0) });
+    anda(6);
+    r.pega = [g.S.gold, g.S.gem.t, g.S.inv.length].join();
     limpa();
     drop(0, 30, { gold: 7 });
     g.S.gold = 0;
     grab();
     r.manual = g.S.gold == 7;
-    r.antigo = [{ all: true }, { all: false }, {}, { pg: 0 }, { pg: 9 }]
-      .map((au) => limpaSave({ v: 3, au }).au.pg)
-      .join();
+    /* o automático saiu na v3.0: nada dele sobra, nem do save antigo */
+    const velho = limpaSave({ v: 3, lvl: 9, au: { pg: 2 }, fx: [3, 40] });
+    r.antigo =
+      velho.lvl == 9 &&
+      !('au' in velho || 'fx' in velho || 'au' in g.S || 'auto' in g.P) &&
+      !document.querySelector('#bZ, #bA') &&
+      typeof setAuto == 'undefined' &&
+      typeof autoStep == 'undefined';
     /* morte */
     limpa();
     g.S.lvl = 10;
     g.S.xp = 900;
     fere(1e9);
     r.morte = g.S.xp == 600 && g.S.lvl == 10 && g.P.dead > 0;
-    /* chefes */
-    const mam = g.mobs.find((m) => m.t.boss && !m.t.cav),
-      alvo = (m, l, ag) => {
-        limpa();
-        g.S.lvl = l;
-        m.dead = 0;
-        revive(m);
-        m.ag = ag;
-        m.x = m.hx;
-        m.z = m.hz;
-        g.addPot('poh', 3, 9);
-        g.S.x = m.x + 8;
-        g.S.z = m.z;
-        g.P.ax = g.S.x;
-        g.P.az = g.S.z;
-        g.P.auto = true;
-        autoStep();
-        const t = g.P.tgt == m;
-        m.dead = 1e9;
-        return t;
-      };
-    r.chefe = [
-      alvo(mam, 15),
-      alvo(mam, 12),
-      alvo(mam, 11),
-      alvo(mam, 5, true),
-      alvo(verme(), 40),
-      alvo(verme(), 40, true),
-    ]
-      .map(Number)
-      .join('');
-    /* comprar poção */
-    const compra = (stock) => {
-      limpa();
-      g.S.gold = 1000;
-      g.S.au.stock = stock;
-      g.S.hp = g.D.hp * 0.1;
-      g.setAuto();
-      g.P.man = false;
-      autoStep();
-      return g.P.trip;
-    };
-    r.compra = compra(true) === 'go' && compra(false) === null;
-    g.S.au.stock = true;
-    const vende = (sell) => {
-      limpa();
-      g.S.au.sell = sell;
-      g.store(g.mk('elmo', 0));
-      restock();
-      return g.S.inv.some((i) => i.s == 'elmo');
-    };
-    r.vende = vende(false) && !vende(true);
-    g.S.au.sell = false;
-    /* poção por porcentagem */
-    const bebe = (k, campo, lim, tem) => {
-      limpa();
-      g.addPot(k, 1, 5);
-      g.S.au[campo] = lim;
-      if (k == 'poh') g.S.hp = (g.D.hp * tem) / 100;
-      else g.S.mp = (g.D.mp * tem) / 100;
-      g.P.auto = true;
-      autoStep();
-      return g.count(k) == 4;
-    };
-    r.pocao =
-      bebe('poh', 'hp', 70, 60) &&
-      !bebe('poh', 'hp', 50, 60) &&
-      bebe('pom', 'mp', 50, 40) &&
-      !bebe('pom', 'mp', 15, 40);
-    /* distância e habilidades */
-    const bicho = (x, z) => {
-      const m = spawn(0, x, z);
-      m.hp = m.max = 1e9;
-      m.x = m.hx = x;
-      m.z = m.hz = z;
-      return m;
-    };
-    const longe = bicho(0, 42);
-    const dist = (d) => {
-      limpa();
-      g.addPot('poh', 1, 5);
-      longe.ag = false;
-      longe.x = 0;
-      longe.z = 42;
-      g.S.au.r = d;
-      g.P.auto = true;
-      autoStep();
-      return g.P.tgt == longe;
-    };
-    r.dist = !dist(8) && dist(15);
-    longe.gone = 1;
-    g.S.lvl = 40;
-    g.S.ene = 300;
-    const perto = [bicho(1, 31), bicho(-1, 31)];
-    const usa = (...L) => {
-      limpa();
-      g.addPot('poh', 1, 5);
-      for (const k of ['s1', 's2', 's4']) g.S.au[k] = L.includes(k);
-      g.P.auto = true;
-      const v = new Set();
-      perto.forEach((m, k) => Object.assign(m, { x: k ? -1 : 1, z: 31 }));
-      for (let i = 0; i < 80; i++) {
-        perto.forEach((m) => (m.hp = m.max));
-        g.S.hp = g.D.hp;
-        g.S.mp = g.D.mp;
-        g.S.ag = g.D.ag;
-        anda(0.05);
-        [1, 2, 4].forEach((k) => g.P.cd[k] > 0 && v.add(k));
-      }
-      return [...v].sort().join('');
-    };
-    r.hab = [usa(), usa('s1'), usa('s2'), usa('s4'), usa('s1', 's2', 's4')].join('|');
-    perto.forEach((m) => (m.gone = 1));
-    /* voltar depois de morrer */
-    const volta = (back) => {
-      limpa();
-      g.addPot('poh', 1, 20);
-      g.S.au.back = back;
-      g.setAuto();
-      anda(0.1);
-      fere(1e9);
-      anda(3.1);
-      return g.P.trip;
-    };
-    r.volta = volta(true) == 'back' && volta(false) === null;
     limpa();
     /* refino e joias */
     const L = Array.from({ length: 20000 }, () => rndItem(20, false).l),
@@ -1201,12 +1196,9 @@ async function bot(p) {
       gem = { t: 0, r: 0, s: 0, n: 0 },
       d0 = drop;
     drop = (x, z, d) => d.gem && gem[d.gem]++;
-    /* na mão a chance é maior: aqui vale a do automático */
-    g.P.auto = true;
     for (let i = 0; i < N; i++) kill({ ...mob });
-    g.P.auto = false;
     drop = d0;
-    r.joias = Object.keys(gem).every((k) => Math.abs(gem[k] / N - DROPJ[k].p) < 0.007);
+    r.joias = Object.keys(gem).every((k) => Math.abs(gem[k] / N - DROPJ[k].p * MAO) < 0.007);
     r.gem = JSON.stringify(gem);
     /* moradores */
     r.olham = NPC.filter((n) => n.h).every((n) => {
@@ -1218,19 +1210,10 @@ async function bot(p) {
     return r;
   });
   ok('começo: só espada, 20 maçãs e nenhuma moeda', r.inicio);
-  ok(
-    'sem o bot nada é pego; com ele, nada, só o que vale ou tudo',
-    r.pega == '0,0,0 | 0,0,0 | 7,1,0 | 7,1,1',
-    r.pega,
-  );
+  ok('nada é pego sozinho', r.pega == '0,0,0', r.pega);
   ok('pegar por ordem do jogador continua', r.manual);
-  ok('save antigo: opção de pegar itens convertida', r.antigo == '2,1,1,0,1', r.antigo);
+  ok('automático removido, e o save antigo abre sem ele', r.antigo);
   ok('morrer tira 1/3 da barra e nunca o nível', r.morte);
-  ok('bot: caça o Mamute e revida chefes', r.chefe == '110101', r.chefe);
-  ok('bot: comprar poção e vender comuns obedecem', r.compra && r.vende);
-  ok('bot: poções por porcentagem e distância da caça', r.pocao && r.dist);
-  ok('bot: cada habilidade obedece à sua opção', r.hab == '|1|2|4|124', r.hab);
-  ok('bot: voltar depois de morrer obedece', r.volta);
   ok('monstro derruba de +0 a +6 nas chances da tabela', r.ref);
   ok('joias caem nas chances da tabela', r.joias, r.gem);
   ok('moradores olham para a praça', r.olham);
@@ -1242,7 +1225,6 @@ async function bot(p) {
     return NPC.map((n) => {
       const [x, y] = scr(n.x, 1.1, n.z);
       mouse = [x, y];
-      ptr = 'mouse';
       atualizaCursor();
       return atualizaCursor.c == CUR_MAO;
     }).every(Boolean);
@@ -1254,7 +1236,6 @@ async function bot(p) {
       lugar = await p.evaluate(() => {
         const g = __g,
           [a, b] = g.mobs.filter((m) => m.t.n == 'Javali');
-        if (g.P.auto) g.setAuto();
         for (const m of g.mobs) m.dead = 1e9;
         [g.S.x, g.S.z] = [30, 34];
         g.P.dead = 0;
@@ -1342,7 +1323,7 @@ async function bot(p) {
     musica(0.01);
     r.soEfeitos = !g.S.mute && !g.S.mus && MU === null && toca('golpe') && vozes > 0;
     $('bMu').click();
-    open('auto');
+    open('ajustes');
     const v0 = g.S.vm;
     document.querySelector('#pn [data-mu="+"]').click();
     document.querySelector('#pn [data-mu="+"]').click();
@@ -1352,7 +1333,7 @@ async function bot(p) {
     musica(0.01);
     r.zero = g.S.vm == 0 && MU === null;
     g.S.vm = VOLM;
-    open('auto');
+    open('ajustes');
     const sv = (o) => {
       const n = limpaSave({ v: 3, ...o });
       return [+n.mute, +n.mus, n.vm].join();
@@ -1374,6 +1355,9 @@ async function bot(p) {
   ok('som antigo desligado continua em silêncio', s.save);
   ok('árvore esconde o jogador', s.arvore);
   const ms = await p.evaluate(async () => {
+    /* o jogo não pode pedir a mesma música no meio: ela só avisa quem pediu por último */
+    paraMusica();
+    pausaM = 1e9;
     const r = [];
     await Promise.all(
       /* a mesma música pode tocar em mais de um lugar */
@@ -1439,8 +1423,8 @@ async function bot(p) {
     });
     return p;
   };
-  const [p, p2, p3, p4] = await Promise.all([abre(), abre(), abre(), abre()]);
-  const outra = Promise.all([novos(p2), caverna(p3), bot(p4)]);
+  const [p, p2, p3, p4, p5] = await Promise.all([abre(), abre(), abre(), abre(), abre()]);
+  const outra = Promise.all([novos(p2), caverna(p3), bot(p4), campanhas(p5)]);
   const r = await p.evaluate(() => {
     const g = __g,
       r = {};
@@ -1467,11 +1451,8 @@ async function bot(p) {
     ].every(([x, z]) => g.path(0, 6, x, z).length > 0);
     g.S.x = 0;
     g.S.z = 24;
-    g.setAuto();
-    roda(300);
-    r.auto = g.S.kills;
-    r.ligado = g.P.auto;
-    g.setAuto();
+    roda(60);
+    r.parado = g.S.kills == 0 && g.S.hp > 0;
     g.invade();
     r.dragoes = g.mobs.filter((m) => m.t.gd).length;
     g.S.bau[1].push(g.mk('elmo', 1, 3));
@@ -1516,7 +1497,7 @@ async function bot(p) {
   });
   ok('painéis cabem na tela', !r.paineis.length, r.paineis.join(', '));
   ok('caminho pelas 4 pontes', r.pontes);
-  ok('automático caça e continua ligado', r.auto > 10 && r.ligado, `${r.auto} abates em 5 min`);
+  ok('parado, o cavaleiro não luta sozinho', r.parado);
   ok('invasão com 7 animais dourados', r.dragoes == 7);
   ok('exportar e importar', r.save);
   ok('código inválido é recusado', r.recusa);
@@ -1536,15 +1517,13 @@ async function bot(p) {
     const g = __g,
       r = {};
     svJanela.hidden = true;
-    g.S.tq = true;
-    aplicaToque();
     g.S.x = -1;
     g.S.z = 18;
     g.P.dead = 0;
     const z = g.S.z;
-    JOY.y = 1;
+    KD.s = true;
     for (let i = 0; i < 20; i++) g.step(0.05);
-    soltaJoy();
+    KD.s = false;
     r.joy = g.S.z > z + 1;
     g.S.x = 2;
     g.S.z = 8;
@@ -1562,8 +1541,6 @@ async function bot(p) {
       vende.length == 40 &&
       vende.every((x) => x.i && (isP(x.i) || (x.i.t <= 1 && reqS(x.i) <= reqS({ s: 'peito', t: 1, l: 0 }))));
     g.open('tudo');
-    g.S.tq = false;
-    aplicaToque();
     return r;
   });
   const n = await p.evaluate(() => {
@@ -1602,9 +1579,9 @@ async function bot(p) {
       g.P.dead = 0;
       g.S.hp = g.D.hp;
       limpaEfeitos();
-      JOY.y = 1;
+      KD.s = true;
       for (let i = 0; i < 20; i++) g.step(0.05);
-      soltaJoy();
+      KD.s = false;
       return g.S.z - 26;
     };
     g.S.eq.botas = g.mk('botas', 0, 5);
@@ -1654,7 +1631,7 @@ async function bot(p) {
     if (!new RegExp(re).test(d[0]) || !d[1]) sem.push(s + d);
   }
   ok('dica das habilidades e da esquiva ao passar o mouse', !sem.length, sem.join(' | '));
-  ok('analógico anda', t.joy);
+  ok('teclado anda', t.joy);
   /* painéis parados: nada muda de tamanho ou de lugar ao escolher itens e refinar */
   const menus = await p.evaluate(() => {
     const g = __g,
@@ -1705,18 +1682,14 @@ async function bot(p) {
   });
   ok('todo item ocupa 1 espaço: cabem 64', menus.um);
   ok('painéis não mudam de tamanho e os botões ficam parados', !menus.par.length, menus.par.join(' | '));
+  /* botão direito no item faz o que o painel pede, e nada de celular sobrou */
   const dois = await p.evaluate(() => {
     const g = __g,
       r = {},
-      toca = (i) => {
-        for (let n = 0; n < 2; n++) {
-          const b = document.querySelector(`#pn [data-i="${i.id}"]`);
-          b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
-          pdn = false;
-          dg = null;
-          b.click();
-        }
-      };
+      toca = (i) =>
+        document
+          .querySelector(`#pn [data-i="${i.id}"]`)
+          .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     g.S.inv = [g.mk('elmo', 0), g.mk('arma', 0), g.mk('anel', 0)];
     g.S.inv.forEach((i, n) => ((i.gx = n), (i.gy = 0)));
     g.S.eq = {};
@@ -1736,23 +1709,16 @@ async function bot(p) {
     toca(n);
     r.guarda = g.S.bau[0][0] == n;
     g.open('bau');
-    g.S.tq = true;
-    aplicaToque();
-    document.getElementById('bV2').click();
-    r.mochila = pan == 'mochila';
-    document.getElementById('bC2').click();
-    r.ficha = pan == 'ficha' && document.getElementById('pn').textContent.includes('Nível ' + g.S.lvl);
-    g.open('ficha');
-    g.S.tq = false;
-    aplicaToque();
+    r.sem =
+      !document.querySelector('#rap, #jy, #ta, #bR, [data-tq]') && !('tq' in limpaSave({ v: 3, tq: true }));
     return r;
   });
   ok(
-    'dois toques: equipa, tira, vende e guarda',
+    'botão direito: equipa, tira, vende e guarda',
     dois.equipa && dois.tira && dois.vende && dois.guarda,
     JSON.stringify(dois),
   );
-  ok('mochila e ficha com botão próprio no celular, ficha com nível', dois.mochila && dois.ficha);
+  ok('controles de celular removidos', dois.sem);
   ok('lojas só vendem até o Couro, sem joia nem cavalo, a preço normal', t.loja);
   if (await p.evaluate(() => BOTOES_NIVEL)) {
     await p.evaluate(() => {
@@ -1786,65 +1752,6 @@ async function bot(p) {
       );
     }),
   );
-  /* celular: letra de bom tamanho, tudo dentro do painel, e escolher item não muda nada de lugar */
-  const cel = [];
-  for (const [w, h] of [
-    [800, 360],
-    [360, 740],
-  ]) {
-    await p.setViewportSize({ width: w, height: h });
-    cel.push(
-      ...(await p.evaluate(() => {
-        const g = __g,
-          ruim = [];
-        g.S.tq = true;
-        aplicaToque();
-        [g.S.x, g.S.z] = [0, 6];
-        g.P.dead = 0;
-        for (const m of g.mobs) m.dead = 1e9;
-        for (const t of [
-          'ficha',
-          'mochila',
-          'auto',
-          'livro',
-          'viajar',
-          'missao',
-          'loja',
-          'tudo',
-          'forja',
-          'bau',
-        ]) {
-          [g.S.x, g.S.z] = [0, 6];
-          if (pan != t) g.open(t);
-          const med = () => {
-            const e = document.getElementById('pn').getBoundingClientRect(),
-              k = +(/scale\(([\d.]+)/.exec(document.getElementById('pi').style.transform)?.[1] || 1),
-              fora = [...document.querySelectorAll('#pi button, #pi .gr, #pi p')].filter((b) => {
-                const r = b.getBoundingClientRect();
-                return (
-                  r.height &&
-                  !b.closest('.inf') &&
-                  (r.bottom > e.bottom + 1 || r.right > e.right + 1 || r.left < e.left - 1)
-                );
-              }).length;
-            return [k, fora, e.bottom <= innerHeight + 1, Math.round(e.height)];
-          };
-          const a = med();
-          if (t == 'forja') fsel = g.S.inv[0]?.id;
-          else sel = g.S.inv[0]?.id;
-          show();
-          const b = med();
-          if (a[0] < 0.64 || a[1] || !a[2] || a.join() != b.join())
-            ruim.push(innerWidth + ' ' + t + ': ' + a + ' → ' + b);
-        }
-        g.open(pan);
-        g.S.tq = false;
-        aplicaToque();
-        return ruim;
-      })),
-    );
-  }
-  ok('painéis no celular: letra grande, tudo cabe e fica parado', !cel.length, cel.join(' | '));
   ok('sem erros na página', !erros.length, erros.join(' | '));
   await nav.close();
   process.exit(falhas ? 1 : 0);

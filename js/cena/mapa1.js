@@ -24,14 +24,22 @@ for (let c = 0; c < 4; c++) {
   for (let i = 0; i < 28; i++) o(TOWN, -TOWN + i, 1, 0);
   for (let i = 0; i < 8; i++) o(TOWN, TOWN, Math.cos(i * 0.19635), Math.sin(i * 0.19635));
 }
-const POND = [
-  [-15, 39, 4],
-  [35, -37, 4.5],
-  [-37, 16, 3],
-  /* lagos dos jacarés */
-  [-62, 27, 4.5],
-  [58, -48, 4.5],
-];
+/* cor de cada território, pintada em uma textura pequena: o filtro dela já mistura as divisas */
+const TINTA = (() => {
+  const n = 128,
+    d = new Uint8Array(n * n * 4);
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const c = TERR[terr(((i + 0.5) / n - 0.5) * HALF * 3, ((j + 0.5) / n - 0.5) * HALF * 3)].chao || [
+        1, 1, 1,
+      ];
+      d.set([...c.map((v) => v * 127), 255], (j * n + i) * 4);
+    }
+  const t = new T.DataTexture(d, n, n, T.RGBAFormat);
+  t.magFilter = t.minFilter = T.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+})();
 {
   const g = new T.PlaneGeometry(HALF * 3, HALF * 3, 1, 1);
   g.rotateX(-1.5708);
@@ -40,12 +48,13 @@ const POND = [
     s.uniforms.tD = { value: dirtT };
     s.uniforms.tC = { value: cobT };
     s.uniforms.tN = { value: noiT };
+    s.uniforms.tT = { value: TINTA };
     s.uniforms.uP = { value: POND.map((p) => V(...p)) };
     s.vertexShader =
       'varying vec2 vW;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position.xz;');
     s.fragmentShader =
-      'varying vec2 vW;uniform sampler2D tD,tC,tN;uniform vec3 uP[' +
+      'varying vec2 vW;uniform sampler2D tD,tC,tN,tT;uniform vec3 uP[' +
       POND.length +
       '];\n' +
       s.fragmentShader.replace(
@@ -54,7 +63,7 @@ const POND = [
 float n1=texture2D(tN,vW*.021).r,n2=texture2D(tN,vW*.13+.3).r,n3=texture2D(tN,vW*.55).r;
 vec3 g=mapTexelToLinear(texture2D(map,vW*.19)).rgb;g=mix(g,mapTexelToLinear(texture2D(map,vW.yx*.071+.37)).rgb,.42);
 g*=mix(vec3(.42,.55,.40),vec3(.86,.78,.55),smoothstep(.68,.9,n1+(n2-.8)*.4));
-vec3 d=mapTexelToLinear(texture2D(tD,vW*.17)).rgb*.9,c=mapTexelToLinear(texture2D(tC,vW*.145)).rgb*.86;
+vec3 ti=texture2D(tT,(vW+(n1-.8)*14.)/${(HALF * 3).toFixed(1)}+.5).rgb*2.;g*=ti;vec3 d=mapTexelToLinear(texture2D(tD,vW*.17)).rgb*.9*mix(vec3(1.),ti,.5),c=mapTexelToLinear(texture2D(tC,vW*.145)).rgb*.86;
 float e=(n2-.8)*2.6+(n3-.8)*1.6,pd=min(abs(vW.x+sin(vW.y*.12)*2.),abs(vW.y+sin(vW.x*.12)*2.));
 float wd=1.-smoothstep(1.5,2.5,pd+e);vec2 rq=abs(vW)-14.;float rd=length(max(rq,0.))+min(max(rq.x,rq.y),0.);wd=max(wd,1.-smoothstep(1.9,2.8,abs(rd-4.1)+e*.8));for(int i=0;i<${POND.length};i++)wd=max(wd,1.-smoothstep(uP[i].z+.2,uP[i].z+1.3,length(vW-uP[i].xy)+e));
 float b=max(abs(vW.x),abs(vW.y)),wc=1.-smoothstep(12.6,14.6,b+e*.9);
@@ -73,6 +82,7 @@ const OB = [],
   GR = [];
 /* repetidos em blocos de 28 x 28: cull() esconde os que a câmera não vê */
 const BLOCOS = [];
+const TFOLHA = TERR.map((t) => new T.Color(...(t.folha || [1, 1, 1])));
 const inst = (g, m, a, sh = true, cs) => {
   const cel = new Map(),
     k = new T.Color(),
@@ -92,6 +102,7 @@ const inst = (g, m, a, sh = true, cs) => {
       b.expandByPoint(V(e[0], 0, e[2]));
       if (cs) {
         k.copy(C(cs[i % cs.length])).multiplyScalar(0.85 + sr() * 0.35);
+        k.multiply(TFOLHA[terr(e[0], e[2])]);
         o.setColorAt(n, k);
       }
     });
@@ -107,6 +118,12 @@ const inst = (g, m, a, sh = true, cs) => {
     r.push(o);
   }
   return r;
+};
+/* enfeite parado em volta de um ponto: some quando a câmera não vê */
+const bloco = (g, x, z, r) => {
+  bakeFixo(g);
+  sc.add(g);
+  BLOCOS.push({ o: g, e: new T.Sphere(V(x, 1.5, z), r + 2) });
 };
 const fru = new T.Frustum(),
   fm4 = new T.Matrix4();
@@ -145,10 +162,6 @@ const leafy = (f) => {
 };
 const crown = (bl, n, s) =>
   leafy((Q) => {
-    if (LEVE) {
-      n = Math.ceil(n * 0.6);
-      s *= 1.25;
-    }
     for (const [x, y, z, r] of bl)
       for (let i = 0; i < n; i++) {
         const v = 1 - (2 * (i + 0.5)) / n,
@@ -364,31 +377,62 @@ const mossM = (cor = 'vec3(.10,.19,.035)*(.6+diffuseColor.g*1.6)') => {
     SPOT.every((s) => hy(s[1] - x, s[2] - z) > r) &&
     POND.every((s) => hy(s[0] - x, s[1] - z) > s[2] + 1.5) &&
     hy(x - MAMUTE[0], z - MAMUTE[1]) > 11 &&
+    CAMP.every(
+      (c) =>
+        hy(x - c.toca[0], z - c.toca[1]) > 14 &&
+        c.ninho.L.every((n) => hy(x - n[0], z - n[1]) > 4.5 + r * 0.3),
+    ) &&
     hy(x - BOCA.p[0], z - BOCA.p[1]) > 13;
   /* a quantidade acompanha o tamanho do mapa */
   const LD = HALF * 2 - 4,
     AREA = (HALF / 64) ** 2,
     BORDA = Math.round((130 * HALF) / 64),
     ARV = BORDA + Math.round(200 * AREA);
+  /* vegetação de cada território: q quanto cresce, e de que tipo (pedra, pinheiro 1, pinheiro 2, copa 1; o resto é copa 2) */
+  const VEG = [
+    { q: 0.8, k: [0.16, 0.3, 0.42, 0.72] },
+    { q: 0.62, k: [0.06, 0.1, 0.14, 0.52] },
+    { q: 1, k: [0.15, 0.58, 0.94, 0.97] },
+    { q: 0.22, k: [0.34, 0.34, 0.36, 0.72] },
+    { q: 0.3, k: [0.36, 0.36, 0.36, 0.58] },
+    { q: 1, k: [0.2, 0.5, 0.82, 0.92] },
+  ];
   while (n < ARV) {
     const e = n < BORDA,
       a = sr() * 6.283,
       x = e ? Math.cos(a) * (HALF + sr() * 12) * 1.12 : (sr() - 0.5) * LD,
       z = e ? Math.sin(a) * (HALF + sr() * 12) * 1.12 : (sr() - 0.5) * LD;
-    if (e ? SPOT.some((s) => hy(s[1] - x, s[2] - z) < 4.5) : !free(x, z, 3.2)) continue;
+    if (
+      e
+        ? SPOT.some((s) => hy(s[1] - x, s[2] - z) < 4.5) ||
+          CAMP.some((c) => hy(c.toca[0] - x, c.toca[1] - z) < 19) ||
+          POND.some((p) => hy(p[0] - x, p[1] - z) < p[2] + 2)
+        : !free(x, z, 3.2)
+    )
+      continue;
+    const ve = VEG[terr(x, z)] || VEG[5];
+    if (!e && sr() > ve.q) continue;
     n++;
     const s = 0.8 + sr() * 0.6,
       k = sr(),
       t = sr() * 6;
-    if (!e && k < 0.16) {
-      (k < 0.08 ? R1 : R2).push([x, s * 0.35, z, s * 2.2, s * 1.6, s * 1.9, t]);
+    if (!e && k < ve.k[0]) {
+      (k < ve.k[0] / 2 ? R1 : R2).push([x, s * 0.35, z, s * 2.2, s * 1.6, s * 1.9, t]);
       OB.push([x, z, s]);
       for (let i = 0; i < 3; i++)
         fe.push([x + (sr() - 0.5) * 3.4, 0, z + (sr() - 0.5) * 3.4, s * 0.7, s * 0.7, s * 0.7, sr() * 6]);
       continue;
     }
     OB.push([x, z, s * 0.5]);
-    (k < 0.36 ? P1 : k < 0.55 ? P2 : k < 0.8 ? A : B).push([x, 0, z, s, s * (0.9 + sr() * 0.25), s, t]);
+    (k < ve.k[1] ? P1 : k < ve.k[2] ? P2 : k < ve.k[3] ? A : B).push([
+      x,
+      0,
+      z,
+      s,
+      s * (0.9 + sr() * 0.25),
+      s,
+      t,
+    ]);
     if (sr() < 0.5) bu.push([x + (sr() - 0.5) * 3, 0.1, z + (sr() - 0.5) * 3, s * 0.8, s * 0.7, s * 0.8, t]);
   }
   for (let i = 0; i < 90 * AREA; i++) {
@@ -623,7 +667,8 @@ vec3 c=mix(vec3(.02,.13,.15),vec3(.10,.30,.24),smoothstep(.45,1.,r));c=mix(c,vec
   const ug = new T.Group(),
     rm = TM(rockT, 0.6);
   for (const [x, z, r] of POND) {
-    const w = new T.Mesh(new T.CircleGeometry(r, 48), wm);
+    const ug = new T.Group(),
+      w = new T.Mesh(new T.CircleGeometry(r, 48), wm);
     w.rotation.x = -1.571;
     w.position.set(x, 0.06, z);
     sc.add(w);
@@ -685,6 +730,7 @@ vec3 c=mix(vec3(.02,.13,.15),vec3(.10,.30,.24),smoothstep(.45,1.,r));c=mix(c,vec
             0.1,
           );
     }
+    bloco(ug, x, z, r);
   }
   // rio
   {
@@ -795,18 +841,20 @@ vec3 c=mix(vec3(.02,.13,.15),vec3(.10,.30,.24),smoothstep(.45,1.,r));c=mix(c,vec
   // troncos caídos (semente fixa: mesmo lugar em qualquer aparelho)
   sd = 4242;
   const lg = TM(barkT, 0.7);
-  for (let i = 0, k = 0; i < 16 && k < 400; k++) {
-    const x = (sr() - 0.5) * 110,
-      z = (sr() - 0.5) * 110;
+  for (let i = 0, k = 0; i < 34 && k < 900; k++) {
+    const x = (sr() - 0.5) * 210,
+      z = (sr() - 0.5) * 210;
     if (!free(x, z, 5) || OB.some((o) => hy(o[0] - x, o[1] - z) < o[2] + 1.8)) continue;
     i++;
     const a = sr() * 6.3,
-      o = grp(ug, x, 0, z);
+      tg = new T.Group(),
+      o = grp(tg, x, 0, z);
     o.rotation.y = a;
     add(o, 't', lg, 0, 0.36, 0, 0.7, 2.8, 0.7, 0, 0, 1.571);
     add(o, 'c', M(0xd9b27c), 1.41, 0.36, 0, 0.68, 0.03, 0.68, 0, 0, 1.571);
     fur(o, M(0x6f9a3c), 26, [0, 0.36, 0], [1.2, 0.34, 0.33], 0.12, 0.12, (x, y) => y > 0.5, 0);
     OB.push([x, z, 0.9]);
+    bloco(tg, x, z, 2);
   }
   bakeFixo(ug);
   ug.userData.fixo = true;

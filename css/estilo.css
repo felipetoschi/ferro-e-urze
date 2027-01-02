@@ -497,52 +497,6 @@ h2 {
   text-align: center;
   padding: 20px;
 }
-@media (max-width: 560px) {
-  #top h1 {
-    font-size: 24px;
-  }
-  #top p {
-    font-size: 14px;
-  }
-  #menu {
-    top: 100px;
-    width: 84px;
-  }
-  #menu button {
-    font-size: 13px;
-    padding: 2px;
-    min-height: 38px;
-    line-height: 1;
-  }
-  #sk button b {
-    font-size: 13px;
-  }
-  #tg {
-    top: 78px;
-    left: 12px;
-    transform: none;
-    width: 44vw;
-    text-align: left;
-  }
-  #hud {
-    grid-template-columns: 50px minmax(0, 1fr) 50px;
-    gap: 5px;
-    padding-inline: 6px;
-  }
-  .orb {
-    width: 50px;
-    height: 50px;
-    font-size: 13px;
-  }
-  #sk {
-    gap: 3px;
-  }
-  #sk button {
-    height: 52px;
-    font-size: 10px;
-    padding: 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -617,19 +571,6 @@ button.on {
 .det {
   background: #45342a;
 }
-@media (max-width: 560px) {
-  #sk button svg {
-    width: 22px;
-    height: 22px;
-  }
-  #sk button b {
-    font-size: 11px;
-    left: 2px;
-  }
-  #sk button {
-    height: 52px;
-  }
-}
 #hud {
   left: 0;
   right: 0;
@@ -703,6 +644,22 @@ button.on {
 #qst {
   color: #ffd76b;
 }
+#obj {
+  color: #c8f0a0;
+  max-width: 46ch;
+}
+/* painel de objetivos: altura fixa, para nada sair do lugar */
+.obj {
+  height: 62px;
+  overflow: hidden;
+  line-height: 1.25;
+  border-top: 1px solid var(--ln);
+  padding-top: 5px;
+}
+.obt {
+  height: 66px;
+  overflow: hidden;
+}
 #xy {
   position: fixed;
   right: 12px;
@@ -730,70 +687,6 @@ button.on {
   font-size: 13px;
   line-height: 1.1;
 }
-@media (pointer: coarse) {
-  #menu button {
-    min-height: 34px;
-  }
-}
-@media (max-width: 760px) {
-  #hud {
-    grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr) 46px;
-    gap: 3px 8px;
-    padding: 4px 6px;
-  }
-  #hp {
-    grid-area: 1/1/3/2;
-  }
-  #mp {
-    grid-area: 1/4/3/5;
-  }
-  #sk {
-    grid-area: 1/2/2/4;
-    gap: 3px;
-  }
-  #sk button {
-    flex: 1;
-    width: auto;
-    height: 38px;
-  }
-  .orb {
-    width: 46px;
-    height: 46px;
-    margin: 0;
-    font-size: 13px;
-  }
-  .hs .bar {
-    height: 5px;
-    margin: 1px 0 0;
-  }
-  #hud .hs {
-    font-size: 12px;
-    white-space: nowrap;
-    overflow: hidden;
-  }
-  #xt {
-    font-size: 12px;
-  }
-  #pn {
-    bottom: 82px;
-  }
-  #log {
-    bottom: 86px;
-  }
-  #xy {
-    top: 12px;
-    width: 84px;
-    font-size: 13px;
-  }
-  #menu {
-    top: 36px;
-    width: 84px;
-    margin: 0;
-  }
-  #menu button {
-    min-height: 32px;
-  }
-}
 #pn {
   overflow: hidden;
   touch-action: none;
@@ -818,17 +711,6 @@ button.on {
 }
 #pn .det {
   margin: 6px 0;
-}
-@media (max-width: 640px) {
-  .c2 {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-  }
-  #pn {
-    right: 6px;
-    width: calc(100% - 12px);
-    top: 6px;
-  }
 }
 #sv {
   position: fixed;
@@ -914,238 +796,6 @@ button.on {
   min-height: 34px;
   font-size: 14px;
 }
-#rap,
-#jy,
-#ta {
-  display: none;
-}
-/* modo toque */
-.tq #sk,
-.tq #menu {
-  display: none;
-}
-.tq #hud {
-  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 44px;
-  gap: 12px;
-  padding: 2px max(8px, env(safe-area-inset-right, 0px)) 2px max(8px, env(safe-area-inset-left, 0px));
-}
-.tq #hud > * {
-  grid-area: auto;
-}
-.tq .orb {
-  width: 44px;
-  height: 44px;
-  margin: -12px 0 0;
-  font-size: 13px;
-}
-.tq #xy {
-  top: 16px;
-  width: 84px;
-  font-size: 13px;
-}
-.tq #top h1 {
-  font-size: 22px;
-}
-.tq #top p {
-  font-size: 13px;
-  line-height: 1.25;
-}
-.tq #log {
-  bottom: auto;
-  top: 116px;
-  font-size: 14px;
-  max-width: 44vw;
-}
-.tq #tg {
-  top: 50px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 170px;
-  text-align: center;
-  font-size: 14px;
-}
-.tq #rap {
-  position: fixed;
-  top: 8px;
-  right: 104px;
-  display: flex;
-  gap: 5px;
-}
-#rap button {
-  min-height: 36px;
-  padding: 2px 9px;
-  font-size: 13px;
-}
-.tq.mn #menu {
-  display: grid;
-  z-index: 7;
-  top: 50px;
-  right: 104px;
-  height: auto;
-  margin: 0;
-  gap: 6px;
-  padding: 10px;
-  grid-auto-flow: row;
-  grid-template-rows: none;
-  grid-template-columns: repeat(2, 118px);
-  background: #211815;
-  border: 2px solid #b08a4a;
-  border-radius: 12px;
-  pointer-events: auto;
-}
-.tq.mn #menu button {
-  min-height: 40px;
-  font-size: 14px;
-}
-.tq #jy {
-  display: block;
-  position: fixed;
-  left: 0;
-  bottom: 44px;
-  width: 42vw;
-  height: min(46vh, 260px);
-  touch-action: none;
-}
-#jb {
-  position: absolute;
-  left: 84px;
-  top: calc(100% - 76px);
-  width: 112px;
-  height: 112px;
-  margin: -56px 0 0 -56px;
-  border-radius: 50%;
-  background: radial-gradient(#0000 40%, #1c130f88);
-  border: 3px solid #e8c98a88;
-  opacity: 0.75;
-}
-#jb.ap {
-  opacity: 1;
-}
-#jp {
-  position: absolute;
-  inset: 29px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 30%, #fff0d0, #b08a4a 60%, #5a4020);
-  box-shadow: 0 3px 8px #0009;
-}
-.tq #ta {
-  display: block;
-  position: fixed;
-  right: max(6px, env(safe-area-inset-right, 0px));
-  bottom: 46px;
-  width: 254px;
-  height: 190px;
-  pointer-events: none;
-}
-#ta button {
-  position: absolute;
-  pointer-events: auto;
-  touch-action: none;
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
-  min-height: 0;
-  padding: 0;
-  border: 2px solid #e8c98a;
-  background: radial-gradient(circle at 40% 30%, #6b5140e6, #231814e6);
-  overflow: hidden;
-}
-#ta button svg {
-  width: 62%;
-  height: 62%;
-  display: block;
-  margin: auto;
-}
-#ta button.ap {
-  background: radial-gradient(#ffd98a, #b08a4a);
-}
-#ta button.trav {
-  opacity: 0.4;
-}
-#ta u {
-  position: absolute;
-  inset: auto 0 0 0;
-  background: #000a;
-  height: 0;
-}
-#ta span {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  font-size: 13px;
-  line-height: 1;
-  text-shadow:
-    0 1px 2px #000,
-    0 0 3px #000;
-}
-#ta .atk {
-  width: 82px;
-  height: 82px;
-  right: 4px;
-  bottom: 4px;
-}
-#ta .h1 {
-  right: 94px;
-  bottom: 2px;
-}
-#ta .h2 {
-  right: 90px;
-  bottom: 58px;
-}
-#ta .h3 {
-  right: 46px;
-  bottom: 92px;
-}
-#ta .h4 {
-  right: -2px;
-  bottom: 138px;
-}
-#ta .peg {
-  right: 150px;
-  bottom: 2px;
-}
-#ta .rol {
-  right: 202px;
-  bottom: 2px;
-}
-#ta .vid {
-  right: 146px;
-  bottom: 58px;
-}
-#ta .man {
-  right: 102px;
-  bottom: 114px;
-}
-#ta .vol {
-  right: 54px;
-  bottom: 146px;
-  width: 42px;
-  height: 42px;
-}
-@media (max-width: 560px) {
-  #ta .rol {
-    right: 158px;
-    bottom: 112px;
-  }
-  .tq #rap {
-    top: auto;
-    bottom: 50vh;
-    right: 8px;
-    flex-direction: column;
-  }
-  .tq.mn #menu {
-    top: 130px;
-    right: 90px;
-    grid-template-columns: repeat(2, 108px);
-  }
-  .tq #jy {
-    width: 38vw;
-  }
-  #jb {
-    left: 70px;
-  }
-}
 .abas button {
   flex: 1 1 auto;
   font-size: 13px;
@@ -1202,21 +852,8 @@ button.on {
 .zer {
   height: 48px;
 }
-@media (max-width: 640px) {
-  .zer {
-    height: 66px;
-  }
-}
 #pn[data-p='tudo'] .abas {
   grid-template-columns: repeat(4, 1fr);
-}
-@media (max-width: 660px) and (min-width: 561px) {
-  .tq #rap {
-    gap: 3px;
-  }
-  .tq #rap button {
-    padding-inline: 5px;
-  }
 }
 #pn .inf .det p {
   margin: 2px 0;
@@ -1286,134 +923,4 @@ button.on {
 .lvr s {
   text-decoration: none;
   opacity: 0.22;
-}
-/* painéis no celular: tela inteira, por cima da barra */
-.tq #pn {
-  top: 3px;
-  left: 6px;
-  right: 6px;
-  width: auto;
-  padding: 10px 12px;
-  z-index: 8;
-}
-.tq #pi {
-  transform-origin: 0 0;
-}
-.tq #tip {
-  z-index: 9;
-}
-/* deitado: três colunas */
-.bx .c2 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-.bx #pn .inf,
-.bx [data-p] .inf {
-  height: 290px;
-}
-.bx .bts {
-  height: auto;
-  min-height: 40px;
-  flex-wrap: wrap;
-}
-.bx [data-p='mochila'] .bts,
-.bx [data-p='forja'] .bts + .bts {
-  height: 84px;
-}
-.bx [data-p='forja'] .bts:not(.bts + .bts) {
-  height: 40px;
-}
-.bx [data-p='ficha'] .c2,
-.bx [data-p='auto'] .c2,
-.bx [data-p='livro'] .c2,
-.bx [data-p='viajar'] .c2,
-.bx [data-p='missao'] .c2 {
-  display: block;
-  columns: 3;
-  column-gap: 18px;
-}
-.bx [data-p='ficha'] .c2 > div,
-.bx [data-p='auto'] .c2 > div,
-.bx [data-p='livro'] .c2 > div,
-.bx [data-p='viajar'] .c2 > div,
-.bx [data-p='missao'] .c2 > div {
-  display: contents;
-}
-.bx .c2 > div > * {
-  break-inside: avoid;
-}
-.bx .c2 h2 {
-  break-after: avoid;
-}
-.bx #pn[data-p='missao'] .c2 {
-  min-height: 0;
-  height: 330px;
-  column-fill: auto;
-}
-.bx #pn[data-p='missao'] .mat {
-  height: auto;
-  min-height: 112px;
-}
-/* a mochila é quadrada: sem limite, ela cresceria junto com a largura e nada caberia */
-.tq .gr {
-  width: min(100%, 320px);
-  margin-inline: auto;
-}
-.tq [data-p='bau'] .gr {
-  width: 290px;
-}
-.bx [data-p] .gr {
-  width: 264px;
-}
-.bx [data-p='mochila'] .c2,
-.bx [data-p='forja'] .c2,
-.bx [data-p='loja'] .c2,
-.bx [data-p='tudo'] .c2 {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 264px;
-}
-.bx [data-p='bau'] .c2 {
-  grid-template-columns: 264px minmax(0, 1fr) 264px;
-}
-.tq #eq {
-  grid-template-columns: repeat(8, 1fr);
-}
-.tq #pn .lvt {
-  height: auto;
-}
-.bx #pn[data-p='missao'] .abas button {
-  font-size: 12px;
-  padding-inline: 1px;
-}
-.bx .pag {
-  display: none;
-}
-.bx #eq button {
-  height: 44px;
-}
-.hab button {
-  padding-inline: 8px;
-  font-size: 14px;
-}
-/* quinta e sexta habilidades no toque */
-#ta .h5 {
-  right: 198px;
-  bottom: 58px;
-}
-#ta .h6 {
-  right: 156px;
-  bottom: 114px;
-}
-@media (max-width: 560px) {
-  #ta .h5 {
-    right: -2px;
-    bottom: 194px;
-  }
-  #ta .h6 {
-    right: 52px;
-    bottom: 194px;
-  }
-}
-/* Livro no celular em pé: 25 bichos em uma coluna */
-.tq:not(.bx) .lvr {
-  height: 33px;
 }

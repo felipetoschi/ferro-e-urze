@@ -4,11 +4,11 @@ const path = require('path');
 const vm = require('vm');
 
 const raiz = path.join(__dirname, '..');
-const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/serra', 'dados/missoes', 'dados/drop', 'dados/musicas', 'dados/golpes', 'dados/livro', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
+const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/territorios', 'dados/mapa1', 'dados/caverna', 'dados/serra', 'dados/missoes', 'dados/drop', 'dados/musicas', 'dados/golpes', 'dados/livro', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, SPOTS, ALCE, PASSO, ALTURA, trechoSer, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, queda, MAO, ALFA, LIVROQ, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, TERR, CAMP, CRIA, VOLTA, PESO, FRAGS, terr, SPOTS, ALCE, PASSO, ALTURA, trechoSer, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, queda, MAO, ALFA, LIVROQ, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const xy = (x, z) => `X ${x + J.HALF}, Y ${z + J.HALF}`;
@@ -36,13 +36,15 @@ const dano = (m) => {
 const salaDe = (i) => { const s = J.SPOTC.find((s) => s[0] == i); return J.TRECHO[s ? J.trecho(s[2], s[1]) : 3][0]; };
 const altDe = (i) => J.ALTURA[J.trechoSer((J.SPOTS.find((s) => s[0] == i) || [0, 0, J.ALCE.z])[2])][0];
 const nivCav = (i) => { const l = [...J.SPOTC, ...J.SPOTS].filter((s) => s[0] == i).map((s) => s[3]); return `${Math.min(...l)} a ${Math.max(...l)}`; };
+const casaDe = (i) => { const s = SPOT.find((s) => s[0] == i); return J.terr(s[1], s[2]); };
+const nivFlo = (i) => { const l = SPOT.filter((s) => s[0] == i).map((s) => s[3] || MOB[i].l); if (!l.length) return MOB[i].l; const a = Math.min(...l), b = Math.max(...l); return a == b ? a : `${a} a ${b}`; };
 const mobs = MOB.map((m, i) => [
-  m.n, (m.cav || m.ser) && !m.boss ? nivCav(i) : m.l, n(J.mhp(m) * (m.gd == 1 ? 4 : 1)), dano(m),
-  n(J.mxp(m.l) * (chefe(m) ? 25 : m.gd == 1 ? 5 : 1)),
+  m.n, (m.cav || m.ser) && !m.boss ? nivCav(i) : nivFlo(i), n(J.mhp(m) * (m.gd == 1 ? 4 : 1)), dano(m),
+  n(J.mxp(m.l) * (chefe(m) ? (m.ter ? 12 : 25) : m.gd == 1 ? 5 : 1)),
   n((5 + m.l * 5) * (m.mo || 1) * (chefe(m) ? 20 : m.gd == 1 ? 6 : 1)),
   m.ag ? 'Ataca primeiro' : 'Passivo',
   m.rg ? `À distância (${v(m.rg)})` : 'Perto',
-  m.gd ? 'Invasão' : m.cav ? 'Caverna, ' + salaDe(i).toLowerCase() : m.ser ? 'Serra, ' + altDe(i).toLowerCase() : m.boss ? xy(...J.MAMUTE) : SPOT.filter((s) => s[0] == i).map((s) => xy(s[1], s[2])).join('<br>'),
+  m.gd ? 'Invasão' : m.cav ? 'Caverna, ' + salaDe(i).toLowerCase() : m.ser ? 'Serra, ' + altDe(i).toLowerCase() : m.ter ? 'Toca, ' + xy(...J.CAMP.find((c) => c.chefe == i).toca) : m.boss ? xy(...J.MAMUTE) : J.TERR[casaDe(i)].n + ', ' + SPOT.filter((s) => s[0] == i).length + ' lugares',
 ]);
 
 /* rankings: do mais fraco ao mais forte */
@@ -74,7 +76,7 @@ const md = `# Ferro e Urze: tudo sobre o jogo
 9. [Joias e refino](#9-joias-e-refino)
 10. [Loja](#10-loja)
 11. [Mapa](#11-mapa)
-12. [Automático](#12-automático)
+12. [Territórios e campanha](#12-territórios-e-campanha)
 13. [Como expandir](#13-como-expandir)
 14. [Missões](#14-missões)
 
@@ -97,16 +99,12 @@ ${tab(['Tecla', 'Ação'], [
   ['1 a 6', 'Usar habilidade, na direção do monstro selecionado ou do mouse'],
   ['Q / R / T', 'Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila'],
   ['Espaço', 'Pegar o item mais próximo, até 16 de distância'],
-  ['Dois toques no item (celular)', 'O mesmo que o botão direito: equipa, usa, vende ou guarda, conforme o painel'],
   ['E', `Esquivar: rolamento de ${v(J.ROLA.dist)} de distância na direção das teclas. Gasta ${J.ROLA.ag} de vigor, recarrega em ${v(J.ROLA.cd)} s, e nada acerta durante ele`],
   ['H', 'Montar e desmontar do cavalo'],
-  ['Z / P', 'Ligar o automático / salvar a posição dele'],
-  ['C / V / X / L', 'Ficha / mochila / ajustes / Livro de caça'],
+  ['C / V / X / L / O', 'Ficha / mochila / ajustes / Livro de caça / objetivos'],
   ['M / N / B / F', 'Mover para uma área / efeitos sonoros / música / tela cheia'],
   ['Roda do mouse', 'Zoom, sempre perto: 3 voltas do mais perto ao limite'],
 ])}
-
-**No celular:** tocar no monstro ataca, e segurar o dedo em uma habilidade mostra o que ela faz. Analógico à esquerda e botões à direita (atacar, 6 habilidades, esquivar, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
 
 O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
 
@@ -145,13 +143,11 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 **Experiência**
 
 - Para subir: (6 + nível × 0,7) × (10 + nível² × 1,2).
-- Por monstro comum: 10 + nível² × 1,2.
+- Por monstro comum: (10 + nível² × 1,2) × ${v(J.MAO)}. A chance de joia também é × ${v(J.MAO)}.
 
 ${tab(['Nível', 'Exp para o próximo'], [1, 5, 10, 15, 20, 30, 40, 49].map((l) => [l, n(J.need(l))]))}
 
 **Reset:** volta ao nível 1 com os atributos iniciais e recebe 100 pontos × número de resets. Fica com itens, joias, moedas, baú e Livro de caça. Cada reset, até o ${J.MUNDO.max}º, deixa os monstros com +${pct(J.MUNDO.vida)} de vida e +${pct(J.MUNDO.dano)} de dano, e aumenta em ${pct(J.MUNDO.premio)} as moedas e as chances de item, relíquia e joia. A experiência fica igual.
-
-**Caçar na mão:** com o automático desligado, a experiência e a chance de joia são ${pct(J.MAO - 1)} maiores.
 
 **Livro de caça:** abates dão até 3 estrelas por bicho: ${J.LIVROQ.comum.join(', ')} abates nos comuns e ${J.LIVROQ.raro.join(', ')} nos chefes e dourados. Cada estrela dá um bônus permanente, conforme o bicho: ${J.BONUS.map((b) => `+${pct(b.p)} de ${b.n}`).join(', ')}. Abre com L ou pelo botão na Ficha.
 
@@ -170,7 +166,7 @@ O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são
 
 ${tab(['Monstro', 'Nível', 'Vida', 'Dano', 'Exp', 'Moedas', 'Atitude', 'Alcance', 'Lugares'], mobs)}
 
-- **Lugares:** são ${SPOT.length} monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
+- **Lugares:** são ${SPOT.length} monstros na floresta, cada um no território da sua família. Renascem perto do seu ponto em 5 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
 - **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
 - **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
 - **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
@@ -184,7 +180,7 @@ ${tab(['Monstro', 'Golpe', 'O que faz', 'Aviso', 'Dano'], MOB.flatMap((m) => [].
 - **Cobra Verde:** o cuspe envenena por 3 segundos. **Morcego Gigante:** recupera ${pct(MOB[11].su)} da vida quando morde. **Lobo Cinzento e Lobo Branco:** quando um entra em luta, uiva e chama os outros a até ${J.MATILHA} de distância.
 - **Veneno:** tira ${pc1(J.VENENO)} da vida máxima por segundo, mas nunca mata. **Teia:** metade da velocidade; esquivar solta. **Enfraquecido:** −${pct(1 - J.FRACO)} de dano. **Derrubado:** não anda nem ataca. O efeito ativo aparece no canto de cima.
 
-**Animal Alfa:** cada vez que um bicho comum renasce, há ${pct(J.ALFA.p)} de chance de vir Alfa: maior, com anel dourado no chão, ${J.ALFA.vida} vezes a vida e ${v(J.ALFA.dano)} vez o dano. O lugar dele aparece nas mensagens. Dá ${J.ALFA.exp} vezes a experiência, ${J.ALFA.ouro} vezes as moedas, 1 item com refino de missão (${pct(J.ALFA.rel)} de chance de relíquia) e 1 joia. O automático só procura um Alfa de nível menor que o seu.
+**Animal Alfa:** cada vez que um bicho comum renasce, há ${pct(J.ALFA.p)} de chance de vir Alfa: maior, com anel dourado no chão, ${J.ALFA.vida} vezes a vida e ${v(J.ALFA.dano)} vez o dano. O lugar dele aparece nas mensagens. Dá ${J.ALFA.exp} vezes a experiência, ${J.ALFA.ouro} vezes as moedas, 1 item com refino de missão (${pct(J.ALFA.rel)} de chance de relíquia) e 1 joia.
 
 ## 6. Drop
 
@@ -260,7 +256,7 @@ ${tab(['Item', 'Vida', 'Mana', 'Preço da vida ou da mana'], J.POTV.map((p, i) =
 
 Até 100 por espaço. Intervalo de meio segundo entre um uso e outro.
 
-**Atalhos Q, R e T:** o primeiro de cada tipo que entra na mochila vai sozinho para o seu atalho (cura no Q, mana no R, pergaminho no T). Para trocar, arraste o item da mochila até a barra, ou clique nele e escolha Q, R ou T. Para tirar, botão direito no atalho, ou clique de novo na letra. Atalho esvaziado por você não volta a encher sozinho. Se o item do atalho acabar, ele usa outro do mesmo tipo até você repor. O automático não depende dos atalhos: usa sempre a maior poção.
+**Atalhos Q, R e T:** o primeiro de cada tipo que entra na mochila vai sozinho para o seu atalho (cura no Q, mana no R, pergaminho no T). Para trocar, arraste o item da mochila até a barra, ou clique nele e escolha Q, R ou T. Para tirar, botão direito no atalho, ou clique de novo na letra. Atalho esvaziado por você não volta a encher sozinho. Se o item do atalho acabar, ele usa outro do mesmo tipo até você repor.
 
 ## 8. Ranking de itens
 
@@ -318,7 +314,7 @@ ${emTeste ? '> **Modo de teste ligado:** no jogo, lojas, Mover e refino cobram 1
 
 ${tab(['Produto', 'Preço'], loja1.map((p) => [produto(p), n(p.c)]))}
 
-**Cavalo:** não se vende e não cai de monstro. É o prêmio de uma missão do Bento, no nível 15 (veja Missões). H monta e desmonta (no celular, no Menu). Anda ${Math.round((CAVALO.vel - 1) * 100)}% mais rápido; atacar, usar habilidade ou cair desmonta.
+**Cavalo:** não se vende e não cai de monstro. É o prêmio de uma missão do Bento, no nível 15 (veja Missões). H monta e desmonta. Anda ${Math.round((CAVALO.vel - 1) * 100)}% mais rápido; atacar, usar habilidade ou cair desmonta.
 
 **Nina, a colecionadora** (vila, perto da saída sul): vende armas, armaduras e acessórios. As duas lojas só vendem até a armadura de Couro e a arma do mesmo nível, a de Madeira. Joias só vêm de monstros e missões.
 
@@ -332,17 +328,29 @@ ${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto
 
 - As coordenadas X e Y vão de 0 a ${J.HALF * 2}, e a vila fica no centro (${J.HALF}, ${J.HALF}). Não há mapa na tela: só as coordenadas, no canto de cima.
 - A vila é área segura e recupera vida e mana. O rio só se atravessa pelas 4 pontes.
-- **Mover (M):** ir para a vila é grátis. Ir a uma área custa nível do monstro × 15 moedas e pede até 3 níveis abaixo dele.
+- **Mover (M):** ir para a vila é grátis. Ir à entrada de um território custa 15 moedas × o nível mais baixo de lá, e pede até 2 níveis abaixo dele.
+- Nada é pego sozinho, nem moeda: clique no item, ou aperte Espaço.
 
-## 12. Automático
+## 12. Territórios e campanha
 
-- **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
-- Andar ou atacar não desliga: ele espera e retoma.
-- Usa Meia-lua, Rodopio, Salto, Brado e Onda de Corte (cada uma liga e desliga em Ajustes), e não procura monstros mais de 4 níveis acima do seu. O Mamute ele caça do nível 12 em diante; o Verme de Pedra, nunca. Se um chefe atacar, ele revida.
-- **Esquiva:** rola para fora dos avisos no chão, se tiver vigor. Dá para desligar em Ajustes.
-- **Caverna:** se o ponto de caça for lá dentro, ele entra e sai pela porta sozinho.
-- **Pegar o que cai:** Nada; Só o que vale (moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados); ou Tudo. Com o automático desligado nada é pego sozinho, nem moeda: clique no item, aperte Espaço ou use o botão da mão.
-- Sem poção de vida, vai à vila, compra e volta, se a opção estiver ligada e houver moedas.
+O mundo é dividido em ${J.TERR.length} territórios, cada um de uma família de bichos.
+
+${tab(['Território', 'Família', 'Nível', 'Entrada', 'Campanha'], J.TERR.map((t, i) => { const c = J.CAMP.find((c) => c.i == i); return [t.n, t.b, t.nv.join(' a '), t.ent ? xy(...t.ent) : xy(...(i == 6 ? J.BOCA : J.PASSO).p.map(Math.round)), c ? MOB[c.chefe].n : 'em uma próxima versão']; }))}
+
+**Objetivo do jogo:** juntar os ${J.FRAGS} fragmentos, um de cada território, para abrir o portão do último chefe. O portão ainda não existe nesta versão.
+
+Em cada território, na ordem e sem precisar aceitar com ninguém:
+
+1. **Caçar** os bichos da família.
+2. **Destruir os ninhos.** Atacado, o ninho solta ${J.CRIA.q} crias a cada ${J.CRIA.cada} segundos, até ${J.CRIA.max} vivas. Cria dá experiência, mas não larga nada. Quem se afasta encontra o ninho inteiro de novo; o que já caiu fica caído.
+3. **Vencer a guarda** na toca do chefe. Cair ou fugir faz a guarda voltar inteira.
+4. **Derrotar o chefe**, que só aparece depois disso, e pegar o fragmento. O fragmento não some do chão e fica salvo.
+
+${tab(['Território', 'Caça', 'Ninhos', 'Guarda', 'Chefe', 'Toca'], J.CAMP.map((c) => [J.TERR[c.i].n, c.caca, c.ninho.L.map((l) => xy(...l)).join('<br>'), `${c.guarda.q}× ${c.guarda.n}, nível ${c.guarda.l}`, `${MOB[c.chefe].n}, nível ${MOB[c.chefe].l}`, xy(...c.toca)]))}
+
+- **Prêmio das três primeiras missões:** ${J.CAMP.map((c) => `${n(c.o)}, ${n(c.o * 2)} e ${n(c.o * 3)} moedas em ${J.TERR[c.i].n}`).join('; ')}, mais 1 ${GEM.t.n} cada.
+- **Chefes:** a mordida é fraca, mas os golpes com aviso no chão valem ${J.PESO} vezes mais. Com metade da vida, e de novo com um quarto, entram em fúria: chamam crias e atacam mais vezes. Dão 1 relíquia garantida e joias, e voltam ${J.VOLTA} minutos depois.
+- O próximo passo aparece no canto de cima, e o painel **Objetivos (O)** mostra todos os territórios.
 
 ## 13. Como expandir
 
@@ -360,7 +368,7 @@ ${tab(['Quero mudar', 'Arquivo'], [
   ['Golpes especiais e esquiva', '`js/dados/golpes.js` e `js/jogo/golpes.js`'],
   ['Chances de joia e de refino do drop', '`js/dados/drop.js`'],
   ['Sons e músicas', '`js/dados/sons.js`, `js/dados/musicas.js` e `sons/`'],
-  ['Automático', '`js/jogo/automatico.js`'],
+  ['Territórios, missões deles e chefes', '`js/dados/territorios.js`, `js/jogo/campanha.js` e `js/cena/territorios.js`'],
   ['Caverna: salas, monstros, portas e chefe', '`js/dados/caverna.js`, `js/jogo/caverna.js` e `js/cena/caverna.js`'],
   ['Missões', '`js/dados/missoes.js` e `js/jogo/missoes.js`'],
   ['Cenário', '`js/cena/mapa1.js`'],
@@ -404,7 +412,7 @@ ${tab(['Trecho', 'Monstro', 'Nível', 'Quantos', 'O que cai'], [
 - **Verme de Pedra:** anda por baixo da terra e sai para morder. A cada ${J.TREMOR.cada} segundos marca um círculo vermelho onde você está; ${v(J.TREMOR.aviso)} segundo depois o chão treme e tira ${pct(J.TREMOR.dano)} da sua vida máxima, sem contar defesa nem esquiva. Saia do círculo. Com menos da metade da vida, ele marca 3 círculos de uma vez.
 - **Volta do chefe:** ${J.VERME.min} minutos no relógio, mesmo com o jogo fechado. O tempo aparece no canto, na sala 3 e no covil.
 - **Sala 4:** fica a leste da sala 3, sem passar pelo chefe.
-- **Veios de minério:** são ${J.VEIO.length}, rente às paredes, com pepitas douradas. Fique parado ao lado por ${v(J.MINA.seg)} segundos, sem monstro bravo por perto, para quebrar. Cada um dá cerca de ${[0, 1, 2].map((k) => J.MINA.ped[k]).join(', ')} ou ${J.MINA.ped[4]} pedaços (salas 1, 2, 3 e 4), com ${pct(J.MINA.joia)} de chance de uma joia, e volta em ${J.MINA.min} minutos. O automático não quebra veio.
+- **Veios de minério:** são ${J.VEIO.length}, rente às paredes, com pepitas douradas. Fique parado ao lado por ${v(J.MINA.seg)} segundos, sem monstro bravo por perto, para quebrar. Cada um dá cerca de ${[0, 1, 2].map((k) => J.MINA.ped[k]).join(', ')} ou ${J.MINA.ped[4]} pedaços (salas 1, 2, 3 e 4), com ${pct(J.MINA.joia)} de chance de uma joia, e volta em ${J.MINA.min} minutos.
 - Morrer na caverna leva de volta à vila.
 
 ## 16. Serra Nevada
@@ -418,7 +426,7 @@ ${tab(['Trecho', 'Monstro', 'Nível', 'Quantos', 'Ataca primeiro'], [
 
 - **Caverna ou serra:** vida e dano seguem a mesma conta da caverna. A serra dá ${v(MOB[19].mo)} vez as moedas e ${v(MOB[19].it)} vez a chance de item; a caverna dá até 4 vezes a chance de Soul e Life e tem os veios.
 - **Lagos gelados:** dá para andar por cima.
-- **Alce Ancestral:** marca o chão onde você está e gela, deixando lento por 3 segundos; de longe, corre em linha reta. Solta Titânio e relíquia garantidos, 3 Chaos e, às vezes, o Elmo da Galhada. Volta ${J.ALCE.min} minutos depois. O automático procura por ele do nível ${MOB[J.ALCE.m].l - 3} em diante.
+- **Alce Ancestral:** marca o chão onde você está e gela, deixando lento por 3 segundos; de longe, corre em linha reta. Solta Titânio e relíquia garantidos, 3 Chaos e, às vezes, o Elmo da Galhada. Volta ${J.ALCE.min} minutos depois.
 `;
 fs.mkdirSync(path.join(raiz, 'docs'), { recursive: true });
 fs.writeFileSync(path.join(raiz, 'docs', 'JOGO.md'), md);

@@ -75,8 +75,6 @@ function draw(dt) {
     sun.position.set(a - 27, 36, b + 15);
     sun.target.position.set(a, 0, b);
   }
-  fxM.visible = !!(S.au.fix && S.fx);
-  if (fxM.visible) fxM.position.set(S.fx[0], 0.1, S.fx[1]);
   trailUp();
   paint(dt);
   if (pan == 'mochila') prev();

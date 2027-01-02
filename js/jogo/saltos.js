@@ -48,23 +48,21 @@ function passoSalto() {
 function soltaCorte(k, mu) {
   P.act = { k: 7, t: 0, d: 0.34 };
   const c = { x: S.x, z: S.z, a: P.rot, l: k.rg, r: k.r, mu, hs: new Set() };
-  if (!segundoPlano()) {
-    c.m = new T.Mesh(
-      arcG,
-      BM({
-        color: 0x8ff0de,
-        vertexColors: true,
-        blending: T.AdditiveBlending,
-        transparent: true,
-        side: 2,
-        depthWrite: false,
-      }),
-    );
-    c.m.rotation.y = P.rot - 1.571;
-    c.m.scale.set(2.3, 1, 2.3);
-    c.m.position.set(c.x, 1, c.z);
-    sc.add(c.m);
-  }
+  c.m = new T.Mesh(
+    arcG,
+    BM({
+      color: 0x8ff0de,
+      vertexColors: true,
+      blending: T.AdditiveBlending,
+      transparent: true,
+      side: 2,
+      depthWrite: false,
+    }),
+  );
+  c.m.rotation.y = P.rot - 1.571;
+  c.m.scale.set(2.3, 1, 2.3);
+  c.m.position.set(c.x, 1, c.z);
+  sc.add(c.m);
   P.cortes.push(c);
   toca('meialua', { r: 0.75, v: 1.2 }) || snd(500, 0.25, 'sawtooth', 0.06, 1400);
 }

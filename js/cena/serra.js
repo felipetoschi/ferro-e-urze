@@ -40,7 +40,7 @@ let neve;
     blot(x, n, 900, ['#ffffff', '#c3d2e0'], 0.6, 2.2, 0.6);
   });
   /* relevo: chão e encosta. Onde é íngreme aparece a pedra */
-  const Q = LEVE ? 1.5 : 1,
+  const Q = 1,
     X0 = -76,
     Z0 = -88,
     nx = Math.ceil(152 / Q),
@@ -165,7 +165,7 @@ let neve;
     }
   }
   /* na encosta, só enfeite */
-  for (let n = 0, i = 0; n < (LEVE ? 90 : 170) && i < 9000; i++) {
+  for (let n = 0, i = 0; n < 170 && i < 9000; i++) {
     const x = (sr() - 0.5) * 144,
       z = (sr() - 0.5) * 168,
       d = serD(x, z);
@@ -247,7 +247,7 @@ let neve;
   seg.add(bakeFixo(fix));
   /* neve caindo em volta do jogador */
   const g = new T.BufferGeometry(),
-    a = new Float32Array((LEVE ? 350 : 800) * 3).map((_, i) => sr() * (i % 3 == 1 ? 14 : 50));
+    a = new Float32Array(800 * 3).map((_, i) => sr() * (i % 3 == 1 ? 14 : 50));
   g.setAttribute('position', new T.BufferAttribute(a, 3));
   neve = new T.Points(
     g,

@@ -2,7 +2,7 @@
    Paga mais moedas e itens; a caverna paga mais joias. Tudo aqui usa a coordenada local da serra (sem o SERX) */
 const SERX = -300,
   /* portas: p onde pisa para passar, s onde aparece do outro lado */
-  PASSO = { p: [-75.5, 0.6], s: [-70.5, 0.6] },
+  PASSO = { p: [-123.5, 0.6], s: [-118.5, 0.6] },
   DESCE = { p: [0, 67], s: [0, 61.5] };
 const naSer = (x) => x < SERX / 2,
   /* 0 floresta, 1 caverna, 2 serra */

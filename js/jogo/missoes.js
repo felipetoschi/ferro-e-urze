@@ -59,7 +59,7 @@ function recebeMissao() {
   if (missao().cav) {
     S.cav = true;
     S.ms = null;
-    msg = '<p class="ok">O cavalo é seu. H monta e desmonta; no celular, pelo Menu.</p>';
+    msg = '<p class="ok">O cavalo é seu. H monta e desmonta.</p>';
     big('Você ganhou um cavalo!');
     toca('premio') || chord([500, 700, 900, 1200]);
     return upd();

@@ -31,9 +31,11 @@ function start(d) {
       ...b,
       ...o,
       gem: { ...b.gem, ...o.gem },
-      au: { ...b.au, ...o.au, pg: pegaSave(o.au) },
+      cp: cpSave(o.cp),
       ...musSave(o),
     };
+    /* até a v2.9 havia automático e controles de toque: o que eles guardavam sai do save */
+    for (const k of ['au', 'fx', 'an', 'tq']) delete S[k];
     if (S.pot) {
       const q = S.pot;
       delete S.pot;
@@ -54,8 +56,8 @@ function start(d) {
     S.x = 0;
     S.z = 6;
   }
-  setQ(S.q === undefined ? (matchMedia('(pointer:coarse)').matches ? 1 : 2) : S.q);
-  for (const [t, x, z] of SPOT) spawn(t, x, z);
+  setQ(S.q ?? 2);
+  for (const [t, x, z, l] of SPOT) spawn(t, x, z, l);
   spawn(8, ...MAMUTE);
   for (const [t, x, z, l] of SPOTC) spawn(t, x + CAVX, z, l);
   for (const [t, x, z, l] of SPOTS) spawn(t, x + SERX, z, l);
@@ -64,7 +66,6 @@ function start(d) {
   arrumaVerme();
   arrumaVeios();
   relevo();
-  aplicaToque();
   calc();
   S.hp = Math.max(1, S.hp);
   upd();
@@ -74,7 +75,7 @@ function start(d) {
       'Botão esquerdo: andar, selecionar e pegar. Botão direito: atacar. Também dá para andar com WASD e usar as habilidades com 1 a 6.',
     );
     log(
-      'As aranhas ficam em volta da vila. Quanto mais longe, mais fortes os animais. Lobos, onças, leões e ursos atacam primeiro.',
+      'O mapa é dividido em territórios. O primeiro são as Teias, em volta da vila. Veja o que fazer em Objetivos (O).',
     );
     log('Junte as primeiras moedas caçando e compre o resto na vila.');
   }
@@ -101,50 +102,9 @@ function start(d) {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
-  let hl = 0;
-  const bg = () => {
-    if (!document.hidden) {
-      hl = 0;
-      fast = false;
-      return;
-    }
-    const n = performance.now();
-    if (!hl) {
-      hl = n;
-      return;
-    }
-    let t = Math.min(120, (n - hl) / 1000);
-    hl = n;
-    if (!P.auto) return;
-    fast = true;
-    for (; t > 0; t -= 0.05) {
-      tm += 0.05;
-      step(0.05);
-      for (let i = fx.length; i--;) {
-        const f = fx[i];
-        f.t += 0.05;
-        if (f.t >= f.life) {
-          if (f.sh) hitP(f.sh);
-          sc.remove(f.m);
-          f.sh || f.m.material.dispose();
-          fx.splice(i, 1);
-        }
-      }
-    }
-    fast = false;
-    ui();
-  };
-  try {
-    const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),500)'])));
-    w.onmessage = bg;
-    w.onerror = () => setInterval(bg, 1000);
-  } catch (_) {
-    setInterval(bg, 1000);
-  }
 }
 window.__g = {
   invade,
-  savePos,
   KD,
   cx,
   setQ,
@@ -165,7 +125,6 @@ window.__g = {
     return D;
   },
   upd,
-  setAuto,
   equip,
   canEq,
   val,

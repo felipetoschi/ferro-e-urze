@@ -4,7 +4,7 @@ const CAVX = 300,
   /* nível para entrar */
   CAVN = 20,
   /* portas: p onde pisa para passar, s onde aparece do outro lado */
-  BOCA = { p: [18, -74], s: [18, -69.5] },
+  BOCA = { p: [18, -122], s: [18, -117.5] },
   SAIDA = { p: [0, -71], s: [0, -65.5] };
 /* salas em elipse [x, z, raio x, raio z] e corredores [x1, z1, x2, z2, raio] */
 const SALA = [

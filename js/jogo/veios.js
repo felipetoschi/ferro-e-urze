@@ -11,7 +11,7 @@ function minera(dt) {
     tVeio = 1;
     arrumaVeios();
   }
-  const livre = !P.dead && !P.auto && !P.mv && !P.tgt && !P.pick && !(P.ton > 0) && (!P.act || P.act.mina),
+  const livre = !P.dead && !P.mv && !P.tgt && !P.pick && !(P.ton > 0) && (!P.act || P.act.mina),
     i = livre ? VEIOS.findIndex((v, i) => veioPronto(i) && hy(v.x - S.x, v.z - S.z) < 2.6) : -1;
   if (i < 0 || mobs.some((m) => m.ag && !m.dead && hy(m.x - S.x, m.z - S.z) < 6)) {
     P.mina = 0;

@@ -137,7 +137,7 @@ const danoDe = (m, k = 1) =>
     ),
   );
 const acerta = (m, e) => () => {
-  if (e.m) fere(Math.ceil(danoDe(m, e.m) * D.casca));
+  if (e.m) fere(Math.ceil(danoDe(m, e.m * (m.t.ter ? PESO : 1)) * D.casca));
   aplica(e);
 };
 /* anda sem entrar em obstáculo; devolve se conseguiu */
@@ -197,9 +197,11 @@ function especial(m, dt, d) {
   if (!L.length) return false;
   m.ec = (m.ec ?? 1.5 + R() * 2.5) - dt;
   if (m.ec > 0 || m.sw > 0) return false;
-  const e = L.map((k) => ESP[k]).find((e) => d >= e.de && d <= e.ate);
+  const V = L.map((k) => ESP[k]).filter((e) => d >= e.de && d <= e.ate),
+    e = V[ri(0, V.length - 1)];
   if (!e || !los(m.x, m.z, S.x, S.z)) return false;
-  m.ec = e.cada * (0.85 + R() * 0.3);
+  /* chefe de território ferido ataca mais */
+  m.ec = e.cada * (0.85 + R() * 0.3) * (m.camp?.[1] == 'chefe' ? [0.75, 0.55, 0.45][m.fase || 0] : 1);
   const a = Math.atan2(S.x - m.x, S.z - m.z),
     alvo = e.k == 'pulo' || e.k == 'alvo',
     x = alvo ? S.x : m.x,
@@ -241,8 +243,8 @@ function rolar(x, z) {
     return false;
   }
   if (x === undefined) {
-    const u = (KD.w ? 1 : 0) - (KD.s ? 1 : 0) - JOY.y,
-      h = (KD.d ? 1 : 0) - (KD.a ? 1 : 0) + JOY.x;
+    const u = (KD.w ? 1 : 0) - (KD.s ? 1 : 0),
+      h = (KD.d ? 1 : 0) - (KD.a ? 1 : 0);
     [x, z] = u || h ? [h - u, -u - h] : [Math.sin(P.rot), Math.cos(P.rot)];
   }
   const n = hy(x, z) || 1;
@@ -255,20 +257,4 @@ function rolar(x, z) {
   toca('pano') || snd(260, 0.16, 'triangle', 0.05, 120);
   ui();
   return true;
-}
-/* automático: sai do aviso na última hora, para o lado mais perto que dá */
-function autoEsquiva() {
-  const q = ZON.find((q) => q.f && q.av - q.t < 0.32 && naZona(q, S.x, S.z));
-  if (!q || P.rol > 0) return false;
-  let b = null;
-  for (let i = 0; i < 16; i++) {
-    const a = i * 0.3927,
-      x = Math.sin(a),
-      z = Math.cos(a);
-    for (let r = 1; r <= ROLA.dist; r += 0.5) {
-      if (blk(S.x + x * r, S.z + z * r)) break;
-      if (!naZona(q, S.x + x * r, S.z + z * r) && (!b || r < b[0])) b = [r, x, z];
-    }
-  }
-  return b ? rolar(b[1], b[2]) : rolar();
 }

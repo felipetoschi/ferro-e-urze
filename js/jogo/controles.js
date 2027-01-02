@@ -1,9 +1,6 @@
 /* entrada */
 let hov = null,
-  ptr = null,
   mouse = [0, 0];
-const pts = new Map();
-let pin = 0;
 const ray = new T.Raycaster(),
   pl = new T.Plane(up, 0),
   gp = new T.Vector3();
@@ -27,12 +24,12 @@ const pickAt = (x, y, ls, r) => {
   return b;
 };
 const cv = $('c');
-const bichoEm = (x, y, r = 36) =>
+const bichoEm = (x, y) =>
   pickAt(
     x,
     y,
     mobs.filter((m) => m.g.visible),
-    r,
+    36,
   );
 /* botão direito, golpe comum: no bicho sob o mouse, senão no selecionado, senão no mais perto */
 function ataca() {
@@ -45,7 +42,6 @@ function ataca() {
         .filter((m) => !(m.nt > tm))
         .sort((a, b) => d(a) - d(b))[0];
   if (!m) return;
-  man();
   clr();
   P.tgt = P.sel = m;
 }
@@ -66,18 +62,15 @@ function botoes(e) {
     order(...mouse, true);
   }
 }
-/* primeiro toque ou clique: no celular, tocar no bicho ataca */
+/* clique esquerdo; first: acabou de apertar */
 function order(x, y, first) {
   if (P.dead) return;
-  man();
   if (first) {
     clr();
-    const r = ptr == 'touch' ? 46 : 36;
-    const m = bichoEm(x, y, r);
+    const m = bichoEm(x, y);
     if (m) {
       P.sel = m;
-      if (ptr == 'touch') P.tgt = m;
-      else hold = -1;
+      hold = -1;
       return;
     }
     if ((P.pick = dropAt(x, y))) return;
@@ -90,34 +83,18 @@ function order(x, y, first) {
 }
 cv.oncontextmenu = (e) => e.preventDefault();
 cv.onpointerdown = (e) => {
-  ptr = e.pointerType;
-  pts.set(e.pointerId, [e.clientX, e.clientY]);
   try {
     cv.setPointerCapture(e.pointerId);
   } catch (_) {}
   mouse = [e.clientX, e.clientY];
-  if (pts.size == 2) {
-    pin = 0;
-    return;
-  }
-  if (ptr == 'mouse') return botoes(e);
-  hold = 0;
-  order(...mouse, true);
+  botoes(e);
 };
 cv.onpointermove = (e) => {
   mouse = [e.clientX, e.clientY];
-  if (e.pointerType == 'mouse') botoes(e);
-  if (pts.has(e.pointerId)) pts.set(e.pointerId, mouse);
-  if (pts.size == 2) {
-    const [a, b] = [...pts.values()],
-      d = hy(a[0] - b[0], a[1] - b[1]);
-    if (pin) zoom = cl((zoom * pin) / d, ...ZOOM);
-    pin = d;
-    hold = -1;
-  } else atualizaCursor();
+  botoes(e);
+  atualizaCursor();
 };
-cv.onpointerup = cv.onpointercancel = (e) => {
-  pts.delete(e.pointerId);
+cv.onpointerup = cv.onpointercancel = () => {
   hold = -1;
   rh = false;
   bot = 0;
@@ -158,12 +135,11 @@ addEventListener('keydown', (e) => {
   else if (k == 'e') rolar();
   else if (k == 'h') montar();
   else if (k == 'm') open('viajar');
-  else if (k == 'p') savePos();
-  else if (k == 'x') open('auto');
+  else if (k == 'x') open('ajustes');
   else if (k == 'c') open('ficha');
   else if (k == 'l') open('livro');
+  else if (k == 'o') open('objetivos');
   else if (k == 'v' || k == 'i') open('mochila');
-  else if (k == 'z') setAuto();
   else if (k == 'n') $('bM').click();
   else if (k == 'b') $('bMu').click();
   else if (k == 'f') telaCheia();
@@ -190,20 +166,20 @@ addEventListener('blur', () => {
 });
 $('bC').onclick = () => open('ficha');
 $('bV').onclick = () => open('mochila');
-$('bZ').onclick = setAuto;
+$('bO').onclick = () => open('objetivos');
 $('bG').onclick = grab;
 $('bH').onclick = montar;
-$('bX').onclick = () => open('auto');
+$('bX').onclick = () => open('ajustes');
 $('bT').onclick = () => open('viajar');
 $('bM').onclick = () => {
   S.mute = !S.mute;
   ui();
-  if (pan == 'auto') show();
+  if (pan == 'ajustes') show();
 };
 $('bMu').onclick = () => {
   S.mus = !S.mus;
   ui();
-  if (pan == 'auto') show();
+  if (pan == 'ajustes') show();
 };
 document.addEventListener('click', (e) => {
   if (e.target.closest('button')) document.activeElement.blur();

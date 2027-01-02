@@ -464,8 +464,6 @@ const GLOW = (l) =>
           : l < 11
             ? [0x9a5cff, 2]
             : [0xfff0c0, 2.4];
-const fxM = add(sc, 'q', eb(0x5fd3c0, 1.6), 0, 0.08, 0, 1.6, 1.6, 0.5, 1.571);
-fxM.castShadow = false;
 const HS = [H, H2];
 function dress() {
   for (const H of HS) dress1(H);

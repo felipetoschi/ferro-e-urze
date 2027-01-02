@@ -9,10 +9,8 @@ if (!window.THREE)
   $('lt').innerHTML =
     'Não consegui carregar o 3D.<br><small>Confira a internet e recarregue a página.</small>';
 const RESET = 50,
-  HALF = 80,
+  HALF = 128,
   TOWN = 14;
-/* aparelho de toque: modelos com menos polígonos */
-const LEVE = matchMedia('(pointer:coarse)').matches;
 /* MODO DE TESTE: true deixa tudo que se paga em moedas por 1. Volte para false para valer o preço normal */
 const TUDO_A_1 = false;
 /* MODO DE TESTE: true mostra na Ficha os botões de subir nível */

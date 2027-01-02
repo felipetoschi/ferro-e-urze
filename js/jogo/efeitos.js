@@ -13,17 +13,12 @@ const P = {
   buff: 0,
   pc: 0,
   dead: 0,
-  auto: false,
   mont: false,
-  man: false,
-  trip: null,
   /* bicho selecionado pelo clique esquerdo */
   sel: null,
   rt: 0,
   stk: 0,
   hl: { poh: 0, pom: 0 },
-  ax: 0,
-  az: 0,
   mv: false,
   ph: 0,
   /* segundos que faltam: veneno, lentidão, fraqueza, derrubado e recarga da esquiva */

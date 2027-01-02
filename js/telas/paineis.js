@@ -221,7 +221,7 @@ const VP = {
         inf(
           `<button data-a="mvb" ${i ? '' : 'disabled'}>${i && inB(i) ? 'Retirar' : 'Guardar'}</button>`,
           i && det(i),
-          'Arraste de um lado para o outro. Botão direito (no celular, dois toques) move direto.',
+          'Arraste de um lado para o outro. Botão direito move direto.',
         ) +
         '<!--|-->' +
         `<div class="row"><b style="flex:1">Mochila</b><button data-a="gall">Guardar tudo</button></div>` +
@@ -283,7 +283,7 @@ const VP = {
                 `<button data-a="drop" ${where(i) ? 'disabled' : ''}>Largar</button><button data-a="ref" ${i.l < 9 && has(cost(i)) ? '' : 'disabled'}>Refinar</button><button data-a="opt" title="${chLife() * 100}% de chance de +4 no adicional, até +16.${chLife() < 1 ? ' Se falhar, zera.' : ''}" ${!acc(i) && S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Life (${chLife() * 100}%)</button>`,
           i &&
             det(i) + (isP(i) ? '' : refB(i) + (i.l > 8 && i.l < 11 ? '<p class="mut">Só na forja.</p>' : '')),
-          'Arraste para equipar, mover ou jogar no chão. Botão direito (no celular, dois toques) equipa ou usa. Poção e pergaminho também vão para os atalhos.</p><p class' +
+          'Arraste para equipar, mover ou jogar no chão. Botão direito equipa ou usa. Poção e pergaminho também vão para os atalhos.</p><p class' +
             gems()
               .split('<p class')[1]
               .replace(/<\/p>$/, ''),
@@ -294,40 +294,15 @@ const VP = {
         `<p><b>${fmt(S.gold)}</b> moedas</p>`,
     ];
   },
-  auto: () => {
-    const A = S.au,
-      ch = (k, t) =>
-        `<div class="row"><span>${t}</span><button data-t="${k}" class="${A[k] ? 'on' : ''}">${A[k] ? 'Sim' : 'Não'}</button></div>`,
-      op = (k, t, v, f) =>
-        `<p>${t}</p><div class="row">${v.map((x) => `<button data-o="${k}" data-v="${x}" class="${A[k] == x ? 'on' : ''}">${f(x)}</button>`).join('')}</div>`,
-      pc = (x) => x + '%';
+  ajustes: () => {
     return [
       'Ajustes',
-      `<p>Gráficos</p><div class="row">${['Leve', 'Médio', 'Bonito'].map((n, i) => `<button data-q="${i}" class="${Qv == i ? 'on' : ''}">${n}</button>`).join('')}<button data-sv="1">Exportar / importar save</button></div><div class="row"><span>Analógico e botões na tela</span><button data-tq="1" class="${toqueLigado() ? 'on' : ''}">${toqueLigado() ? 'Sim' : 'Não'}</button></div><div class="row"><span>Som</span><button data-mu="e" class="${S.mute ? '' : 'on'}">Efeitos</button><button data-mu="m" class="${S.mus ? 'on' : ''}">Música</button></div><div class="row"><span>Volume da música</span><button data-mu="-" aria-label="Diminuir"${S.vm ? '' : ' disabled'}>−</button><b style="width:3em;text-align:center">${S.vm}%</b><button data-mu="+" aria-label="Aumentar"${S.vm < 100 ? '' : ' disabled'}>+</button></div><h2 style="font-size:24px">Automático</h2><p>Posição</p><div class="row"><button data-f="0" class="${A.fix ? '' : 'on'}">Livre</button><button data-f="1" class="${A.fix ? 'on' : ''}">Fixa</button><button data-f="2">Salvar aqui (P)</button></div><p class="mut">${A.fix ? (S.fx ? 'Fixa em ' + onde(...S.fx) + ': você pode andar, e depois ele volta para lá.' : 'Nenhuma posição salva ainda. Vá até o ponto e clique em Salvar aqui.') : 'Livre: ande quanto quiser, ele caça onde você parar e não volta.'}</p>` +
-        op('hp', 'Tomar poção de vida abaixo de', [30, 50, 70], pc) +
-        op('mp', 'Tomar poção de mana abaixo de', [15, 25, 50], pc) +
-        '<!--|-->' +
-        op('r', 'Distância da caça', [8, 15, 25], (x) => (x == 8 ? 'Perto' : x == 15 ? 'Média' : 'Longe')) +
-        `<p>Habilidades que ele usa</p><div class="row hab">${[
-          ['s1', 1],
-          ['s2', 2],
-          ['k5', 5],
-          ['s4', 4],
-          ['k6', 6],
-        ]
-          .map(([k, i]) => `<button data-t="${k}" class="${A[k] ? 'on' : ''}">${SK[i].n}</button>`)
-          .join('')}</div>` +
-        ch('s5', 'Esquivar dos avisos no chão') +
-        op('pg', 'Pegar o que cai', [0, 1, 2], (x) => ['Nada', 'Só o que vale', 'Tudo'][x]) +
-        ch('stock', 'Comprar poção na vila e voltar') +
-        ch('sell', 'Vender comuns quando for à vila') +
-        ch('back', 'Voltar ao ponto depois de morrer') +
+      `<p>Gráficos</p><div class="row">${['Leve', 'Médio', 'Bonito'].map((n, i) => `<button data-q="${i}" class="${Qv == i ? 'on' : ''}">${n}</button>`).join('')}<button data-sv="1">Exportar / importar save</button></div><!--|--><div class="row"><span>Som</span><button data-mu="e" class="${S.mute ? '' : 'on'}">Efeitos</button><button data-mu="m" class="${S.mus ? 'on' : ''}">Música</button></div><div class="row"><span>Volume da música</span><button data-mu="-" aria-label="Diminuir"${S.vm ? '' : ' disabled'}>−</button><b style="width:3em;text-align:center">${S.vm}%</b><button data-mu="+" aria-label="Aumentar"${S.vm < 100 ? '' : ' disabled'}>+</button></div>` +
         `<div class="row zer"><span>${msg == 'zr' ? '<b class="no">Apaga nível, itens, moedas e baú. Não dá para voltar.</b>' : 'Apagar tudo e começar do zero'}</span><button data-a="zero">${msg == 'zr' ? 'Confirmar: apagar tudo' : 'Zerar o jogo'}</button></div>`,
     ];
   },
   livro: () => {
-    const tq = document.body.classList.contains('tq'),
-      tot = BONUS.map((b) => `+${Math.round((livro(b.k) - 1) * 100)}% de ${b.n}`).join(', '),
+    const tot = BONUS.map((b) => `+${Math.round((livro(b.k) - 1) * 100)}% de ${b.n}`).join(', '),
       L = MOB.map((m, i) => {
         const e = estrelas(i),
           q = metaLivro(i),
@@ -337,30 +312,44 @@ const VP = {
       });
     return [
       'Livro de caça',
-      `<p class="lvt">Abates dão estrelas, e cada estrela um bônus para sempre, que o reset não apaga.${tq ? ` <b>Total: ${tot}.</b>` : ''}</p>` +
+      `<p class="lvt">Abates dão estrelas, e cada estrela um bônus para sempre, que o reset não apaga.</p>` +
         L.slice(0, Math.floor(L.length / 2)).join('') +
         '<!--|-->' +
-        (tq ? '' : `<p class="lvt">Total: ${tot}.</p>`) +
+        `<p class="lvt">Total: ${tot}.</p>` +
         L.slice(Math.floor(L.length / 2)).join(''),
+    ];
+  },
+  objetivos: () => {
+    const bloco = (t, i) => {
+      const k = CAMP.findIndex((c) => c.i == i),
+        s = S.cp[k],
+        v = s?.e > 4;
+      return `<div class="obj"><b class="${v ? 'ok' : ''}">${t.n}</b> <small class="mut">nível ${t.nv[0]} a ${t.nv[1]}, ${t.b}</small><br><small>${
+        !s
+          ? '<span class="mut">Chefe na próxima versão.</span>'
+          : v
+            ? `<span style="color:${CAMP[k].frag[1]}">◆ ${CAMP[k].frag[0]}</span>. O chefe volta a cada ${VOLTA} min.`
+            : `Missão ${Math.min(4, s.e + 1)} de 4: ${textoCamp(k)}.`
+      }</small></div>`;
+    };
+    return [
+      'Objetivos',
+      `<p class="obt"><b>Junte os ${FRAGS} fragmentos para abrir o portão do último chefe.</b> Você tem ${fragmentos()}.</p>` +
+        TERR.slice(0, 4).map(bloco).join('') +
+        '<!--|-->' +
+        '<p class="obt">Em cada território: cace, destrua os ninhos, vença a guarda e derrote o chefe. Não precisa aceitar.</p>' +
+        TERR.slice(4)
+          .map((t, i) => bloco(t, i + 4))
+          .join(''),
     ];
   },
   viajar: () => [
     'Mover',
     `<p><b>${fmt(S.gold)}</b> moedas</p><div class="row"><span>Vila</span><button data-w="-1">Ir de graça</button></div>` +
-      MOB.map((m, t) => [m, t])
-        .filter(([m]) => !m.boss && !m.gd && !m.cav && !m.ser)
+      [...TERR.slice(0, 6).map((t, i) => [t, t.ent, i]), [TERR[6], BOCA.p, -2], [TERR[7], PASSO.p, -3]]
         .map(
-          ([m, t], n) =>
-            `<div class="row"><span>${m.n}<br><small class="mut">nível ${m.l}, ${m.ag ? 'ataca primeiro' : 'passivo'}, pede nível ${Math.max(1, m.l - 3)}<br>X ${cx(SPOT.find((s) => s[0] == t)[1])}, Y ${cx(SPOT.find((s) => s[0] == t)[2])}</small></span><button data-w="${t}" ${S.gold < preco(m.l * 15) || S.lvl < m.l - 3 ? 'disabled' : ''}>${preco(m.l * 15)}</button></div>${n == 4 ? '<!--|-->' : ''}`,
-        )
-        .join('') +
-      [
-        ['Caverna', SPOTC, BOCA, 'mais joias', -2],
-        ['Serra Nevada', SPOTS, PASSO, 'mais moedas e itens', -3],
-      ]
-        .map(
-          ([n, L, b, d, w]) =>
-            `<div class="row"><span>${n}<br><small class="mut">nível ${CAVN} a ${Math.max(...L.map((s) => s[3]))}, ${d}, pede nível ${CAVN}<br>X ${cx(b.p[0])}, Y ${cx(b.p[1])}</small></span><button data-w="${w}" ${S.gold < preco(CAVN * 15) || S.lvl < CAVN ? 'disabled' : ''}>${preco(CAVN * 15)}</button></div>`,
+          ([t, p, w], n) =>
+            `<div class="row"><span>${t.n}<br><small class="mut">nível ${t.nv[0]} a ${t.nv[1]}, ${t.b}, pede nível ${nivelMover(w)}<br>X ${cx(p[0])}, Y ${cx(p[1])}</small></span><button data-w="${w}" ${S.gold < custoMover(w) || S.lvl < nivelMover(w) ? 'disabled' : ''}>${custoMover(w)}</button></div>${n == 3 ? '<!--|-->' : ''}`,
         )
         .join(''),
   ],
@@ -406,7 +395,7 @@ const VP = {
               ? `<button data-a="sell">Vender por ${fmt(price(i))}</button>`
               : '',
           h ? detP(h) : i && det(i),
-          'Para vender, arraste o item até a banca ou clique nele com o botão direito (no celular, dois toques). Para comprar, clique no produto.',
+          'Para vender, arraste o item até a banca ou clique nele com o botão direito. Para comprar, clique no produto.',
         ) +
         '<!--|-->' +
         grid() +
@@ -472,15 +461,6 @@ function show() {
     .join('')}</div></div>`;
   const v = $('pvw');
   if (v) v.replaceWith(pcv);
-  telaBaixa();
-  /* celular deitado: o item escolhido ganha a coluna do meio */
-  const fi = document.body.classList.contains('bx') && e.querySelector('.inf');
-  if (fi) {
-    const c = document.createElement('div');
-    fi.parentElement.after(c);
-    c.append(fi);
-    if ($('eq')) c.previousElementSibling.append($('eq'));
-  }
   /* texto comprido demais (relíquia com tudo) diminui a letra em vez de empurrar o resto */
   const f = e.querySelector('.inf'),
     u = f?.lastElementChild;
@@ -490,41 +470,13 @@ function show() {
 }
 /* a altura do painel só pode crescer enquanto ele está aberto: assim a escala não muda a cada clique */
 let altP = { k: '', h: 0 };
-/* celular deitado: painel de tela inteira, em três colunas (.bx no CSS) */
-const telaBaixa = () =>
-  document.body.classList.toggle(
-    'bx',
-    document.body.classList.contains('tq') && innerWidth > innerHeight && innerHeight < 560,
-  );
 function fitP() {
   const e = $('pn'),
     q = $('pi');
   if (!pan || !q) return;
-  const era = document.body.classList.contains('bx');
-  telaBaixa();
-  /* girou o aparelho: a divisão em colunas é outra */
-  if (era != document.body.classList.contains('bx')) return show();
-  const tq = document.body.classList.contains('tq'),
-    /* no toque o painel cobre também a barra de baixo */
-    lim = tq ? innerHeight - 30 : e.parentElement.clientHeight - $('hud').offsetHeight - 44,
-    k0 = pan + innerWidth + 'x' + innerHeight + tq;
+  const lim = e.parentElement.clientHeight - $('hud').offsetHeight - 44,
+    k0 = pan + innerWidth + 'x' + innerHeight;
   q.style.transform = '';
-  if (tq) {
-    /* a letra menor deixa caber mais na largura: procura a maior escala em que tudo cabe.
-       A largura é escolhida ao abrir; depois só muda se o conteúdo crescer */
-    const w = e.clientWidth - 24,
-      poe = (k) => {
-        q.style.width = w / k + 'px';
-        return q.offsetHeight * k <= lim;
-      };
-    if (altP.k != k0) altP = { k: k0, h: 0, e: 1 };
-    while (!poe(altP.e) && altP.e > 0.4) altP.e -= 0.02;
-    q.style.transform = altP.e < 1 ? `scale(${altP.e})` : '';
-    altP.h = Math.max(altP.h, q.offsetHeight * altP.e);
-    e.style.height = Math.ceil(altP.h) + 24 + 'px';
-    return;
-  }
-  q.style.width = '';
   if (altP.k != k0) altP = { k: k0, h: 0 };
   const h = (altP.h = Math.max(altP.h, q.offsetHeight)),
     k = Math.min(1, lim / h);
@@ -550,11 +502,6 @@ $('pn').onclick = (e) => {
     return d.ms == 'ok' ? recebeMissao() : d.ms == 'no' ? desisteMissao() : aceitaMissao(+d.ms);
   }
   if (d.i) {
-    /* dois toques no mesmo item valem como o botão direito */
-    const t = performance.now(),
-      dois = toqueP && ult.i == d.i && t - ult.t < 450;
-    ult = { i: dois ? 0 : d.i, t };
-    if (dois) return rapido(find(+d.i));
     pan == 'forja' ? (fsel = +d.i) : (sel = +d.i);
     ssel = null;
     msg = '';
@@ -572,11 +519,6 @@ $('pn').onclick = (e) => {
   }
   if (d.lv) return sobeTeste(+d.lv);
   if (d.sv) return abreSave();
-  if (d.tq) {
-    S.tq = !toqueLigado();
-    aplicaToque();
-    return show();
-  }
   if (d.ab) {
     aba2 = +d.ab;
     ssel = null;
@@ -587,33 +529,11 @@ $('pn').onclick = (e) => {
     setQ(S.q);
     return show();
   }
-  if (d.f) {
-    if (d.f == '2') return savePos();
-    S.au.fix = d.f == '1';
-    P.trip = null;
-    if (!anchor()) {
-      P.ax = S.x;
-      P.az = S.z;
-    } else if (P.auto && hy(S.x - P.ax, S.z - P.az) > 3) {
-      clr();
-      P.trip = 'back';
-    }
-    ui();
-    return show();
-  }
-  if (d.t) {
-    S.au[d.t] = !S.au[d.t];
-    return show();
-  }
   if (d.mu) {
     if (d.mu == 'e') S.mute = !S.mute;
     else if (d.mu == 'm') S.mus = !S.mus;
     else S.vm = cl(S.vm + (d.mu == '+' ? PASSOVOL : -PASSOVOL), 0, 100);
     ui();
-    return show();
-  }
-  if (d.o) {
-    S.au[d.o] = +d.v;
     return show();
   }
   if (d.w) return travel(+d.w);
@@ -682,7 +602,6 @@ $('pn').onclick = (e) => {
     S.x = 0;
     S.z = 6;
     clr();
-    P.auto = false;
     for (const k of Object.keys(S.eq)) if (!canEq(S.eq[k]) && 0) delete S.eq[k];
     calc();
     S.hp = D.hp;

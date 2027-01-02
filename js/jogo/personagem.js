@@ -15,22 +15,6 @@ let S = {
   ag: 99,
   sk: 1,
   gem: { t: 0, r: 0, n: 0, s: 0 },
-  au: {
-    hp: 50,
-    mp: 25,
-    r: 15,
-    s1: true,
-    s2: true,
-    s4: true,
-    s5: true,
-    k5: true,
-    k6: true,
-    pg: 1,
-    stock: true,
-    sell: false,
-    back: true,
-  },
-  an: null,
   inv: [],
   eq: {},
   bau: [[], [], []],
@@ -48,6 +32,7 @@ let S = {
   ped: 0,
   ve: [],
   liv: [],
+  cp: CAMP.map(() => ({ e: 0, n: 0 })),
 };
 /* cópia do começo, para zerar o jogo */
 const INICIAL = JSON.stringify(S);

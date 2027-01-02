@@ -2,22 +2,31 @@
 function kill(m) {
   if (m.t.boss && m.t.cav) S.cb = Date.now() + VERME.min * 6e4;
   /* os do começo voltam mais depressa */
-  m.dead = m.t.boss ? (m.t.ser ? ALCE.min * 60 : 90) : (m.t.l < 6 ? 5 : 9) + R() * 5;
+  m.dead = m.t.boss ? (m.t.ser ? ALCE.min * 60 : m.t.ter ? VOLTA * 60 : 90) : (m.t.l < 6 ? 5 : 9) + R() * 5;
   m.dt = 0;
   S.kills++;
   contaMissao(m);
   contaLivro(m);
+  contaCampanha(m);
   if (P.tgt == m) P.tgt = null;
   if (P.sel == m) P.sel = null;
   const l = m.t.l,
     jo = m.t.jo || 1,
-    b = m.t.boss || m.t.gd == 2,
-    mao = P.auto ? 1 : MAO;
-  gain(Math.floor(mxp(l) * (b ? 25 : m.el ? 5 : m.alfa ? ALFA.exp : 1) * D.exp * mao));
+    b = m.t.boss || m.t.gd == 2;
+  gain(
+    Math.floor(
+      mxp(l) *
+        (b ? (m.t.ter ? 12 : 25) : m.camp?.[1] == 'guarda' ? 4 : m.el ? 5 : m.alfa ? ALFA.exp : 1) *
+        D.exp *
+        MAO,
+    ),
+  );
   if (D.vamp) S.hp = Math.min(D.hp, S.hp + D.hp * D.vamp);
   spark(m.x, 1, m.z, m.t.c, 10);
   voz(m, { r: 0.8, v: 1.1 }) || snd(160, 0.22, 'sawtooth', 0.05, 40);
   toca('cai', { x: m.x, z: m.z });
+  /* cria não larga nada, para o ninho não virar mina de ouro */
+  if (m.camp?.[1] == 'cria') return;
   if (R() < 0.55 || b || m.alfa)
     drop(m.x, m.z, {
       gold: Math.floor(
@@ -40,7 +49,7 @@ function kill(m) {
   }
   for (const k in DROPJ) {
     const j = DROPJ[k];
-    if (l >= j.l && R() < (m.el ? j.el : j.p * (j.jo ? jo : 1)) * pr * mao) drop(m.x, m.z, { gem: k });
+    if (l >= j.l && R() < (m.el ? j.el : j.p * (j.jo ? jo : 1)) * pr * MAO) drop(m.x, m.z, { gem: k });
   }
   if (m.alfa) {
     drop(m.x, m.z, { it: rndItem(l, R() < ALFA.rel, true) });
@@ -61,9 +70,9 @@ function kill(m) {
   if (b) {
     /* os chefes da caverna e da serra garantem o melhor material e mais 2 joias de Chaos */
     const c = m.t.cav || m.t.ser;
-    drop(m.x, m.z, { it: rndItem(c ? l : 20, true, false, c) });
+    drop(m.x, m.z, { it: rndItem(c || m.t.ter ? l : 20, true, false, c || m.t.ter) });
     drop(m.x, m.z, { it: rndItem(l, false, false, c) });
-    for (const g of c ? 'trnsnn' : 'trns') drop(m.x, m.z, { gem: g });
+    for (const g of c ? 'trnsnn' : m.t.ter ? (l < 10 ? 'ttr' : 'trs') : 'trns') drop(m.x, m.z, { gem: g });
     big('Derrotou: ' + m.t.n + '!');
     toca('vitoria') || chord([400, 500, 600, 800]);
   }
@@ -196,7 +205,7 @@ function cast(i, ax, az) {
   ui();
   return true;
 }
-/* t: tamanho certo (atalho ou mochila); sem t, usa a maior (automático) */
+/* t: tamanho certo (atalho ou mochila); sem t, usa a maior */
 function pot(k, t) {
   if (P.dead || P.pc > 0) return;
   const L = S.inv.filter((i) => i.s == k && (t === undefined || i.t == t)).sort((a, b) => b.t - a.t),
@@ -243,8 +252,6 @@ function fere(d) {
     limpaEfeitos();
     P.mont = false;
     P.hl = { poh: 0, pom: 0 };
-    P.trip = null;
-    P.man = false;
     clr();
     const l = Math.floor(S.xp * PERDE);
     S.xp -= l;
@@ -258,8 +265,7 @@ function fere(d) {
 const cx = (v) => Math.round(v - desl(v) + HALF),
   onde = (x, z) => 'X ' + cx(x) + ', Y ' + cx(z) + ['', ' da caverna', ' da serra'][lado(x)],
   KD = {},
-  JOY = { x: 0, y: 0 },
-  wk = () => KD.w || KD.a || KD.s || KD.d || JOY.x || JOY.y;
+  wk = () => KD.w || KD.a || KD.s || KD.d;
 /* golpe comum, conforme a arma: o machado pega quem está colado ao alvo; a lança, quem está atrás dele */
 function golpeia(m) {
   const w = S.eq.arma?.w || 0,
@@ -286,7 +292,6 @@ function shAtk() {
     .filter((m) => !m.dead && d(m) < (w ? 1.7 + D.alc + m.t.s * 0.6 : 9))
     .sort((a, b) => d(a) - d(b))[0];
   if (!m) return false;
-  man();
   clr();
   P.tgt = m;
   P.sh = true;
@@ -305,16 +310,15 @@ function montar() {
   ui();
 }
 function wasd(dt) {
-  const u = (KD.w ? 1 : 0) - (KD.s ? 1 : 0) - JOY.y,
-    h = (KD.d ? 1 : 0) - (KD.a ? 1 : 0) + JOY.x;
+  const u = (KD.w ? 1 : 0) - (KD.s ? 1 : 0),
+    h = (KD.d ? 1 : 0) - (KD.a ? 1 : 0);
   if (!u && !h) return false;
-  man();
   clr();
   let x = h - u,
     z = -u - h;
   const d = hy(x, z);
   P.rt += dt;
-  const k = (veloc() * (P.rt > 1 ? 1.18 : 0.95) * Math.min(1, hy(u, h)) * dt) / d;
+  const k = (veloc() * (P.rt > 1 ? 1.18 : 0.95) * dt) / d;
   x *= k;
   z *= k;
   P.rot = turn(P.rot, Math.atan2(x, z), 0.3);
@@ -326,28 +330,6 @@ function wasd(dt) {
   P.mv = true;
   return true;
 }
-const anchor = () => {
-  /* depois de um reset, a posição na caverna ou na serra espera o nível voltar */
-  if (!S.au.fix || !S.fx || (desl(S.fx[0]) && S.lvl < CAVN)) return false;
-  [P.ax, P.az] = S.fx;
-  P.an = true;
-  return true;
-};
-function savePos() {
-  if (inTown(S.x, S.z)) return log('Salve a posição fora da vila, perto dos monstros.', '#ff9a8d');
-  S.fx = [S.x, S.z];
-  S.au.fix = true;
-  anchor();
-  log('Posição salva: ' + onde(S.x, S.z) + '. O automático volta para cá.', '#5fd3c0');
-  ui();
-  show();
-}
-const man = () => {
-  if (P.auto) {
-    P.man = true;
-    P.trip = null;
-  }
-};
 const clr = () => {
   P.path = [];
   P.tgt = P.npc = P.pick = null;
