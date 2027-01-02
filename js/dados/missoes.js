@@ -1,4 +1,5 @@
 /* missões do Bento: m índice em MOB, q quantos abater, o moedas, g joias. Uma por vez, e pode repetir.
+   As joias são da primeira vez; quem repete ganha as de REPETE.
    Todas dão também um item do melhor material do monstro, de +0 a +6 */
 const MISSOES = [
   { m: 0, q: 10, o: 200, g: { t: 1 } },
@@ -17,6 +18,8 @@ const MISSOES = [
   /* cav: o prêmio é o cavalo, uma vez só */
   { m: 7, q: 25, o: 0, g: {}, cav: 1, l: 15 },
 ];
+/* joias de quem repete a missão: de um bicho comum e de um chefe */
+const REPETE = [{ t: 1 }, { t: 1, r: 1, n: 1 }];
 /* chance de cada refino do item da missão, do +0 ao +6 (soma 1) */
 const REFMIS = [0.25, 0.2, 0.17, 0.14, 0.11, 0.08, 0.05];
 const nivelMissao = (q) => q.l || Math.max(MOB[q.m].cav ? CAVN : 1, MOB[q.m].l - 3);

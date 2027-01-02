@@ -1,19 +1,29 @@
 /* n nome, l nível, s tamanho, k modelo, c cor, v variação, ag ataca primeiro, rg alcance, sc cor do tiro, boss chefe, gd animal dourado da invasão (1 pequeno, 2 grande),
-   cav vive na caverna, jo vezes a chance de Soul e Life */
+   cav vive na caverna, jo vezes a chance de Soul e Life, es golpe especial (ESP em golpes.js; 'veneno' é no próprio tiro),
+   mat chama a matilha, su parte da própria vida que recupera quando morde */
 const MOB = [
   { n: 'Aranha Pequena', l: 1, s: 0.55, k: 'spider', c: 0x5a4632 },
-  { n: 'Sapo do Brejo', l: 3, s: 0.8, k: 'frog', c: 0x5f9a3a },
-  { n: 'Cobra Verde', l: 5, s: 0.85, k: 'snake', c: 0x3f7a35, rg: 5.5, sc: 0xa6f05a },
-  { n: 'Lobo Cinzento', l: 7, s: 0.9, k: 'wolf', c: 0x7d8288, ag: 1 },
-  { n: 'Javali', l: 9, s: 0.95, k: 'boar', c: 0x5f4230 },
-  { n: 'Onça-Pintada', l: 11, s: 1.05, k: 'cat', c: 0xd99a45, v: 1, ag: 1 },
-  { n: 'Leão', l: 13, s: 1.2, k: 'cat', c: 0xc99a5a, ag: 1 },
-  { n: 'Urso Pardo', l: 15, s: 1.35, k: 'bear', c: 0x6a4428, ag: 1 },
-  { n: 'Mamute Ancestral', l: 15, s: 2, k: 'mammoth', c: 0x6b4a34, boss: 1, ag: 1 },
+  { n: 'Sapo do Brejo', l: 3, s: 0.8, k: 'frog', c: 0x5f9a3a, es: 'pulo' },
+  { n: 'Cobra Verde', l: 5, s: 0.85, k: 'snake', c: 0x3f7a35, rg: 5.5, sc: 0xa6f05a, es: 'veneno' },
+  { n: 'Lobo Cinzento', l: 7, s: 0.9, k: 'wolf', c: 0x7d8288, ag: 1, mat: 1 },
+  { n: 'Javali', l: 9, s: 0.95, k: 'boar', c: 0x5f4230, es: 'avanco' },
+  { n: 'Onça-Pintada', l: 11, s: 1.05, k: 'cat', c: 0xd99a45, v: 1, ag: 1, es: 'bote' },
+  { n: 'Leão', l: 13, s: 1.2, k: 'cat', c: 0xc99a5a, ag: 1, es: 'rugido' },
+  { n: 'Urso Pardo', l: 15, s: 1.35, k: 'bear', c: 0x6a4428, ag: 1, es: 'pisao' },
+  {
+    n: 'Mamute Ancestral',
+    l: 15,
+    s: 2,
+    k: 'mammoth',
+    c: 0x6b4a34,
+    boss: 1,
+    ag: 1,
+    es: ['terremoto', 'investida'],
+  },
   { n: 'Lobo Dourado', l: 8, s: 0.65, k: 'wolf', c: 0xe8ab34, gd: 1, ag: 1 },
-  { n: 'Urso Dourado', l: 16, s: 1.7, k: 'bear', c: 0xe0a02c, gd: 2, ag: 1 },
-  { n: 'Morcego Gigante', l: 22, s: 1, k: 'bat', c: 0x7a6084, ag: 1, cav: 1 },
-  { n: 'Escorpião', l: 28, s: 1.15, k: 'scorpion', c: 0xa85e34, ag: 1, cav: 1, jo: 2 },
+  { n: 'Urso Dourado', l: 16, s: 1.7, k: 'bear', c: 0xe0a02c, gd: 2, ag: 1, es: 'pisao' },
+  { n: 'Morcego Gigante', l: 22, s: 1, k: 'bat', c: 0x7a6084, ag: 1, cav: 1, su: 0.06 },
+  { n: 'Escorpião', l: 28, s: 1.15, k: 'scorpion', c: 0xa85e34, ag: 1, cav: 1, jo: 2, es: 'ferrao' },
   {
     n: 'Aranha-Rainha',
     l: 35,
@@ -26,12 +36,13 @@ const MOB = [
     sc: 0xe8e4ff,
     cav: 1,
     jo: 3,
+    es: 'teia',
   },
   { n: 'Verme de Pedra', l: 40, s: 1.8, k: 'worm', c: 0x857566, boss: 1, ag: 1, cav: 1 },
 ];
-/* na caverna os bichos comuns têm mais vida e batem mais forte */
-const CAVF = { vida: 1.6, dano: 1.9 };
+/* na caverna os bichos comuns têm mais vida e batem mais forte: o dano começa menor na entrada e sobe a cada nível */
+const CAVF = { vida: 1.6, dano: 1, sobe: 0.07 };
 const mhp = (t) =>
   Math.floor((22 + t.l * 9 + t.l * t.l * 0.5) * (t.boss ? 22 : t.gd == 2 ? 16 : t.cav ? CAVF.vida : 1));
 /* quanto o dano do monstro é multiplicado (ouro pequeno é tratado à parte) */
-const mdn = (t) => (t.boss || t.gd == 2 ? 2.2 : t.cav ? CAVF.dano : 1);
+const mdn = (t) => (t.boss || t.gd == 2 ? 2.2 : t.cav ? CAVF.dano + (t.l - CAVN) * CAVF.sobe : 1);

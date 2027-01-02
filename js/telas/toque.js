@@ -6,6 +6,7 @@ const BT_TOQUE = [
     n: 'Atacar',
   },
   ...[1, 2, 3, 4].map((i) => ({ c: 'h' + i, k: i, s: SI[i], n: SK[i].n })),
+  { c: 'rol', s: SROL, n: 'Esquivar' },
   { c: 'vid', sl: 0, s: '', n: 'Atalho Q' },
   { c: 'man', sl: 1, s: '', n: 'Atalho R' },
   {
@@ -17,7 +18,7 @@ const BT_TOQUE = [
 ];
 $('ta').innerHTML = BT_TOQUE.map(
   (b) =>
-    `<button class="${b.c}" ${b.sl >= 0 ? `data-sl="${b.sl}"` : ''} aria-label="${b.n}">${sv(b.s)}${b.k ? '<u></u>' : b.sl >= 0 ? '<span></span>' : ''}</button>`,
+    `<button class="${b.c}" ${b.sl >= 0 ? `data-sl="${b.sl}"` : ''} aria-label="${b.n}">${sv(b.s)}${b.k || b.c == 'rol' ? '<u></u>' : b.sl >= 0 ? '<span></span>' : ''}</button>`,
 ).join('');
 const TB = [...$('ta').children];
 const soltaAtk = () => {
@@ -33,6 +34,7 @@ TB.forEach((el, n) => {
   let rep = 0;
   const faz = () => {
     if (b.c == 'atk') KD.shift = true;
+    else if (b.c == 'rol') rolar();
     else if (b.k) {
       S.sk = b.k;
       cast(b.k);
@@ -64,7 +66,8 @@ function uiToque() {
     if (b.k) {
       el.classList.toggle('trav', S.lvl < SK[b.k].lv);
       el.lastChild.style.height = (P.cd[b.k] / SK[b.k].cd) * 100 + '%';
-    } else if (b.sl >= 0) pintaAtalho(el, b.sl);
+    } else if (b.c == 'rol') el.lastChild.style.height = (P.rol / ROLA.cd) * 100 + '%';
+    else if (b.sl >= 0) pintaAtalho(el, b.sl);
   });
 }
 

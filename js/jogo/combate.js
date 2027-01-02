@@ -84,6 +84,7 @@ function hurt(m, k) {
       Math.floor(
         (x ? D.max * 1.6 : c ? D.max * 1.35 : D.min + R() * (D.max - D.min)) *
           k *
+          (P.fra > 0 ? FRACO : 1) *
           (100 / (100 + m.t.l * 1.1)),
       ),
     );
@@ -98,7 +99,8 @@ function hurt(m, k) {
 const near = (x, z, r) => mobs.filter((m) => !m.dead && hy(m.x - x, m.z - z) < r + m.t.s * 0.5);
 function cast(i, ax, az) {
   const k = SK[i];
-  if (!i || P.dead || S.lvl < k.lv || P.cd[i] > 0 || (P.act && P.act.t < P.act.d * 0.6)) return false;
+  if (!i || P.dead || P.ton > 0 || S.lvl < k.lv || P.cd[i] > 0 || (P.act && P.act.t < P.act.d * 0.6))
+    return false;
   if (inTown(S.x, S.z) && i < 4) {
     return false;
   }
@@ -183,15 +185,18 @@ function pot(k, t) {
 function hitP(m) {
   if (P.dead) return;
   if (R() < D.dodge) return float(S.x, 3, S.z, 'esquivou', '#8ff0de');
-  const d = Math.max(
-    1,
-    Math.floor(((6 + m.t.l * 3.3) * (m.el ? 1.3 : mdn(m.t)) * (0.8 + R() * 0.4) * 100) / (100 + D.def * 1.5)),
-  );
-  fere(d);
+  if (fere(danoDe(m)) === false) return;
+  if (m.t.es == 'veneno') aplica({ ven: 3 });
+  if (m.t.su && !m.dead) m.hp = Math.min(m.max, m.hp + m.max * m.t.su);
 }
-/* tira d de vida do jogador */
+/* tira d de vida do jogador; devolve false se ele esquivou */
 function fere(d) {
   if (P.dead) return;
+  /* rolando, nada acerta */
+  if (P.act?.k == 5) {
+    float(S.x, 3, S.z, 'esquivou', '#8ff0de');
+    return false;
+  }
   S.hp -= d;
   P.dor = 0.25;
   float(S.x, 2.8, S.z, '-' + d, '#ff8a7a');
@@ -199,6 +204,7 @@ function fere(d) {
   if (S.hp <= 0) {
     S.hp = 0;
     P.dead = 3;
+    limpaEfeitos();
     P.mont = false;
     P.hl = { poh: 0, pom: 0 };
     P.trip = null;
@@ -233,7 +239,7 @@ function shAtk() {
   return true;
 }
 /* montaria: atacar ou cair desmonta */
-const veloc = () => D.spd * (P.mont ? CAVALO.vel : D.run ? 1 : ANDA);
+const veloc = () => D.spd * (P.mont ? CAVALO.vel : D.run ? 1 : ANDA) * (P.len > 0 ? LENTO : 1);
 function montar() {
   if (P.dead) return;
   if (!S.cav) return log('Você não tem cavalo. Ganhe um na missão do Bento, no nível 15.', '#ff9a8d');

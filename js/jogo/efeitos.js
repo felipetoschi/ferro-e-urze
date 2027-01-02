@@ -23,6 +23,12 @@ const P = {
   az: 0,
   mv: false,
   ph: 0,
+  /* segundos que faltam: veneno, lentidão, fraqueza, derrubado e recarga da esquiva */
+  ven: 0,
+  len: 0,
+  fra: 0,
+  ton: 0,
+  rol: 0,
 };
 /* efeitos */
 const fx = [],

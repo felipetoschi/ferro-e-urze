@@ -6,9 +6,11 @@ const ondeMob = (m) => {
   const [, x, z] = SPOT.find((s) => s[0] == m) || [0, ...MAMUTE];
   return 'em ' + onde(x, z);
 };
+/* S.mf: posições das missões que já pagaram o prêmio da primeira vez */
+const joiasDe = (q) => (S.mf.includes(MISSOES.indexOf(q)) ? REPETE[q.q == 1 ? 1 : 0] : q.g);
 const joiasMissao = (q) =>
-  Object.keys(q.g)
-    .map((k) => `<b style="color:${GEM[k].c}">${q.g[k]}× ${GEM[k].n}</b>`)
+  Object.entries(joiasDe(q))
+    .map(([k, n]) => `<b style="color:${GEM[k].c}">${n}× ${GEM[k].n}</b>`)
     .join(', ');
 const premioMissao = (q) => (q.cav ? '<b class="ok">1 cavalo</b>' : `${fmt(q.o)} moedas, ${joiasMissao(q)}`);
 function aceitaMissao(i) {
@@ -46,7 +48,9 @@ function recebeMissao() {
     it = rndItem(q.m == 8 ? 20 : l, false, true);
   if (!store(it)) return log('Mochila cheia. Abra espaço para o item da missão.', '#ff9a8d');
   S.gold += q.o;
-  for (const k in q.g) S.gem[k] += q.g[k];
+  const g = joiasDe(q);
+  for (const k in g) S.gem[k] += g[k];
+  if (!S.mf.includes(S.ms.i)) S.mf.push(S.ms.i);
   S.ms = null;
   msg = `<p class="ok">Recebeu ${nm(it)}${it.luck ? ' + sorte' : ''} e ${fmt(q.o)} moedas.</p>`;
   log('Recebeu ' + nm(it) + ', joias e ' + fmt(q.o) + ' moedas.', '#ffd76b');

@@ -329,9 +329,12 @@ async function caverna(p) {
       g.P.dead = 0;
       calc();
       g.S.hp = g.D.hp;
-      v.tr = 99;
+      v.hp = v.max;
+      v.tr = 0;
       v.at = 99;
-      zona(g.S.x, g.S.z, v);
+      v.ag = true;
+      v.ec = 99;
+      tremor(v, 0);
       if (foge) g.S.z += 5;
       anda(TREMOR.aviso + 0.2);
       return g.S.hp / g.D.hp;
@@ -339,6 +342,105 @@ async function caverna(p) {
     r.fuga = bate(true) > 0.95;
     r.parado = bate(false) < 0.25;
     r.zonas = !ZON.length;
+    /* golpes especiais: cada um acerta quem fica, com o seu efeito, e erra quem rola na hora */
+    r.golpes = [];
+    g.S.x = -34;
+    g.S.z = 60;
+    for (const nome in ESP) {
+      const e = ESP[nome],
+        m = g.mobs.find((m) => [].concat(m.t.es).includes(nome)),
+        luta = (rola) => {
+          ZON.length = 0;
+          limpaEfeitos();
+          m.dead = 0;
+          revive(m);
+          const dist = (e.de + e.ate) / 2;
+          Object.assign(m, {
+            hx: g.S.x,
+            hz: g.S.z,
+            x: g.S.x + (rola ? 0 : 0) + dist,
+            z: g.S.z,
+            ag: true,
+            agA: true,
+          });
+          Object.assign(m, { ec: 0, at: 99, tr: 99 });
+          const es = m.t.es;
+          m.t.es = nome;
+          g.S.hp = g.D.hp;
+          g.S.ag = g.D.ag;
+          g.P.rol = 0;
+          const x0 = g.S.x,
+            z0 = g.S.z;
+          let n = 0;
+          const px = m.x,
+            pz = m.z;
+          for (let i = 0; i < 60; i++) {
+            m.at = 99;
+            especial(m, 0.05, hy(g.S.x - m.x, g.S.z - m.z));
+            if (ZON.length) n = 1;
+            if (rola && ZON[0] && ZON[0].av - ZON[0].t < 0.2) rolar(0, 1);
+            if (g.P.act) (g.P.act.t += 0.05) > g.P.act.d && (g.P.act = null);
+            zonas(0.05);
+            m.ec = 99;
+          }
+          const o = {
+            n,
+            perde: g.S.hp < g.D.hp,
+            ef: ['ven', 'len', 'fra', 'ton'].filter((k) => g.P[k] > 0).join(),
+            anda: hy(m.x - px, m.z - pz) > 1,
+          };
+          [g.S.x, g.S.z] = [x0, z0];
+          m.t.es = es;
+          m.ag = false;
+          revive(m);
+          g.P.act = null;
+          limpaEfeitos();
+          return o;
+        };
+      const a = luta(false),
+        b = luta(true),
+        ef = ['ven', 'len', 'fra', 'ton'].filter((k) => e[k]).join();
+      if (!a.n || a.perde != e.m > 0 || a.ef != ef || a.anda != ['pulo', 'avanco'].includes(e.k))
+        r.golpes.push(nome + ' ' + JSON.stringify(a));
+      if (b.perde) r.golpes.push(nome + ' acertou quem rolou');
+    }
+    /* efeitos: veneno não mata, teia deixa lento, derrubado não anda, e a esquiva anda e gasta vigor */
+    g.S.hp = 2;
+    aplica({ ven: 4, len: 1 });
+    r.efeito = Math.abs(veloc() / (D.spd * (D.run ? 1 : ANDA)) - LENTO) < 0.01;
+    for (let i = 0; i < 40; i++) efeitos(0.1);
+    r.efeito = r.efeito && g.S.hp == 1 && !(g.P.len > 0);
+    g.S.hp = g.D.hp;
+    g.S.ag = g.D.ag;
+    const ax = g.S.x;
+    rolar(1, 0);
+    const gasto = g.D.ag - g.S.ag;
+    for (let i = 0; i < 12; i++) g.step(0.05);
+    r.efeito = r.efeito && gasto == ROLA.ag && g.S.x - ax > ROLA.dist * 0.7 && !rolar(1, 0);
+    /* missão repetida paga menos joias que a primeira */
+    g.S.mf = [];
+    const pagas = [0, 1].map(() => {
+      g.S.gem.t = 0;
+      g.S.inv = [];
+      g.S.ms = { i: 4, n: MISSOES[4].q };
+      recebeMissao();
+      return g.S.gem.t;
+    });
+    r.repete =
+      pagas.join() == [MISSOES[4].g.t || 0, REPETE[0].t].join() &&
+      limpaSave(JSON.parse(JSON.stringify(g.S))).mf.join() == '4';
+    r.repete =
+      r.repete && limpaSave({ v: 3, mf: [99, 'x', 4, 4] }).mf.join() == '4' && !limpaSave({ v: 3 }).mf.length;
+    /* matilha: um lobo bravo chama os de perto */
+    const lb = g.mobs.filter((m) => m.t.mat);
+    lb.forEach(revive);
+    lb.forEach((m) => (m.ag = m.ch = false));
+    [lb[1].x, lb[1].z] = [lb[0].x + 10, lb[0].z];
+    chama(lb[0]);
+    r.matilha =
+      lb.filter((m) => m.ag).length > 0 &&
+      lb.filter((m) => m.ag).every((m) => hy(m.x - lb[0].x, m.z - lb[0].z) < MATILHA);
+    lb.forEach((m) => (m.ag = m.ch = false));
     /* missão conta monstro de qualquer nível da sala */
     g.P.dead = 0;
     g.S.ms = null;
@@ -361,6 +463,10 @@ async function caverna(p) {
   ok('chefe da caverna: Titânio, relíquia e Chaos', r.drop);
   ok('chefe da caverna: volta em 10 minutos no relógio', r.hora && r.cbRuim);
   ok('tremor: tira 80% de quem fica e nada de quem sai', r.fuga && r.parado && r.zonas);
+  ok('golpes especiais: acertam quem fica e erram quem rola', !r.golpes.length, r.golpes.join(' | '));
+  ok('veneno, teia e esquiva funcionam', r.efeito);
+  ok('missão repetida paga menos joias', r.repete);
+  ok('lobo chama a matilha', r.matilha);
   ok('missão da caverna conta todos os níveis', r.missao);
   await p.evaluate(() => {
     __g.fast = false;

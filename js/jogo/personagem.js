@@ -22,6 +22,7 @@ let S = {
     s1: true,
     s2: true,
     s4: true,
+    s5: true,
     pg: 1,
     stock: true,
     sell: false,
@@ -39,6 +40,7 @@ let S = {
   cav: false,
   kills: 0,
   ms: null,
+  mf: [],
   atl: [null, null, null],
   cb: 0,
 };

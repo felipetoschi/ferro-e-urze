@@ -6,12 +6,16 @@ const SI = [
     '<path d="M4 20h20v-9l13 9-13 9v-9" fill="#ffd76b"/><path d="M3 12h13M3 28h13" stroke="#ff9a5a" stroke-width="3"/>',
     '<path d="M12 15l12-9v28l-12-9H5V15z" fill="#ffd76b"/><path d="M28 13q5 7 0 14M33 8q8 12 0 24" stroke="#ff9a5a" stroke-width="3" fill="none"/>',
   ],
+  /* rolamento */
+  SROL =
+    '<circle cx="21" cy="21" r="9" fill="#8ff0de"/><path d="M6 30a17 17 0 0 1 24-22M30 8l1 8-8-3" stroke="#f3dfae" stroke-width="3.5" fill="none"/>',
   sv = (x) => `<svg viewBox="0 0 40 40">${x}</svg>`;
 $('sk').innerHTML =
   [1, 2, 3, 4].map((i) => `<button data-k="${i}">${sv(SI[i])}<b>${i}</b><u></u></button>`).join('') +
   TECLAS.map(
     (k, n) => `<button data-sl="${n}"><svg viewBox="0 0 40 40"></svg><b>${k}</b><span></span></button>`,
-  ).join('');
+  ).join('') +
+  `<button data-rl="1" title="Esquivar: ${ROLA.ag} de vigor, nada acerta durante o rolamento">${sv(SROL)}<b>E</b><u></u></button>`;
 const SB = [...$('sk').children];
 /* ícone e quantidade do atalho; serve para a barra e para os botões de toque */
 function pintaAtalho(b, n) {
@@ -33,7 +37,9 @@ $('sk').oncontextmenu = (e) => {
   if (b && e.pointerType != 'touch') tiraAtalho(+b.dataset.sl);
 };
 SB.forEach(
-  (b) => (b.onclick = () => (b.dataset.k ? ((S.sk = +b.dataset.k), cast(S.sk)) : usaAtalho(+b.dataset.sl))),
+  (b) =>
+    (b.onclick = () =>
+      b.dataset.rl ? rolar() : b.dataset.k ? ((S.sk = +b.dataset.k), cast(S.sk)) : usaAtalho(+b.dataset.sl)),
 );
 function ui() {
   $('hp').firstChild.style.height = (S.hp / D.hp) * 100 + '%';
@@ -46,6 +52,7 @@ function ui() {
   $('who').textContent = `Cavaleiro, nível ${S.lvl}${S.res ? `, ${S.res} reset${S.res > 1 ? 's' : ''}` : ''}`;
   $('gold').textContent = fmt(S.gold) + ' moedas';
   $('zone').textContent = inTown(S.x, S.z) ? 'Vila (área segura)' : naCav(S.x) ? textoCaverna() : '';
+  $('est').textContent = textoEfeitos();
   const q = missao();
   $('qst').textContent = !q
     ? ''
@@ -59,7 +66,8 @@ function ui() {
       b.classList.toggle('pick', S.sk == i + 1);
       b.lastChild.style.height = (P.cd[i + 1] / k.cd) * 100 + '%';
       b.title = S.lvl < k.lv ? 'Libera no nível ' + k.lv : k.n + ': ' + k.mp + ' de mana';
-    } else pintaAtalho(b, i - 4);
+    } else if (i < 7) pintaAtalho(b, i - 4);
+    else b.lastChild.style.height = (P.rol / ROLA.cd) * 100 + '%';
   });
   $('ag').firstChild.style.width = (S.ag / D.ag) * 100 + '%';
   $('agt').textContent = 'Vigor ' + fmt(S.ag) + ' / ' + fmt(D.ag);

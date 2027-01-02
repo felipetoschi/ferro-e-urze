@@ -4,11 +4,11 @@ const path = require('path');
 const vm = require('vm');
 
 const raiz = path.join(__dirname, '..');
-const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/missoes', 'dados/drop', 'dados/musicas', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
+const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/missoes', 'dados/drop', 'dados/musicas', 'dados/golpes', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false').replace('MELHORA_100 = true', 'MELHORA_100 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, trecho, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const refino100 = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('MELHORA_100 = true');
@@ -96,6 +96,7 @@ ${tab(['Tecla', 'Ação'], [
   ['Q / R / T', 'Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila'],
   ['Espaço', 'Pegar o item mais próximo, até 16 de distância'],
   ['Dois toques no item (celular)', 'O mesmo que o botão direito: equipa, usa, vende ou guarda, conforme o painel'],
+  ['E', `Esquivar: rolamento de ${v(J.ROLA.dist)} de distância na direção das teclas. Gasta ${J.ROLA.ag} de vigor, recarrega em ${v(J.ROLA.cd)} s, e nada acerta durante ele`],
   ['H', 'Montar e desmontar do cavalo'],
   ['Z / P', 'Ligar o automático / salvar a posição dele'],
   ['C / V / X', 'Ficha / mochila / ajustes'],
@@ -103,7 +104,7 @@ ${tab(['Tecla', 'Ação'], [
   ['Roda do mouse', 'Zoom, sempre perto: 3 voltas do mais perto ao limite'],
 ])}
 
-**No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
+**No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, esquivar, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
 
 O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
 
@@ -159,7 +160,7 @@ A recarga da Meia-lua e do Rodopio diminui com a velocidade de ataque.
 
 ## 5. Monstros
 
-O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são os do nível do meio da sala (22, 28 e 35). Moedas são a média de cada vez que caem.
+O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são os do meio da sala (níveis 22, 28 e 35). Moedas são a média de cada vez que caem.
 
 ${tab(['Monstro', 'Nível', 'Vida', 'Dano', 'Exp', 'Moedas', 'Atitude', 'Alcance', 'Lugares'], mobs)}
 
@@ -167,6 +168,15 @@ ${tab(['Monstro', 'Nível', 'Vida', 'Dano', 'Exp', 'Moedas', 'Atitude', 'Alcance
 - **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
 - **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
 - **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
+
+### Golpes especiais
+
+Cada bicho luta do seu jeito. O golpe especial sempre avisa antes: o chão fica vermelho (ou da cor do efeito) e acerta quando a marca enche. Saia da área ou esquive (E) na hora.
+
+${tab(['Monstro', 'Golpe', 'O que faz', 'Aviso', 'Dano'], MOB.flatMap((m) => [].concat(m.es || []).filter((k) => J.ESP[k]).map((k) => { const e = J.ESP[k]; return [m.n, e.n, e.d, v(e.av) + ' s', e.m ? '× ' + v(e.m) : 'nenhum']; })))}
+
+- **Cobra Verde:** o cuspe envenena por 3 segundos. **Morcego Gigante:** recupera ${pct(MOB[11].su)} da vida quando morde. **Lobo Cinzento:** quando entra em luta, uiva e chama os lobos a até ${J.MATILHA} de distância.
+- **Veneno:** tira ${pc1(J.VENENO)} da vida máxima por segundo, mas nunca mata. **Teia:** metade da velocidade; esquivar solta. **Enfraquecido:** −${pct(1 - J.FRACO)} de dano. **Derrubado:** não anda nem ataca. O efeito ativo aparece no canto de cima.
 
 ## 6. Drop
 
@@ -303,7 +313,8 @@ ${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto
 - **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
 - Andar ou atacar não desliga: ele espera e retoma.
 - Usa Meia-lua, Rodopio e Brado, e não procura monstros mais de 4 níveis acima do seu. O Mamute ele caça do nível 12 em diante; o Verme de Pedra, nunca. Se um chefe atacar, ele revida.
-- **Caverna:** se o ponto de caça for lá dentro, ele entra e sai pela porta sozinho. Ele não desvia do tremor do chefe: perto do covil, morre.
+- **Esquiva:** rola para fora dos avisos no chão, se tiver vigor. Dá para desligar em Ajustes.
+- **Caverna:** se o ponto de caça for lá dentro, ele entra e sai pela porta sozinho.
 - **Pegar o que cai:** Nada; Só o que vale (moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados); ou Tudo. Com o automático desligado nada é pego sozinho, nem moeda: clique no item, aperte Espaço ou use o botão da mão.
 - Sem poção de vida, vai à vila, compra e volta, se a opção estiver ligada e houver moedas.
 
@@ -320,6 +331,7 @@ ${tab(['Quero mudar', 'Arquivo'], [
   ['Preços', '`js/dados/loja.js`'],
   ['Fórmulas do personagem', '`js/jogo/personagem.js`'],
   ['Combate', '`js/jogo/combate.js`'],
+  ['Golpes especiais e esquiva', '`js/dados/golpes.js` e `js/jogo/golpes.js`'],
   ['Chances de joia e de refino do drop', '`js/dados/drop.js`'],
   ['Sons e músicas', '`js/dados/sons.js`, `js/dados/musicas.js` e `sons/`'],
   ['Automático', '`js/jogo/automatico.js`'],
@@ -339,6 +351,8 @@ O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de
 
 ${tab(['Abater', 'Quantidade', 'Pede nível', 'Moedas', 'Prêmio'], J.MISSOES.map((q) => [MOB[q.m].n, q.q, J.nivelMissao(q), q.cav ? '-' : n(q.o), q.cav ? '1 cavalo (uma vez só)' : Object.keys(q.g).map((k) => `${q.g[k]}× ${GEM[k].n}`).join(', ')]))}
 
+As joias da tabela são da primeira vez. Quem repete ganha ${Object.keys(J.REPETE[0]).map((k) => `${J.REPETE[0][k]}× ${GEM[k].n}`).join(', ')} (nos chefes, ${Object.keys(J.REPETE[1]).map((k) => `${J.REPETE[1][k]}× ${GEM[k].n}`).join(', ')}), além das moedas e do item.
+
 Toda missão, menos a do cavalo, dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino:
 
 ${tab(J.REFMIS.map((_, i) => '+' + i), [J.REFMIS.map(pct)])}
@@ -354,7 +368,7 @@ ${tab(['Trecho', 'Monstro', 'Nível', 'Quantos', 'O que cai'], [
   [J.TRECHO[3][0], MOB[J.VERME.m].n, MOB[J.VERME.m].l, 1, 'Titânio e relíquia garantidos, 3 Chaos'],
 ])}
 
-- **Risco:** tudo ataca primeiro. Os monstros comuns têm ${v(J.CAVF.vida)} vez a vida e ${v(J.CAVF.dano)} vez o dano de um monstro normal do mesmo nível. Não há área segura.
+- **Risco:** tudo ataca primeiro. Os monstros comuns têm ${v(J.CAVF.vida)} vez a vida a de um monstro normal do mesmo nível. O dano é igual ao normal no nível ${J.CAVN} e sobe ${pct(J.CAVF.sobe)} por nível, até ${v((J.CAVF.dano + 18 * J.CAVF.sobe).toFixed(1))} vezes no 38. Não há área segura.
 - **Verme de Pedra:** anda por baixo da terra e sai para morder. A cada ${J.TREMOR.cada} segundos marca um círculo vermelho onde você está; ${v(J.TREMOR.aviso)} segundo depois o chão treme e tira ${pct(J.TREMOR.dano)} da sua vida máxima, sem contar defesa nem esquiva. Saia do círculo. Com menos da metade da vida, ele marca 3 círculos de uma vez.
 - **Volta do chefe:** ${J.VERME.min} minutos no relógio, mesmo com o jogo fechado. O tempo aparece no canto, na sala 3 e no covil.
 - Morrer na caverna leva de volta à vila.

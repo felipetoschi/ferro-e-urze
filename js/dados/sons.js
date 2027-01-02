@@ -102,6 +102,7 @@ const SOM = {
   bscorpion: { f: nums('squish-', [1, 3, 4, 5]), v: 0.42, r: 0.8 },
   bfrog: { f: nums('frog-', [1, 2, 3]), v: 0.4 },
   bsnake: { f: nums('hiss-', [1, 2, 4]), v: 0.5 },
+  uivo: { f: nums('dog-', [1, 3]), v: 0.7, r: 0.5 },
   bwolf: { f: nums('dog-', [1, 3, 4]), v: 0.5, r: 0.72 },
   bboar: { f: nums('pig-', [2, 3, 4]), v: 0.42, r: 0.85 },
   bcat: { f: ['roar-4', 'roar-5'], v: 0.5, r: 1.15 },

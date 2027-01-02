@@ -37,13 +37,14 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | Q / R / T | Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila |
 | Espaço | Pegar o item mais próximo, até 16 de distância |
 | Dois toques no item (celular) | O mesmo que o botão direito: equipa, usa, vende ou guarda, conforme o painel |
+| E | Esquivar: rolamento de 4,8 de distância na direção das teclas. Gasta 12 de vigor, recarrega em 1,6 s, e nada acerta durante ele |
 | H | Montar e desmontar do cavalo |
 | Z / P | Ligar o automático / salvar a posição dele |
 | C / V / X | Ficha / mochila / ajustes |
 | M / N / B / F | Mover para uma área / efeitos sonoros / música / tela cheia |
 | Roda do mouse | Zoom, sempre perto: 3 voltas do mais perto ao limite |
 
-**No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
+**No celular:** analógico à esquerda e botões à direita (atacar, 4 habilidades, esquivar, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
 
 O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
 
@@ -111,7 +112,7 @@ A recarga da Meia-lua e do Rodopio diminui com a velocidade de ataque.
 
 ## 5. Monstros
 
-O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são os do nível do meio da sala (22, 28 e 35). Moedas são a média de cada vez que caem.
+O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são os do meio da sala (níveis 22, 28 e 35). Moedas são a média de cada vez que caem.
 
 | Monstro | Nível | Vida | Dano | Exp | Moedas | Atitude | Alcance | Lugares |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -126,15 +127,35 @@ O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são
 | Mamute Ancestral | 15 | 5.929 | 97 a 146 | 7.000 | 1.600 | Ataca primeiro | Perto | X 80, Y 14 |
 | Lobo Dourado | 8 | 504 | 33 a 50 | 434 | 270 | Ataca primeiro | Perto | Invasão |
 | Urso Dourado | 16 | 4.704 | 103 a 155 | 7.930 | 1.700 | Ataca primeiro | Perto | Invasão |
-| Morcego Gigante | 20 a 25 | 739 | 119 a 179 | 590 | 115 | Ataca primeiro | Perto | Caverna, sala 1 |
-| Escorpião | 26 a 31 | 1.065 | 149 a 224 | 950 | 145 | Ataca primeiro | Perto | Caverna, sala 2 |
-| Aranha-Rainha | 32 a 38 | 1.519 | 184 a 277 | 1.480 | 180 | Ataca primeiro | À distância (5,5) | Caverna, sala 3 |
+| Morcego Gigante | 20 a 25 | 739 | 71 a 107 | 590 | 115 | Ataca primeiro | Perto | Caverna, sala 1 |
+| Escorpião | 26 a 31 | 1.065 | 122 a 184 | 950 | 145 | Ataca primeiro | Perto | Caverna, sala 2 |
+| Aranha-Rainha | 32 a 38 | 1.519 | 199 a 298 | 1.480 | 180 | Ataca primeiro | À distância (5,5) | Caverna, sala 3 |
 | Verme de Pedra | 40 | 26.004 | 242 a 364 | 48.250 | 4.100 | Ataca primeiro | Perto | Caverna, covil do verme |
 
 - **Lugares:** são 85 monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
 - **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
 - **Hostis:** lobos, onças, leões, ursos e o Mamute veem você a 6,5 de distância; os animais dourados, a 11. Os outros só reagem quando apanham.
 - **Invasão dourada:** a primeira vem 4 minutos depois de abrir o jogo, e as outras a cada 5 minutos. São 6 Lobos Dourados e 1 Urso Dourado, que somem em cerca de 3 minutos se não estiverem lutando.
+
+### Golpes especiais
+
+Cada bicho luta do seu jeito. O golpe especial sempre avisa antes: o chão fica vermelho (ou da cor do efeito) e acerta quando a marca enche. Saia da área ou esquive (E) na hora.
+
+| Monstro | Golpe | O que faz | Aviso | Dano |
+| --- | --- | --- | --- | --- |
+| Sapo do Brejo | pulo | salta em cima de você | 0,9 s | × 1,4 |
+| Javali | avanço | corre em linha reta | 0,85 s | × 1,7 |
+| Onça-Pintada | bote | salta de longe | 0,75 s | × 1,6 |
+| Leão | rugido | enfraquece: −25% de dano por 5 s | 0,9 s | nenhum |
+| Urso Pardo | pisão | derruba por 0,7 s | 1 s | × 1,5 |
+| Mamute Ancestral | terremoto | derruba quem está em volta | 1,3 s | × 1,5 |
+| Mamute Ancestral | investida | corre em linha reta e derruba | 1,1 s | × 1,5 |
+| Urso Dourado | pisão | derruba por 0,7 s | 1 s | × 1,5 |
+| Escorpião | ferrão | envenena por 4 s | 0,85 s | × 1,2 |
+| Aranha-Rainha | teia | deixa lento por 3 s | 0,9 s | × 0,5 |
+
+- **Cobra Verde:** o cuspe envenena por 3 segundos. **Morcego Gigante:** recupera 6% da vida quando morde. **Lobo Cinzento:** quando entra em luta, uiva e chama os lobos a até 24 de distância.
+- **Veneno:** tira 2,5% da vida máxima por segundo, mas nunca mata. **Teia:** metade da velocidade; esquivar solta. **Enfraquecido:** −25% de dano. **Derrubado:** não anda nem ataca. O efeito ativo aparece no canto de cima.
 
 ## 6. Drop
 
@@ -423,7 +444,8 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 - **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
 - Andar ou atacar não desliga: ele espera e retoma.
 - Usa Meia-lua, Rodopio e Brado, e não procura monstros mais de 4 níveis acima do seu. O Mamute ele caça do nível 12 em diante; o Verme de Pedra, nunca. Se um chefe atacar, ele revida.
-- **Caverna:** se o ponto de caça for lá dentro, ele entra e sai pela porta sozinho. Ele não desvia do tremor do chefe: perto do covil, morre.
+- **Esquiva:** rola para fora dos avisos no chão, se tiver vigor. Dá para desligar em Ajustes.
+- **Caverna:** se o ponto de caça for lá dentro, ele entra e sai pela porta sozinho.
 - **Pegar o que cai:** Nada; Só o que vale (moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados); ou Tudo. Com o automático desligado nada é pego sozinho, nem moeda: clique no item, aperte Espaço ou use o botão da mão.
 - Sem poção de vida, vai à vila, compra e volta, se a opção estiver ligada e houver moedas.
 
@@ -441,6 +463,7 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 | Preços | `js/dados/loja.js` |
 | Fórmulas do personagem | `js/jogo/personagem.js` |
 | Combate | `js/jogo/combate.js` |
+| Golpes especiais e esquiva | `js/dados/golpes.js` e `js/jogo/golpes.js` |
 | Chances de joia e de refino do drop | `js/dados/drop.js` |
 | Sons e músicas | `js/dados/sons.js`, `js/dados/musicas.js` e `sons/` |
 | Automático | `js/jogo/automatico.js` |
@@ -474,6 +497,8 @@ O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de
 | Verme de Pedra | 1 | 37 | 20.000 | 5× Soul, 4× Life, 4× Chaos |
 | Urso Pardo | 25 | 15 | - | 1 cavalo (uma vez só) |
 
+As joias da tabela são da primeira vez. Quem repete ganha 1× Bless (nos chefes, 1× Bless, 1× Soul, 1× Chaos), além das moedas e do item.
+
 Toda missão, menos a do cavalo, dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino:
 
 | +0 | +1 | +2 | +3 | +4 | +5 | +6 |
@@ -493,7 +518,7 @@ A entrada fica na borda norte, em X 98, Y 6, e pede nível 20. Pise na boca para
 | Sala 3 | Aranha-Rainha | 32 a 38 | 10 | Titânio, com o triplo de Soul e Life |
 | Covil do Verme | Verme de Pedra | 40 | 1 | Titânio e relíquia garantidos, 3 Chaos |
 
-- **Risco:** tudo ataca primeiro. Os monstros comuns têm 1,6 vez a vida e 1,9 vez o dano de um monstro normal do mesmo nível. Não há área segura.
+- **Risco:** tudo ataca primeiro. Os monstros comuns têm 1,6 vez a vida a de um monstro normal do mesmo nível. O dano é igual ao normal no nível 20 e sobe 7% por nível, até 2,3 vezes no 38. Não há área segura.
 - **Verme de Pedra:** anda por baixo da terra e sai para morder. A cada 6 segundos marca um círculo vermelho onde você está; 1,5 segundo depois o chão treme e tira 80% da sua vida máxima, sem contar defesa nem esquiva. Saia do círculo. Com menos da metade da vida, ele marca 3 círculos de uma vez.
 - **Volta do chefe:** 10 minutos no relógio, mesmo com o jogo fechado. O tempo aparece no canto, na sala 3 e no covil.
 - Morrer na caverna leva de volta à vila.

@@ -33,6 +33,7 @@ function step(dt) {
   for (let i = 1; i < 5; i++) P.cd[i] = Math.max(0, P.cd[i] - dt);
   if (P.buff > 0 && (P.buff -= dt) <= 0) calc();
   P.mv = false;
+  efeitos(dt);
   if (P.dead) {
     if ((P.dead -= dt) <= 0) {
       P.dead = 0;
@@ -68,6 +69,15 @@ function step(dt) {
     if (P.auto) autoStep();
     if (P.act) {
       P.act.t += dt;
+      if (P.act.k == 5)
+        for (let i = 0; i < 3; i++) {
+          const v = ((ROLA.dist / ROLA.d) * dt) / 3,
+            x = S.x + P.act.vx * v,
+            z = S.z + P.act.vz * v;
+          if (!blk(x, z)) [S.x, S.z] = [x, z];
+          else if (!blk(x, S.z)) S.x = x;
+          else if (!blk(S.x, z)) S.z = z;
+        }
       if (P.act.k == 3) {
         for (let i = 0; i < 3; i++) {
           const x = S.x + (P.act.vx * 32 * dt) / 3,
@@ -93,7 +103,9 @@ function step(dt) {
       }
       if (P.act.t >= P.act.d) P.act = null;
     }
-    if (!P.act && !shAtk() && wasd(dt)) {
+    if (P.ton > 0) {
+      /* derrubado: não anda nem ataca */
+    } else if (!P.act && !shAtk() && wasd(dt)) {
     } else if (!P.act) {
       let go = true;
       if (P.tgt) {
@@ -196,15 +208,20 @@ function step(dt) {
       if (!safe) m.t.rg ? fx.length < 140 && fx.push(shot(m)) : hitP(m);
     }
     if (m.t.ag && !m.ag && !safe && d < (m.t.gd ? 11 : 6.5)) m.ag = true;
-    if (m.ag && (safe || hd > (m.t.boss && m.t.cav ? 24 : 17))) {
+    if (m.ag && !m.agA) chama(m);
+    m.agA = m.ag;
+    if (m.ag && (safe || hd > (m.ch ? 32 : m.t.boss && m.t.cav ? 24 : 17))) {
       m.ag = false;
       m.tx = m.hx;
       m.tz = m.hz;
       m.wt = 5;
       m.hp = m.max;
+      m.agA = m.ch = false;
+      paraGolpe(m);
     }
     let sp = 1.3;
     if (m.ag && m.t.boss && m.t.cav && !safe) tremor(m, dt);
+    if (m.ag && especial(m, dt, d)) continue;
     if (m.ag) {
       const rg = m.t.rg || 1.5 + m.t.s * 0.7;
       if (d < rg) {

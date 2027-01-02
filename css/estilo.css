@@ -1042,7 +1042,7 @@ button.on {
   position: fixed;
   right: max(6px, env(safe-area-inset-right, 0px));
   bottom: 46px;
-  width: 236px;
+  width: 254px;
   height: 190px;
   pointer-events: none;
 }
@@ -1114,6 +1114,10 @@ button.on {
   right: 150px;
   bottom: 2px;
 }
+#ta .rol {
+  right: 202px;
+  bottom: 2px;
+}
 #ta .vid {
   right: 146px;
   bottom: 58px;
@@ -1129,6 +1133,10 @@ button.on {
   height: 42px;
 }
 @media (max-width: 560px) {
+  #ta .rol {
+    right: 158px;
+    bottom: 112px;
+  }
   .tq #rap {
     top: auto;
     bottom: 50vh;
@@ -1221,4 +1229,7 @@ button.on {
 }
 #pn .inf .det p {
   margin: 2px 0;
+}
+#est {
+  color: #ffb35a;
 }

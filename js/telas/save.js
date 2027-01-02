@@ -92,6 +92,7 @@ function limpaSave(o) {
     Number.isInteger(o.ms?.i) && MISSOES[o.ms.i]
       ? { i: o.ms.i, n: int(o.ms.n, 0, MISSOES[o.ms.i].q, 0) }
       : null;
+  n.mf = [...new Set(Array.isArray(o.mf) ? o.mf : [])].filter((i) => Number.isInteger(i) && MISSOES[i]);
   n.atl = [0, 1, 2].map((p) => {
     const k = o.atl?.[p];
     if (k === false) return false;
@@ -103,7 +104,7 @@ function limpaSave(o) {
   for (const k in GEM) n.gem[k] = int(o.gem?.[k], 0, 1e6, 0);
   const A = o.au || {};
   n.au = { hp: int(A.hp, 1, 99, 50), mp: int(A.mp, 1, 99, 25), r: int(A.r, 5, 40, 15) };
-  for (const k of ['s1', 's2', 's4', 'stock', 'back']) n.au[k] = A[k] !== false;
+  for (const k of ['s1', 's2', 's4', 's5', 'stock', 'back']) n.au[k] = A[k] !== false;
   n.au.pg = pegaSave(A);
   for (const k of ['sell', 'fix']) n.au[k] = A[k] === true;
   if (

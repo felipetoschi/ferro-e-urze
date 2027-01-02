@@ -489,6 +489,58 @@ const HABIL = {
     ],
     [1, LUTA],
   ],
+  /* Esquiva: encolhido, a volta inteira sai em animaJogador */
+  5: [
+    [
+      0,
+      {
+        bx: 0.5,
+        hx: 0.5,
+        llx: -1,
+        klx: 1.2,
+        lrx: -0.8,
+        krx: 1.2,
+        arx: -0.9,
+        frx: -1.4,
+        alx: -0.9,
+        flx: -1.4,
+        sw: 1.4,
+      },
+    ],
+    [
+      0.2,
+      {
+        bx: 1,
+        hx: 0.8,
+        llx: -1.9,
+        klx: 2.1,
+        lrx: -1.9,
+        krx: 2.1,
+        arx: -1.1,
+        frx: -1.7,
+        alx: -1.1,
+        flx: -1.7,
+        sw: 1.5,
+      },
+    ],
+    [
+      0.8,
+      {
+        bx: 1,
+        hx: 0.8,
+        llx: -1.9,
+        klx: 2.1,
+        lrx: -1.9,
+        krx: 2.1,
+        arx: -1.1,
+        frx: -1.7,
+        alx: -1.1,
+        flx: -1.7,
+        sw: 1.5,
+      },
+    ],
+    [1, LUTA],
+  ],
 };
 /* mistura dois quadros-chave vizinhos */
 function noTempo(q, p) {
@@ -515,7 +567,8 @@ function animaJogador(dt) {
   if (gd != !!H.gd) guarda(H, gd);
   let alvo,
     vel = 13,
-    roda = 0;
+    roda = 0,
+    cambalhota = 0;
   if (P.dead) {
     const t = 3 - P.dead;
     vel = 16;
@@ -557,6 +610,24 @@ function animaJogador(dt) {
     alvo = noTempo(a.k ? HABIL[a.k] : GOLPES[P.gp || 0], p);
     vel = 48;
     if (a.k == 2) roda = suave(p) * 12.566;
+    if (a.k == 5) cambalhota = p * 6.283;
+  } else if (P.ton > 0) {
+    /* derrubado: de joelhos */
+    alvo = {
+      bx: 0.55,
+      hx: 0.5,
+      lrx: 0.2,
+      krx: 1.7,
+      llx: -0.9,
+      klx: 1.5,
+      arx: -0.5,
+      frx: -0.5,
+      alx: -0.4,
+      flx: -0.6,
+      sw: 1.2,
+      y: -0.45,
+      cp: 0.1,
+    };
   } else if (run) {
     const s = Math.sin(P.ph) * am,
       c = Math.cos(P.ph) * am;
@@ -624,6 +695,14 @@ function animaJogador(dt) {
   );
   H.g.rotation.set(0, giro + roda, 0);
   if (c.cai > 0.001) H.g.rotateX(-c.cai);
+  if (cambalhota) {
+    /* gira em torno do meio do corpo, perto do chão */
+    const h = 1.05;
+    H.g.rotateX(cambalhota);
+    H.g.position.y += h * 0.62 - h * Math.cos(cambalhota);
+    H.g.position.x -= Math.sin(giro) * h * Math.sin(cambalhota);
+    H.g.position.z -= Math.cos(giro) * h * Math.sin(cambalhota);
+  }
   H.b.position.y = 1.05;
   H.b.rotation.set(c.bx - d * 0.28, c.by + d * 0.15, c.bz);
   H.hd.rotation.set(c.hx - d * 0.25, c.hy, 0);
@@ -745,6 +824,9 @@ function animaMonstro(m, dt) {
     inc += Math.sin(m.ph) * 0.09 * an;
   } else if (K != 'snake') alto += Math.abs(Math.sin(m.ph)) * 0.04 * an * es;
   const rec = tr * (pes ? 0.1 : 0.28);
+  /* preparando o golpe especial: treme no lugar; no pulo, sobe */
+  alto += m.pu || 0;
+  if (m.pr) inc += m.pr.e.k == 'avanco' ? 0.16 + Math.sin(tm * 40) * 0.03 : Math.sin(tm * 30) * 0.03;
   g.position.set(
     m.x + Math.sin(fr) * frente - Math.sin(Math.atan2(S.x - m.x, S.z - m.z)) * rec,
     brY(m.x, m.z) + alto,

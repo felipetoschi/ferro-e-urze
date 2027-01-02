@@ -242,6 +242,9 @@ function revive(m) {
   m.sw = 0;
   m.gp = false;
   m.rc = 0;
+  m.ec = undefined;
+  m.agA = m.ch = false;
+  paraGolpe(m);
   m.g.visible = true;
   m.g.scale.setScalar(m.t.s * (m.el ? 1.45 : 1));
   m.g.rotation.set(0, R() * 6, 0);

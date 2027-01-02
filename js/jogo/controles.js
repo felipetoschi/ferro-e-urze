@@ -130,6 +130,7 @@ addEventListener('keydown', (e) => {
     ui();
     cast(+k, ...(P.tgt ? [P.tgt.x, P.tgt.z] : ground(...mouse)));
   } else if (k == 't') usaAtalho(2);
+  else if (k == 'e') rolar();
   else if (k == 'h') montar();
   else if (k == 'm') open('viajar');
   else if (k == 'p') savePos();

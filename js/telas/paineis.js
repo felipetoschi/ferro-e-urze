@@ -274,6 +274,7 @@ const VP = {
         ch('s1', 'Usar Meia-lua') +
         ch('s2', 'Usar Rodopio') +
         ch('s4', 'Usar Brado') +
+        ch('s5', 'Esquivar dos avisos no chão') +
         op('pg', 'Pegar o que cai', [0, 1, 2], (x) => ['Nada', 'Só o que vale', 'Tudo'][x]) +
         ch('stock', 'Comprar poção na vila e voltar') +
         ch('sell', 'Vender comuns quando for à vila') +
@@ -300,7 +301,8 @@ const VP = {
       `<div class="mat">${
         a
           ? `<div class="det"><p><b>${MOB[a.m].n}: ${S.ms.n} de ${a.q}</b></p><p class="mut">${missaoPronta() ? 'Missão cumprida.' : 'Fica ' + ondeMob(a.m) + '.'}</p><div class="row"><button data-ms="ok" ${missaoPronta() ? '' : 'disabled'}>Receber recompensa</button>${missaoPronta() ? '' : '<button data-ms="no">Desistir</button>'}</div></div>`
-          : '<p>Escolha uma missão. Dá para repetir quantas vezes quiser, menos a do cavalo.</p>' + msg
+          : '<p>Escolha uma missão. Dá para repetir quantas vezes quiser, menos a do cavalo. As joias grandes são da primeira vez.</p>' +
+            msg
       }</div>` +
         `<div class="row abas">${['Floresta', 'Caverna'].map((n, i) => `<button data-ma="${i}" class="${msAba == i ? 'on' : ''}">${n}</button>`).join('')}<small class="mut">Dão também um item de +0 a +6.</small></div>` +
         L.map(

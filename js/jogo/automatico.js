@@ -48,6 +48,7 @@ function restock() {
 function autoStep() {
   const A = S.au,
     far = (x, z) => hy(S.x - x, S.z - z);
+  if (A.s5 && ZON.length && autoEsquiva()) return;
   if (S.hp < (D.hp * A.hp) / 100 && P.hl.poh <= 0 && count('poh')) pot('poh');
   else if (S.mp < (D.mp * A.mp) / 100 && P.hl.pom <= 0 && count('pom')) pot('pom');
   if (P.man) {
