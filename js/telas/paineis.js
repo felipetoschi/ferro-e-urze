@@ -7,12 +7,7 @@ const emLoja = () => pan == 'loja' || pan == 'tudo',
 function buy(n) {
   const h = produtos()[ssel];
   if (!h || S.gold < h.c * n) return;
-  if (h.m) {
-    if (S.cav) return log('Você já tem um cavalo.');
-    S.cav = true;
-    log('O cavalo é seu. Aperte H para montar.', '#ffd76b');
-  } else if (h.g) S.gem[h.g] += n;
-  else if (isP(h.i)) {
+  if (isP(h.i)) {
     const l = addPot(h.i.s, h.i.t, n);
     if (l) log('Mochila cheia.', '#ff9a8d');
     n -= l;
@@ -34,16 +29,10 @@ let pan = null,
   sel = null,
   fsel = null,
   msg = '';
-const nomeP = (x) => (x.m ? CAVALO.n : x.g ? GEM[x.g].n : nm(x.i));
 const detG = (k) =>
   `<div class="det"><p><b style="color:${GEM[k].c}">${GEM[k].n}</b></p><p>${GD[k]}</p><p class="mut">Você tem ${fmt(S.gem[k])}.</p>`;
 /* ficha de um produto da loja */
-const detP = (x) =>
-  x.m
-    ? `<div class="det"><p><b>${CAVALO.n}</b></p><p>Anda ${Math.round((CAVALO.vel - 1) * 100)}% mais rápido. Tecla H monta e desmonta; atacar desmonta.</p><p class="${S.cav ? 'ok' : 'mut'}">${S.cav ? 'Você já tem.' : 'Compra única, fica com você para sempre.'}</p>`
-    : x.g
-      ? detG(x.g)
-      : det(x.i).replace(' ×1', '');
+const detP = (x) => det(x.i).replace(' ×1', '');
 const ic = (i, x = '') =>
   `<button class="it ${i.rel ? 'rel' : ''} ${sel == i.id || fsel == i.id ? 'sel' : ''}" data-i="${i.id}" aria-label="${nm(i)}" ${x}>${isv(i)}<em>${isP(i) ? i.q : i.l ? '+' + i.l : ''}</em></button>`;
 const all = () => [...S.inv, ...Object.values(S.eq), ...S.bau.flat()],
@@ -178,6 +167,9 @@ function swapB(i) {
   sel = null;
   upd();
 }
+/* área do item escolhido: aviso, botões e ficha, sempre nesta ordem e com a mesma altura (css), para nada sair do lugar */
+const inf = (bts, h, vazio) =>
+  `<div class="inf"><div class="avi">${msg == 'rs' || msg == 'zr' ? '' : msg}</div><div class="row bts">${bts}</div>${h ? h + '</div>' : `<p class="mut">${vazio}</p>`}</div>`;
 const VP = {
   bau: () => {
     let i = find(sel);
@@ -186,10 +178,11 @@ const VP = {
       'Baú',
       `<div class="row"><b style="flex:1">Baú</b>${[0, 1, 2].map((n) => `<button data-u="${n}" class="${bpg == n ? 'on' : ''}">Página ${n + 1}</button>`).join('')}</div>` +
         grid(S.bau[bpg], 'gb') +
-        (i
-          ? det(i) +
-            `<div class="row"><button data-a="mvb">${inB(i) ? 'Retirar' : 'Guardar'}</button></div></div>`
-          : '<p class="mut">Arraste de um lado para o outro, ou clique com o botão direito para mover direto.</p>') +
+        inf(
+          `<button data-a="mvb" ${i ? '' : 'disabled'}>${i && inB(i) ? 'Retirar' : 'Guardar'}</button>`,
+          i && det(i),
+          'Arraste de um lado para o outro. Botão direito (no celular, dois toques) move direto.',
+        ) +
         '<!--|-->' +
         `<div class="row"><b style="flex:1">Mochila</b><button data-a="gall">Guardar tudo</button></div>` +
         grid() +
@@ -198,7 +191,7 @@ const VP = {
   },
   ficha: () => [
     'Ficha',
-    `<p>Pontos livres: <b class="ok">${S.pts}</b></p>` +
+    `<p>Nível <b class="ok">${S.lvl}</b>, pontos livres: <b class="ok">${S.pts}</b></p>` +
       [
         [
           'str',
@@ -222,7 +215,7 @@ const VP = {
         .join('') +
       `<p class="mut">Cada nível dá 5 pontos; do 31 em diante, 6.</p><!--|-->` +
       `<div class="det"><p>Dano: ${D.min} a ${D.max}</p><p>Precisão: ${fmt(D.acc)}</p><p>Defesa: ${D.def}${D.full ? ' (conjunto completo, +12%)' : ''}</p><p>Vida: ${D.hp}, mana: ${D.mp}</p><p>${D.run ? 'Correndo' : 'Andando: bota +' + BOTA_CORRE + ' ou mais faz correr'}</p><p>Ataques por segundo: ${D.as.toFixed(2).replace('.', ',')}</p><p>Crítico: ${Math.round(D.crit * 100)}%, esquiva: ${Math.round(D.dodge * 100)}%</p><p>Abates: ${fmt(S.kills)}</p></div><h2 style="font-size:24px">Reset</h2><p>No nível ${RESET}, você volta ao nível 1 e os atributos zeram. Fica com os itens e ganha 100 pontos permanentes por reset.</p><button data-a="reset" ${S.lvl < RESET ? 'disabled' : ''}>${msg == 'rs' ? 'Confirmar reset' : 'Resetar'}</button>` +
-      (TUDO_A_1
+      (BOTOES_NIVEL
         ? `<h2 style="font-size:24px">Teste</h2><div class="row">${[1, 10].map((n) => `<button data-lv="${n}" ${S.lvl < RESET ? '' : 'disabled'}>+${n} ${n > 1 ? 'níveis' : 'nível'}</button>`).join('')}</div>`
         : ''),
   ],
@@ -235,18 +228,26 @@ const VP = {
     return [
       'Personagem',
       `<div id="doll"><div>${sl('elmo', 'Elmo')}${sl('peito', 'Peito')}${sl('calca', 'Calça')}${sl('luvas', 'Luvas')}${sl('botas', 'Botas')}</div><div id="pvw"></div><div>${sl('arma', 'Arma')}${sl('escudo', 'Escudo')}${sl('manto', 'Manto')}${sl('colar', 'Colar')}${sl('anel1', 'Anel')}${sl('anel2', 'Anel')}</div></div>` +
-        (i
-          ? det(i).replace('class="det"', 'class="det"') +
-            (msg && msg != 'rs' ? msg : '') +
-            (isP(i)
-              ? `<div class="row"><span>Atalho</span>${TECLAS.map((k, n) => `<button data-at="${n}" class="${S.atl[n] == chaveP(i) ? 'on' : ''}">${k}</button>`).join('')}</div>` +
-                '<div class="row"><button data-a="use">Usar</button><button data-a="drop">Largar</button>'
-              : refB(i) +
-                `<div class="row">${where(i) ? '<button data-a="uneq">Tirar</button>' : `<button data-a="eq" ${canEq(i) ? '' : 'disabled'}>Equipar</button><button data-a="drop">Largar</button>`}${i.l < 9 ? `<button data-a="ref" ${has(cost(i)) ? '' : 'disabled'}>Refinar</button>` : i.l < 11 ? '<span class="mut">+10 em diante, só na forja.</span>' : ''}${acc(i) ? '' : `<button data-a="opt" title="${CHLIFE * 100}% de chance de +4 no adicional, até +16.${CHLIFE < 1 ? ' Se falhar, zera.' : ''}" ${S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Life (${CHLIFE * 100}%)</button>`}`) +
-            '</div></div>'
-          : (msg && msg != 'rs' ? msg : '') +
-            '<p class="mut">Arraste para equipar, mover ou jogar no chão. Botão direito equipa ou usa. Poção e pergaminho também vão para os atalhos da barra.</p><p class' +
-            gems().split('<p class')[1]) +
+        inf(
+          !i
+            ? ''
+            : isP(i)
+              ? '<button data-a="use">Usar</button><button data-a="drop">Largar</button><span>Atalho</span>' +
+                TECLAS.map(
+                  (k, n) =>
+                    `<button data-at="${n}" class="${S.atl[n] == chaveP(i) ? 'on' : ''}">${k}</button>`,
+                ).join('')
+              : (where(i)
+                  ? '<button data-a="uneq">Tirar</button>'
+                  : `<button data-a="eq" ${canEq(i) ? '' : 'disabled'}>Equipar</button>`) +
+                `<button data-a="drop" ${where(i) ? 'disabled' : ''}>Largar</button><button data-a="ref" ${i.l < 9 && has(cost(i)) ? '' : 'disabled'}>Refinar</button><button data-a="opt" title="${CHLIFE * 100}% de chance de +4 no adicional, até +16.${CHLIFE < 1 ? ' Se falhar, zera.' : ''}" ${!acc(i) && S.gem.s && (i.o || 0) < 4 ? '' : 'disabled'}>Life (${CHLIFE * 100}%)</button>`,
+          i &&
+            det(i) + (isP(i) ? '' : refB(i) + (i.l > 8 && i.l < 11 ? '<p class="mut">Só na forja.</p>' : '')),
+          'Arraste para equipar, mover ou jogar no chão. Botão direito (no celular, dois toques) equipa ou usa. Poção e pergaminho também vão para os atalhos.</p><p class' +
+            gems()
+              .split('<p class')[1]
+              .replace(/<\/p>$/, ''),
+        ) +
         '<!--|-->' +
         gems().split('<p class')[0] +
         grid() +
@@ -274,7 +275,7 @@ const VP = {
         ch('stock', 'Comprar poção na vila e voltar') +
         ch('sell', 'Vender comuns quando for à vila') +
         ch('back', 'Voltar ao ponto depois de morrer') +
-        `<div class="row"><span>${msg == 'zr' ? '<b class="no">Apaga nível, itens, moedas e baú. Não dá para voltar.</b>' : 'Apagar tudo e começar do zero'}</span><button data-a="zero">${msg == 'zr' ? 'Confirmar: apagar tudo' : 'Zerar o jogo'}</button></div>`,
+        `<div class="row zer"><span>${msg == 'zr' ? '<b class="no">Apaga nível, itens, moedas e baú. Não dá para voltar.</b>' : 'Apagar tudo e começar do zero'}</span><button data-a="zero">${msg == 'zr' ? 'Confirmar: apagar tudo' : 'Zerar o jogo'}</button></div>`,
     ];
   },
   viajar: () => [
@@ -290,17 +291,18 @@ const VP = {
   ],
   missao: () => {
     const a = missao(),
-      L = MISSOES.map((q, i) => [q, i]).filter(([q]) => !!MOB[q.m].cav == !!msAba);
+      L = MISSOES.map((q, i) => [q, i]).filter(([q]) => !!MOB[q.m].cav == !!msAba && !(q.cav && S.cav));
     return [
       'Bento, o caçador',
-      (a
-        ? `<div class="det"><p><b>${MOB[a.m].n}: ${S.ms.n} de ${a.q}</b></p><p class="mut">${missaoPronta() ? 'Missão cumprida.' : 'Fica ' + ondeMob(a.m) + '.'}</p><div class="row"><button data-ms="ok" ${missaoPronta() ? '' : 'disabled'}>Receber recompensa</button>${missaoPronta() ? '' : '<button data-ms="no">Desistir</button>'}</div></div>`
-        : '<p>Escolha uma missão. Dá para repetir quantas vezes quiser.</p>') +
-        msg +
-        `<div class="row abas">${['Floresta', 'Caverna'].map((n, i) => `<button data-ma="${i}" class="${msAba == i ? 'on' : ''}">${n}</button>`).join('')}<small class="mut">Toda missão dá também um item de +0 a +6.</small></div>` +
+      `<div class="mat">${
+        a
+          ? `<div class="det"><p><b>${MOB[a.m].n}: ${S.ms.n} de ${a.q}</b></p><p class="mut">${missaoPronta() ? 'Missão cumprida.' : 'Fica ' + ondeMob(a.m) + '.'}</p><div class="row"><button data-ms="ok" ${missaoPronta() ? '' : 'disabled'}>Receber recompensa</button>${missaoPronta() ? '' : '<button data-ms="no">Desistir</button>'}</div></div>`
+          : '<p>Escolha uma missão. Dá para repetir quantas vezes quiser, menos a do cavalo.</p>' + msg
+      }</div>` +
+        `<div class="row abas">${['Floresta', 'Caverna'].map((n, i) => `<button data-ma="${i}" class="${msAba == i ? 'on' : ''}">${n}</button>`).join('')}<small class="mut">Dão também um item de +0 a +6.</small></div>` +
         L.map(
           ([q, i], n) =>
-            `<div class="row"><span><b>${MOB[q.m].n}: abater ${q.q}</b><br><small class="mut">pede nível ${nivelMissao(q)}, ${ondeMob(q.m)}<br>${fmt(q.o)} moedas, ${joiasMissao(q)}</small></span><button data-ms="${i}" class="${S.ms?.i == i ? 'on' : ''}" ${S.ms || S.lvl < nivelMissao(q) ? 'disabled' : ''}>${S.ms?.i == i ? 'Ativa' : 'Aceitar'}</button></div>${n == (msAba ? 1 : 3) ? '<!--|-->' : ''}`,
+            `<div class="row"><span><b>${MOB[q.m].n}: abater ${q.q}</b><br><small class="mut">pede nível ${nivelMissao(q)}, ${ondeMob(q.m)}<br>${premioMissao(q)}</small></span><button data-ms="${i}" class="${S.ms?.i == i ? 'on' : ''}" ${S.ms || S.lvl < nivelMissao(q) ? 'disabled' : ''}>${S.ms?.i == i ? 'Ativa' : 'Aceitar'}</button></div>${n == (msAba ? 1 : 3) ? '<!--|-->' : ''}`,
         ).join(''),
     ];
   },
@@ -313,18 +315,23 @@ const VP = {
       `<p><b>${fmt(S.gold)}</b> moedas</p>${pan == 'tudo' ? `<div class="row abas">${ABAS.map((a, n) => `<button data-ab="${n}" class="${aba2 == n ? 'on' : ''}">${a}</button>`).join('')}</div>` : ''}<div class="sh">${produtos()
         .map(
           (x, n) =>
-            `<button data-h="${n}" class="${ssel === n ? 'sel' : ''}" aria-label="${nomeP(x)}">${x.m ? sv(CAVALO.i) : x.g ? gsv(x.g) : isv(x.i)}${fmt(x.c)}</button>`,
+            `<button data-h="${n}" class="${ssel === n ? 'sel' : ''}" aria-label="${nm(x.i)}">${isv(x.i)}${fmt(x.c)}</button>`,
         )
         .join('')}</div>` +
-        (h
-          ? detP(h) +
-            `<div class="row">${(h.m || (h.i && !isP(h.i)) ? [1] : h.g ? [1, 10] : [1, 10, 50]).map((n) => `<button data-y="${n}" ${S.gold < h.c * n || (h.m && S.cav) ? 'disabled' : ''}>Comprar ${n > 1 ? n : ''}</button>`).join('')}</div></div>`
-          : '') +
-        (i
-          ? det(i) + `<div class="row"><button data-a="sell">Vender por ${fmt(price(i))}</button></div></div>`
-          : h
-            ? ''
-            : '<p class="mut">Para vender, arraste o item até a banca ou clique com o botão direito nele. Para comprar, clique no produto.</p>') +
+        inf(
+          h
+            ? (isP(h.i) ? [1, 10, 50] : [1])
+                .map(
+                  (n) =>
+                    `<button data-y="${n}" ${S.gold < h.c * n ? 'disabled' : ''}>Comprar ${n > 1 ? n : ''}</button>`,
+                )
+                .join('')
+            : i
+              ? `<button data-a="sell">Vender por ${fmt(price(i))}</button>`
+              : '',
+          h ? detP(h) : i && det(i),
+          'Para vender, arraste o item até a banca ou clique nele com o botão direito (no celular, dois toques). Para comprar, clique no produto.',
+        ) +
         '<!--|-->' +
         grid() +
         `<div class="row"><button data-a="junk">Vender comuns</button><small class="mut">guarda relíquias, sorte, adicional e +4 ou mais</small></div>`,
@@ -336,18 +343,18 @@ const VP = {
     return [
       'Zefa, a ferreira',
       `<p>Refino até +11 e troca de item por manto. ${MELHORA_100 ? 'Modo de teste: nada falha.' : 'A partir do +10, o que falha quebra.'}</p>` +
-        gems() +
+        gems().split('<p class')[0] +
         `<p><b>${fmt(S.gold)}</b> moedas</p>` +
-        (msg && msg != 'rs' ? msg : '') +
-        (i
-          ? det(i) +
-            refB(i) +
-            `<div class="row"><button data-a="fref" ${i.l < 11 && has(cost(i)) ? '' : 'disabled'}>Refinar</button>${S.inv.includes(i) ? `<button data-a="sell">Vender por ${fmt(price(i))}</button>` : ''}</div>` +
-            (i.s != 'manto' && !acc(i)
-              ? `<p class="mut">Manto de Urze: sacrifica este item e 1 Chaos. ${i.l < 4 ? 'O item precisa ser +4 ou mais.' : mch(i) + '% de chance' + (MELHORA_100 ? '.' : '; se falhar, perde os dois.')}</p><button data-a="man" ${i.l >= 4 && S.gem.n ? '' : 'disabled'}>Fazer manto</button>`
-              : '') +
-            '</div>'
-          : '<p class="mut">Escolha o item.</p>') +
+        inf(
+          `<button data-a="fref" ${i && i.l < 11 && has(cost(i)) ? '' : 'disabled'}>Refinar</button><button data-a="man" ${i && i.s != 'manto' && !acc(i) && i.l >= 4 && S.gem.n ? '' : 'disabled'}>Fazer manto</button><button data-a="sell" ${i && S.inv.includes(i) ? '' : 'disabled'}>Vender${i && S.inv.includes(i) ? ' ' + fmt(price(i)) : ''}</button>`,
+          i &&
+            det(i) +
+              refB(i) +
+              (i.s != 'manto' && !acc(i)
+                ? `<p class="mut">Manto de Urze: sacrifica este item e 1 Chaos. ${i.l < 4 ? 'O item precisa ser +4 ou mais.' : mch(i) + '% de chance' + (MELHORA_100 ? '.' : '; se falhar, perde os dois.')}</p>`
+                : ''),
+          'Escolha o item.',
+        ) +
         `<!--|--><div id="eq">${Object.values(S.eq)
           .map((i) => ic(i))
           .join('')}</div>` +
@@ -371,7 +378,8 @@ function show() {
   }
   const e = $('pn');
   e.style.display = pan ? 'block' : 'none';
-  if (!pan) return;
+  if (!pan) return (altP.k = '');
+  e.dataset.p = pan;
   const [t, h] = VP[pan]();
   e.innerHTML = `<div id="pi"><header><h2>${t}</h2><button data-a="x">Fechar</button></header><div class="c2">${h
     .split('<!--|-->')
@@ -379,15 +387,24 @@ function show() {
     .join('')}</div></div>`;
   const v = $('pvw');
   if (v) v.replaceWith(pcv);
+  /* texto comprido demais (relíquia com tudo) diminui a letra em vez de empurrar o resto */
+  const f = e.querySelector('.inf'),
+    u = f?.lastElementChild;
+  for (let n = 16; n > 11 && u && u.offsetTop + u.offsetHeight > f.offsetTop + f.clientHeight; n--)
+    u.style.fontSize = n + 'px';
   fitP();
 }
+/* a altura do painel só pode crescer enquanto ele está aberto: assim a escala não muda a cada clique */
+let altP = { k: '', h: 0 };
 function fitP() {
   const e = $('pn'),
     q = $('pi');
   if (!pan || !q) return;
   q.style.transform = '';
   const lim = e.parentElement.clientHeight - $('hud').offsetHeight - 44,
-    h = q.offsetHeight,
+    k0 = pan + innerWidth;
+  if (altP.k != k0) altP = { k: k0, h: 0 };
+  const h = (altP.h = Math.max(altP.h, q.offsetHeight)),
     k = Math.min(1, lim / h);
   q.style.transform = k < 1 ? `scale(${k})` : '';
   e.style.height = Math.ceil(h * k) + 24 + 'px';
@@ -411,6 +428,11 @@ $('pn').onclick = (e) => {
     return d.ms == 'ok' ? recebeMissao() : d.ms == 'no' ? desisteMissao() : aceitaMissao(+d.ms);
   }
   if (d.i) {
+    /* dois toques no mesmo item valem como o botão direito */
+    const t = performance.now(),
+      dois = toqueP && ult.i == d.i && t - ult.t < 450;
+    ult = { i: dois ? 0 : d.i, t };
+    if (dois) return rapido(find(+d.i));
     pan == 'forja' ? (fsel = +d.i) : (sel = +d.i);
     ssel = null;
     msg = '';
@@ -532,11 +554,6 @@ $('pn').onclick = (e) => {
     S.mp = D.mp;
     big(S.res + 'º reset!');
     chord([400, 500, 650, 800, 1000]);
-    return upd();
-  }
-  if (a == 'bt') {
-    S.gold -= 1500;
-    S.gem.t++;
     return upd();
   }
   if (a == 'junk') {

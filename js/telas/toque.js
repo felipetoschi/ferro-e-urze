@@ -145,4 +145,6 @@ async function giraTela() {
   }
 }
 $('bR').onclick = $('bR2').onclick = giraTela;
+$('bV2').onclick = () => open('mochila');
+$('bC2').onclick = () => open('ficha');
 $('bF2').onclick = () => telaCheia();

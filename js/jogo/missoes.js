@@ -10,9 +10,10 @@ const joiasMissao = (q) =>
   Object.keys(q.g)
     .map((k) => `<b style="color:${GEM[k].c}">${q.g[k]}× ${GEM[k].n}</b>`)
     .join(', ');
+const premioMissao = (q) => (q.cav ? '<b class="ok">1 cavalo</b>' : `${fmt(q.o)} moedas, ${joiasMissao(q)}`);
 function aceitaMissao(i) {
   const q = MISSOES[i];
-  if (!q || S.ms || S.lvl < nivelMissao(q)) return;
+  if (!q || S.ms || S.lvl < nivelMissao(q) || (q.cav && S.cav)) return;
   S.ms = { i, n: 0 };
   log(`Missão aceita: abata ${q.q} de ${MOB[q.m].n}, ${ondeMob(q.m)}.`, '#ffd76b');
   snd(600, 0.12, 'triangle', 0.08, 900);
@@ -32,6 +33,14 @@ function desisteMissao() {
 }
 function recebeMissao() {
   if (!missaoPronta()) return;
+  if (missao().cav) {
+    S.cav = true;
+    S.ms = null;
+    msg = '<p class="ok">O cavalo é seu. H monta e desmonta; no celular, pelo Menu.</p>';
+    big('Você ganhou um cavalo!');
+    chord([500, 700, 900, 1200]);
+    return upd();
+  }
   const q = missao(),
     l = MOB[q.m].l,
     it = rndItem(q.m == 8 ? 20 : l, false, true);

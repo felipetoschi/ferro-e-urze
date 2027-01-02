@@ -15,7 +15,20 @@ function modeloChao(d, c) {
       o = M(0xd9a441, { metalness: 0.8, roughness: 0.3 });
     if (d.gold)
       for (let n = 0; n < 9; n++)
-        add(g, 'c', o, Math.cos(n * 2.4) * n * 0.03, 0.05 + (9 - n) * 0.022, Math.sin(n * 2.4) * n * 0.03, 0.26, 0.05, 0.26, n % 3 ? 0.15 : 0, 0, n % 2 ? 0.2 : -0.1);
+        add(
+          g,
+          'c',
+          o,
+          Math.cos(n * 2.4) * n * 0.03,
+          0.05 + (9 - n) * 0.022,
+          Math.sin(n * 2.4) * n * 0.03,
+          0.26,
+          0.05,
+          0.26,
+          n % 3 ? 0.15 : 0,
+          0,
+          n % 2 ? 0.2 : -0.1,
+        );
     else if (d.gem) {
       const b = M(c, { emissive: c, emissiveIntensity: 1.1, roughness: 0.15 });
       add(g, 'd', b, 0, 0.36, 0, 0.36, 0.56, 0.36);
@@ -58,12 +71,23 @@ function modeloChao(d, c) {
         add(g, 'c', es, s * 0.17, 0.53, -0.06, 0.27, 0.08, 0.29);
       }
     else if (i.s == 'manto') {
-      for (let n = 0; n < 5; n++) add(g, 's', m, (n - 2) * 0.13, 0.13 + (n % 2) * 0.05, 0, 0.24, 0.22, 0.62 - Math.abs(n - 2) * 0.06);
+      for (let n = 0; n < 5; n++)
+        add(g, 's', m, (n - 2) * 0.13, 0.13 + (n % 2) * 0.05, 0, 0.24, 0.22, 0.62 - Math.abs(n - 2) * 0.06);
       add(g, 's', M(0xd9cbb0), 0, 0.24, -0.22, 0.6, 0.2, 0.24);
     } else if (acc(i)) {
       add(g, 'q', m, 0, 0.3, 0, i.s == 'anel' ? 0.34 : 0.5, i.s == 'anel' ? 0.34 : 0.5, 0.5);
       const c2 = i.s == 'anel' ? 0x4fd0c4 : 0xd8394a;
-      add(g, 'd', M(c2, { emissive: c2, emissiveIntensity: 0.6, roughness: 0.15 }), 0, i.s == 'anel' ? 0.52 : 0.06, 0, 0.17, 0.2, 0.17);
+      add(
+        g,
+        'd',
+        M(c2, { emissive: c2, emissiveIntensity: 0.6, roughness: 0.15 }),
+        0,
+        i.s == 'anel' ? 0.52 : 0.06,
+        0,
+        0.17,
+        0.2,
+        0.17,
+      );
     } else if (i.s == 'tel') {
       add(g, 'c', M(0xf0dfb0), 0, 0.13, 0, 0.2, 0.62, 0.2, 1.571);
       for (const z of [-0.33, 0.33]) add(g, 'c', es, 0, 0.13, z, 0.13, 0.09, 0.13, 1.571);
@@ -75,7 +99,17 @@ function modeloChao(d, c) {
     } else {
       const li = i.s == 'poh' ? 0xe02f42 : 0x3a78ea,
         e = 0.85 + i.t * 0.1;
-      add(g, 's', M(li, { emissive: li, emissiveIntensity: 0.35, roughness: 0.1 }), 0, 0.2 * e, 0, 0.42 * e, 0.4 * e, 0.42 * e);
+      add(
+        g,
+        's',
+        M(li, { emissive: li, emissiveIntensity: 0.35, roughness: 0.1 }),
+        0,
+        0.2 * e,
+        0,
+        0.42 * e,
+        0.4 * e,
+        0.42 * e,
+      );
       add(g, 'c', M(0xcfe0e0, { roughness: 0.15 }), 0, 0.43 * e, 0, 0.15 * e, 0.18 * e, 0.15 * e);
       add(g, 'c', es, 0, 0.55 * e, 0, 0.17 * e, 0.09 * e, 0.17 * e);
     }

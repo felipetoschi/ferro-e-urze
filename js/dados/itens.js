@@ -56,10 +56,8 @@ const GEM = {
   n: { n: 'Chaos', c: '#d9a2ff' },
   s: { n: 'Life', c: '#a6e36b' },
 };
-/* montaria: compra única, vel = quanto multiplica a velocidade */
+/* montaria: só por missão, vel = quanto multiplica a velocidade */
 const CAVALO = {
   n: 'Cavalo',
-  c: 5000,
   vel: 1.6,
-  i: '<path d="M10 37q0-12 5-17l-7 2-4-5 9-9 2-5 4 4q12 2 13 16v14z" fill="#a8683a"/><path d="M19 7q14 2 15 17v13h-6V25Q27 13 18 9z" fill="#3a2418"/><circle cx="14" cy="12" r="1.600" fill="#1c120e"/><path d="M9 19l8 3M12 9l6 13" stroke="#e0b13a" stroke-width="2" fill="none"/>',
 };

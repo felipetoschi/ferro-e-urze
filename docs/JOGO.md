@@ -22,7 +22,7 @@
 RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleiro sai de uma vila cercada por um rio, caça na floresta, sobe de nível, refina equipamento e reseta para ficar mais forte.
 
 - Nível máximo: **50**. Nele, o reset é liberado.
-- Mochila de 8 × 8 espaços e baú com 3 páginas de 8 × 8.
+- Mochila de 8 × 8 espaços e baú com 3 páginas de 8 × 8. Todo item ocupa 1 espaço.
 - O progresso fica no navegador (`localStorage`, chave `ferro-e-urze`). Em Ajustes dá para exportar e importar o personagem.
 
 ## 2. Controles
@@ -35,6 +35,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | Botão direito | Usar a habilidade escolhida |
 | Q / R / T | Atalhos da barra: no começo, cura / mana / Pergaminho de Retorno |
 | Espaço | Pegar o item mais próximo, até 16 de distância |
+| Dois toques no item (celular) | O mesmo que o botão direito: equipa, usa, vende ou guarda, conforme o painel |
 | H | Montar e desmontar do cavalo |
 | Z / P | Ligar o automático / salvar a posição dele |
 | C / V / X | Ficha / mochila / ajustes |
@@ -65,7 +66,7 @@ Começa com força 28, agilidade 20, vitalidade 25 e energia 10. Cada nível dá
 | Crítico | 4% + 5% por item com sorte equipado |
 | Golpe perfeito | 5% por relíquia equipada |
 | Força das habilidades | 1 + energia ÷ 350 |
-| Velocidade ao andar | 6,2 + 0,08 por nível de refino da bota + 1,3 com manto. Sem bota +5 ou mais, metade disso; a cavalo, × 1,6 com qualquer bota |
+| Velocidade ao andar | 6,2 + 0,08 por nível de refino da bota + 1,3 com manto. Sem bota +5 ou mais, 62,5% disso; a cavalo, × 1,6 com qualquer bota |
 
 Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (30%), multiplicados entre si.
 
@@ -359,7 +360,6 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 
 ## 10. Loja
 
-> **Modo de teste ligado:** no jogo, lojas, Mover e refino cobram 1 moeda. Abaixo estão os preços normais.
 
 **Tonho, o mercador**
 
@@ -373,8 +373,6 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 | Poção de mana média | 40 |
 | Poção de mana grande | 110 |
 | Pergaminho de Retorno | 80 |
-| Bless | 1.500 |
-| Cavalo | 5.000 |
 | Espada de Madeira | 400 |
 | Escudo de Madeira | 200 |
 | Elmo de Tecido | 80 |
@@ -388,22 +386,14 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 | Luvas de Couro | 200 |
 | Botas de Couro | 200 |
 
-Com força 45 e agilidade 25, a arma, o escudo e as armaduras passam a ser de Bronze: a arma por 2.800 e cada peça por 1.400.
+**Cavalo:** não se vende e não cai de monstro. É o prêmio de uma missão do Bento, no nível 15 (veja Missões). H monta e desmonta (no celular, no Menu). Anda 60% mais rápido; atacar, usar habilidade ou cair desmonta.
 
-**Cavalo:** compra única. H monta e desmonta (no celular, no Menu). Anda 60% mais rápido; atacar, usar habilidade ou cair desmonta.
-
-**Nina, a colecionadora** (vila, perto da saída sul): vende todos os itens, inclusive os que ainda não caem
+**Nina, a colecionadora** (vila, perto da saída sul): vende armas, armaduras e acessórios. As duas lojas só vendem até a armadura de Couro e a arma do mesmo nível, a de Madeira. Joias só vêm de monstros e missões.
 
 | Produto | Preço |
 | --- | --- |
 | Espada de Madeira | 400 |
-| Sabre de Bronze | 2.800 |
-| Montante de Ferro | 18.000 |
-| Lâmina de Titânio | 80.000 |
 | Escudo de Madeira | 200 |
-| Escudo de Bronze | 1.400 |
-| Escudo de Ferro | 9.000 |
-| Escudo de Titânio | 40.000 |
 | Elmo de Tecido | 80 |
 | Peitoral de Tecido | 80 |
 | Calça de Tecido | 80 |
@@ -414,35 +404,8 @@ Com força 45 e agilidade 25, a arma, o escudo e as armaduras passam a ser de Br
 | Calça de Couro | 200 |
 | Luvas de Couro | 200 |
 | Botas de Couro | 200 |
-| Elmo de Bronze | 1.400 |
-| Peitoral de Bronze | 1.400 |
-| Calça de Bronze | 1.400 |
-| Luvas de Bronze | 1.400 |
-| Botas de Bronze | 1.400 |
-| Elmo de Aço | 9.000 |
-| Peitoral de Aço | 9.000 |
-| Calça de Aço | 9.000 |
-| Luvas de Aço | 9.000 |
-| Botas de Aço | 9.000 |
-| Elmo de Titânio | 40.000 |
-| Peitoral de Titânio | 40.000 |
-| Calça de Titânio | 40.000 |
-| Luvas de Titânio | 40.000 |
-| Botas de Titânio | 40.000 |
 | Anel de Osso | 1.500 |
-| Anel de Âmbar | 6.000 |
-| Anel de Prata | 20.000 |
-| Anel de Ametista | 60.000 |
 | Colar de Osso | 2.000 |
-| Colar de Âmbar | 8.000 |
-| Colar de Prata | 25.000 |
-| Colar de Ametista | 75.000 |
-| Manto de Urze | 30.000 |
-| Cavalo | 5.000 |
-| Bless | 1.500 |
-| Soul | 5.000 |
-| Life | 8.000 |
-| Chaos | 12.000 |
 
 **Venda:** 30 × peso do material (0,5 no Tecido; 1 no Couro e na Madeira; 4 no Bronze; 7 no Aço e no Ferro; 10 no Titânio) × (1 + refino × 0,6), × 4 se for relíquia e × 1,5 se tiver sorte. Poções e pergaminhos valem 30% do preço.
 
@@ -469,6 +432,7 @@ Com força 45 e agilidade 25, a arma, o escudo e as armaduras passam a ser de Br
 | --- | --- |
 | Itens, poções e joias | `js/dados/itens.js` |
 | Monstros | `js/dados/monstros.js` |
+| Desenho dos itens | `js/telas/icones.js` (menus) e `js/cena/itens.js` (no chão) |
 | Cavalo | `js/dados/itens.js` e `js/cena/montaria.js` |
 | Lugar de cada monstro | `js/dados/mapa1.js` |
 | Habilidades e experiência | `js/dados/habilidades.js` |
@@ -488,9 +452,9 @@ Os arquivos são carregados em ordem pelo `index.html` e compartilham as mesmas 
 
 ## 14. Missões
 
-O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de avisos (X 74, Y 83). Uma missão por vez; dá para desistir e para repetir quantas vezes quiser. O andamento aparece no canto de cima.
+O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de avisos (X 74, Y 83). Uma missão por vez; dá para desistir e para repetir quantas vezes quiser, menos a do cavalo. O andamento aparece no canto de cima.
 
-| Abater | Quantidade | Pede nível | Moedas | Joias |
+| Abater | Quantidade | Pede nível | Moedas | Prêmio |
 | --- | --- | --- | --- | --- |
 | Aranha Pequena | 10 | 1 | 200 | 1× Bless |
 | Sapo do Brejo | 12 | 1 | 480 | 2× Bless |
@@ -505,8 +469,9 @@ O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de
 | Escorpião | 20 | 25 | 8.000 | 4× Soul, 2× Life, 1× Chaos |
 | Aranha-Rainha | 20 | 32 | 11.000 | 5× Soul, 3× Life, 2× Chaos |
 | Verme de Pedra | 1 | 37 | 20.000 | 5× Soul, 4× Life, 4× Chaos |
+| Urso Pardo | 25 | 15 | - | 1 cavalo (uma vez só) |
 
-Toda missão dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino:
+Toda missão, menos a do cavalo, dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino:
 
 | +0 | +1 | +2 | +3 | +4 | +5 | +6 |
 | --- | --- | --- | --- | --- | --- | --- |

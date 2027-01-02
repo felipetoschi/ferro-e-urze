@@ -73,7 +73,9 @@ const price = (i) =>
     : Math.floor(30 * mat(i).pv * (1 + i.l * 0.6) * (i.rel ? 4 : 1) * (i.luck ? 1.5 : 1));
 const reqA = (i) => (i.s == 'arma' || i.s == 'manto' || acc(i) ? 0 : mat(i).ag),
   reqS = (i) => (i.s == 'manto' ? 60 : acc(i) ? 0 : mat(i).st);
-const BOTA_CORRE = 5;
+const BOTA_CORRE = 5,
+  /* sem essa bota, a velocidade é esta parte da normal */
+  ANDA = 0.625;
 let D = {};
 function calc() {
   const e = Object.values(S.eq),
@@ -109,7 +111,7 @@ function calc() {
     skm: 1 + S.ene / 350,
     ag: Math.floor(40 + S.lvl + (S.ene + S.vit + S.agi + S.str) / 12),
     ex: 0.05 * e.filter((i) => i.rel).length,
-    /* corre só com bota +5 ou mais; sem ela anda na metade da velocidade */
+    /* corre só com bota +5 ou mais; sem ela só anda (ANDA) */
     run: !!S.eq.botas && S.eq.botas.l >= BOTA_CORRE,
     spd: 6.2 + (S.eq.botas ? S.eq.botas.l * 0.08 : 0) + (man ? 1.3 : 0),
     vamp: 0.03 * rel('vamp'),

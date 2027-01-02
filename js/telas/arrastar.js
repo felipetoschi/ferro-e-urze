@@ -1,6 +1,9 @@
 /* arrastar */
 let dg = null,
-  moved = false;
+  moved = false,
+  /* último toque em item, para reconhecer dois toques */
+  toqueP = false,
+  ult = { i: 0, t: 0 };
 const pn = $('pn');
 /* todo item ocupa um espaço só */
 const free = (it, x, y, L = S.inv) =>
@@ -9,6 +12,7 @@ const fits = (k, i) => k == i.s || (i.s == 'anel' && k.startsWith('anel'));
 pn.addEventListener('pointerdown', (e) => {
   pdn = true;
   moved = false;
+  toqueP = e.pointerType != 'mouse';
   $('tip').style.display = 'none';
   const b = e.target.closest('.it,.gem');
   if (!b || e.button || (pan != 'mochila' && !emLoja() && pan != 'bau') || b.dataset.h) return;
@@ -125,7 +129,10 @@ pn.addEventListener('contextmenu', (e) => {
   }
   const b = e.target.closest('.it');
   if (!b) return;
-  const i = find(+b.dataset.i);
+  rapido(find(+b.dataset.i));
+});
+/* mover, vender, equipar, tirar ou usar direto, conforme o painel aberto */
+function rapido(i) {
   if (!i) return;
   pdn = false;
   if (pan == 'bau') return swapB(i);
@@ -139,7 +146,7 @@ pn.addEventListener('contextmenu', (e) => {
       upd();
     } else equip(i);
   }
-});
+}
 /* dica: basta passar o mouse em item, joia, produto da loja, poção da barra ou item caído */
 const tip = $('tip'),
   vende = (i) => `<p style="color:#ffd76b">Vende por ${fmt(price(i))} moedas</p>`,

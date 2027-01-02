@@ -15,7 +15,7 @@ RPG de ação 3D para um jogador, no navegador, com câmera de cima. Um cavaleir
 1. **Jogo original.** O gênero é o dos MMORPGs clássicos de farm e refino, mas nome, criaturas, mapas, itens, arte e números são próprios. Não copiar listas de monstros, nomes, mapas ou visual de outro jogo.
 2. **Textos em português do Brasil.** Respostas francas e diretas. Fazer o que foi pedido, sem inventar monstros ou sistemas que ninguém pediu.
 3. **Nunca quebrar saves.** Campo novo em `S` precisa de valor padrão e de entrada em `limpaSave()`.
-4. **Sem barra de rolagem** nos painéis: tudo cabe na tela.
+4. **Sem barra de rolagem** nos painéis: tudo cabe na tela. **E painel parado:** ele não muda de tamanho, nem os botões de lugar, enquanto está aberto. Item escolhido aparece em `inf()` (aviso, botões, ficha), de altura fixa no CSS; o teste confere.
 5. **Atualizar tudo junto:** código, `docs/JOGO.md`, este arquivo, GitHub e, se usado, o artefato.
 6. **Publicar sempre, sem perguntar.** Ordem permanente do dono: terminada a mudança e com os testes em "ok", enviar para a `main` (que atualiza o jogo online) e conferir se a publicação deu certo. Nunca forçar o push.
 7. **Pedido permanente do dono vira regra aqui**, porque uma sessão nova não vê as conversas anteriores.
@@ -42,10 +42,10 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/dados/monstros.js` | `MOB`, `mhp()`, `mdn()` dano e `CAVF` dureza da caverna |
 | `js/dados/mapa1.js` | `SPOT` um ponto por monstro, do mais fraco (perto) ao mais forte (longe), `MAMUTE` lugar do chefe |
 | `js/dados/caverna.js` | `CAVX` deslocamento, `CAVN` nível, portas `BOCA` e `SAIDA`, salas, `SPOTC` monstros com nível, `VERME` chefe, `TREMOR`, `naCav(x)`, `trecho(z)` |
-| `js/dados/missoes.js` | `MISSOES`, `REFMIS` chance do refino do prêmio, `nivelMissao()` |
+| `js/dados/missoes.js` | `MISSOES`, `REFMIS` chance do refino do prêmio, `nivelMissao()`; `cav: 1` é a que dá o cavalo |
 | `js/dados/habilidades.js` | `SK`, `need()` exp para subir, `mxp()` exp por monstro |
 | `js/dados/refino.js` | `chance()`, `cost()`, `mch()` chance do manto |
-| `js/dados/loja.js` | `SHOP()` do Tonho e `LOJA2(aba)` da Nina |
+| `js/dados/loja.js` | `SHOP()` do Tonho, `LOJA2(aba)` da Nina e `VENDE` até que material vendem |
 | `js/jogo/personagem.js` | `S`, `D`, `calc()`, `mk()`, `nm()`, `val()`, `price()`, requisitos |
 | `js/jogo/som.js` | `snd()`, `chord()`, `plim()` joia caindo |
 | `js/cena/motor.js` | renderizador, luz, texturas, materiais, geometria, `bake()` |
@@ -53,6 +53,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/cena/caverna.js` | `cavD()` distância até a parede, relevo com luz pintada, boca na floresta, `trocaMundo()`, `luzCaverna()` |
 | `js/cena/personagens.js` | `human()`, cavaleiro `H`, prévia da mochila, `dress()`, `guarda()` armas nas costas, `NPC`, baú |
 | `js/cena/criaturas.js` | `model()` de cada tipo, `QUAD` medidas e `quadrupede()`, `beast()` |
+| `js/cena/itens.js` | `modeloChao()` modelo do item caído no chão |
 | `js/cena/render.js` | pós-processamento, `setQ()`, rastro da espada, `spawn()`, `revive()` |
 | `js/cena/montaria.js` | `CAV` modelo do cavalo, `montaria()` pose de quem monta |
 | `js/jogo/caminho.js` | grade de colisão, `blk()`, `los()`, `path()`, `inTown()` |
@@ -66,9 +67,10 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/jogo/caverna.js` | `portas()`, volta do chefe (`verme()`, `esperaVerme()`, `arrumaVerme()`), `tremor()`, `zonas()` |
 | `js/cena/animacao.js` | poses-chave `GOLPES` e `HABIL`, `animaJogador()`, `animaMonstro()` (passo e bote de cada bicho), `animaMorador()` |
 | `js/cena/desenho.js` | `draw(dt)`: câmera, efeitos, etiquetas |
+| `js/telas/icones.js` | desenhos dos itens e joias em 40 × 40: `ICON[tipo](material)`, `potI()`, `gsv()`, `isv()` |
 | `js/telas/hud.js` | barra de baixo, `ui()`, coordenadas e missão em andamento |
 | `js/telas/paineis.js` | `VP` (ficha, mochila, loja, forja, baú, missão, ajustes, mover), cliques, refino |
-| `js/telas/arrastar.js` | arrastar itens e joias, botão direito, `dica()` ao passar o mouse |
+| `js/telas/arrastar.js` | arrastar itens e joias, `rapido()` do botão direito e dos dois toques, `dica()` ao passar o mouse |
 | `js/telas/toque.js` | analógico `JOY`, botões de ação, girar a tela |
 | `js/telas/save.js` | exportar e importar, `limpaSave()`, `migraSave()`, `zeraJogo()` |
 | `js/telas/cursor.js` | cursores e `dropAt()` |
@@ -81,7 +83,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 `lvl` `xp` `pts` nível, exp e pontos livres; `str` `agi` `vit` `ene` atributos; `hp` `mp` `ag` vida, mana e vigor; `gold` moedas; `res` resets; `kills` abates; `gem` joias `{t, r, n, s}` = Bless, Soul, Chaos, Life (nomes escolhidos pelo dono; as letras ficaram para não quebrar saves); `inv` mochila; `eq` equipados por espaço; `bau` 3 páginas; `au` opções do automático; `fx` posição salva do bot; `sk` habilidade escolhida; `x` `z` posição; `q` gráficos (0 a 2); `tq` botões de toque (sem valor = automático); `mute` som; `cav` tem cavalo; `ms` missão `{i, n}` ou null; `atl` atalhos Q, R, T (`'poh0'`, null = livre, false = o jogador esvaziou); `cb` hora em que o chefe da caverna volta; `v` versão do save (3).
 
-**Item:** `{id, s, t, l, luck, rel, o, gx, gy}`: `s` tipo em `SLOT`, `t` material (armadura 0 a 4 em `TIER`; o resto 0 a 3 em `TARMA`), `l` refino (0 a 11), `luck` sorte, `rel` relíquia, `o` adicional (cada ponto vale 4), `gx` `gy` lugar na grade. Pilhas usam `q` (até 100): `poh` vida, `pom` mana, `tel` pergaminho.
+**Item:** `{id, s, t, l, luck, rel, o, gx, gy}`: `s` tipo em `SLOT`, `t` material (armadura 0 a 4 em `TIER`; o resto 0 a 3 em `TARMA`), `l` refino (0 a 11), `luck` sorte, `rel` relíquia, `o` adicional (cada ponto vale 4), `gx` `gy` lugar na grade de 8 × 8; todo item ocupa 1 espaço. Pilhas usam `q` (até 100): `poh` vida, `pom` mana, `tel` pergaminho.
 
 **`D`: calculado por `calc()`.** Chame `upd()` depois de mudar atributo ou equipamento: ele recalcula, veste e redesenha.
 
@@ -103,7 +105,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - Posição interna: x e z de -`HALF` a `HALF` (80), com a vila em 0,0. Na tela, soma `HALF`: `cx(v)`. Não há mapa nem minimapa, só coordenadas, a pedido do dono.
 - Quem ataca primeiro, e a invasão dourada, só nasce a 50 ou mais do centro. Perto da vila só ficam passivos; o teste confere.
 - `ZOOM` limita a câmera: sempre perto, 3 voltas da roda.
-- `D.run`: sem bota +5 (`BOTA_CORRE`), `veloc()` dá metade. O cavalo não depende da bota.
+- `D.run`: sem bota +5 (`BOTA_CORRE`), `veloc()` dá 62,5% (`ANDA`). O cavalo não depende da bota.
 - **Caverna:** mesmo mundo, deslocada 300 no X, com grade própria (`GRC`). `desl(x)` diz o deslocamento; use `onde(x, z)` para escrever um lugar. `path()` para o outro lado leva até a porta. `trocaMundo()` muda luz e neblina e tira da cena os bichos do outro lado.
 - Monstro derruba só item +0. `rndItem(l, rel, true)` é o prêmio de missão, de +0 a +6.
 - `rvD(x, z)` é a distância até a muralha; o rio vai de 2,2 a 6. Só as pontes liberam a passagem (`brL`, `brY`).
@@ -135,36 +137,18 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro. Em celular, o padrão é Médio.
 - Medida em celular, Médio, com monstros na tela: cerca de 540 chamadas e 750 mil triângulos no quadro com sombra. Evite passar disso.
 
-## Situação atual (v1.8)
+## Situação atual (v1.9)
 
-Pronto: 1 classe, 1 mapa (níveis 1 a 15), 8 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, caverna com 3 salas (níveis 20 a 38) e o chefe Verme de Pedra (40), zerar o jogo, atalhos Q/R/T configuráveis, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina com todos os itens.
+Pronto: 1 classe, 1 mapa (níveis 1 a 15), 8 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, caverna com 3 salas (níveis 20 a 38) e o chefe Verme de Pedra (40), zerar o jogo, atalhos Q/R/T configuráveis, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina, lojas só até o Couro, cavalo por missão, dois toques no celular.
 
 Pontos em aberto:
 
-- **Modo de teste ligado:** `TUDO_A_1` em `js/dados/config.js` deixa lojas, Mover e refino por 1 moeda e mostra na Ficha os botões de subir nível (`sobeTeste()`). Voltar para `false` antes de abrir ao público. Preço novo em moedas passa por `preco()`.
+- **Botões de subir nível:** `BOTOES_NIVEL` em `js/dados/config.js` mostra na Ficha os botões de teste (`sobeTeste()`). Voltar para `false` antes de abrir ao público.
+- Preços em moedas estão normais. `TUDO_A_1 = true`, no mesmo arquivo, volta tudo para 1 moeda. Preço novo passa por `preco()`.
 - **Melhora em 100%:** `MELHORA_100`, no mesmo arquivo, faz refino, adicional e manto nunca falharem. Voltar para `false` antes de abrir ao público.
 - Na floresta, com poção, o automático quase não morre. Na caverna ele gasta de 3 a 11 poções por minuto.
 - Do nível 40 ao 50 só há o chefe da caverna e a sala 3.
-- A Nina vende tudo para facilitar testes. Rever preços e itens antes de abrir o jogo ao público.
 - No nível 1, o automático abate cerca de 50 em 5 minutos no teste (eram 115 na v1.3): rever a experiência.
 - No celular, os painéis ainda ficam pequenos.
-
-## Próximas alterações (anotadas a pedido do dono: não fazer até ele mandar)
-
-1. **Menus parados.** O tamanho do painel não pode mudar enquanto ele está aberto.
-   - No celular, os menus diminuem e aumentam o tempo todo para caber na tela. Ao abrir a loja e clicar em algo, o painel muda de tamanho.
-   - No computador também: na forja, ao subir o nível ou encantar um item, o botão sai do lugar. Ele precisa ficar fixo, para dar para clicar várias vezes seguidas.
-   - Continua valendo a regra 4: sem barra de rolagem. A causa é `fitP()`, que refaz escala e altura a cada clique, em `js/telas/paineis.js`.
-2. **Dois toques no celular.** Tocar duas vezes em um item move, vende ou equipa, conforme o painel aberto. É o mesmo que o botão direito já faz no computador (`contextmenu` em `js/telas/arrastar.js`).
-
-3. **Itens em 1 espaço e mais bonitos.** Todo item ocupa um espaço só na mochila e no baú, da joia à espada. Melhorar de leve o desenho dos itens, que está quadrado e feio. Não precisa ser o definitivo.
-   - Há um rascunho, sem teste, no ramo `claude/brave-johnson-1jewdr`: `js/telas/icones.js` (ícones), `js/cena/itens.js` (modelo no chão no lugar do cubo) e a grade de 1 espaço. Falta: `TR` repete um nome de `js/cena/render.js`; testar; refazer a documentação.
-4. **Preços normais.** Tirar o preço de 1 moeda (`TUDO_A_1`). Essa chave também mostra os botões de subir nível na Ficha.
-5. **Loja reduzida.** Vender só até o material Couro (armadura de Tecido e Couro). Arma e escudo só os do nível da armadura de Couro: os de Madeira, que pedem a mesma força (20); os de Bronze já pedem 45. Não vender joias nem cavalo.
-6. **Cavalo só por missão.** Missão específica do Bento, no nível 15, que dá o cavalo. Não fica à venda e não cai de monstro. Quem já tem o cavalo continua com ele.
-7. **Andar 25% mais rápido.** A velocidade de andar está muito lenta (hoje, sem bota +5, é metade da normal: `veloc()` em `js/jogo/combate.js`).
-
-8. **Mochila e Ficha direto na tela do celular.** Botões próprios, sem precisar abrir o botão Menu (`#rap`, no `index.html`).
-9. **Nível na Ficha.** Mostrar o nível do personagem no painel onde se distribuem os pontos (`VP.ficha`, em `js/telas/paineis.js`).
 
 Ordem sugerida: equilíbrio, mapa 2, cooperativo para 2 e segunda classe.

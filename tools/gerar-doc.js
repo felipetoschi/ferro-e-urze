@@ -8,7 +8,7 @@ const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1'
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false').replace('MELHORA_100 = true', 'MELHORA_100 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, trecho, mdn, MAMUTE, MISSOES, REFMIS, nivelMissao, POTV, BOTA_CORRE, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, trecho, mdn, MAMUTE, MISSOES, REFMIS, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const refino100 = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('MELHORA_100 = true');
@@ -54,9 +54,8 @@ const conjuntos = TIER.flatMap((T, t) =>
 ).sort((a, b) => a[1] - b[1]);
 
 const loja = (o) => { J.setS(o); return J.SHOP(); };
-const produto = (p) => (p.m ? CAVALO.n : p.g ? GEM[p.g].n : nome(p.i));
-const loja1 = loja({ str: 28, agi: 20 }), loja2 = loja({ str: 45, agi: 25 });
-const preco2 = (s) => n(loja2.find((p) => p.i && p.i.s == s).c);
+const produto = (p) => nome(p.i);
+const loja1 = loja({ str: 28, agi: 20 });
 
 const md = `# Ferro e Urze: tudo sobre o jogo
 
@@ -82,7 +81,7 @@ const md = `# Ferro e Urze: tudo sobre o jogo
 RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleiro sai de uma vila cercada por um rio, caça na floresta, sobe de nível, refina equipamento e reseta para ficar mais forte.
 
 - Nível máximo: **${J.RESET}**. Nele, o reset é liberado.
-- Mochila de 8 × 8 espaços e baú com 3 páginas de 8 × 8.
+- Mochila de 8 × 8 espaços e baú com 3 páginas de 8 × 8. Todo item ocupa 1 espaço.
 - O progresso fica no navegador (\`localStorage\`, chave \`ferro-e-urze\`). Em Ajustes dá para exportar e importar o personagem.
 
 ## 2. Controles
@@ -94,6 +93,7 @@ ${tab(['Tecla', 'Ação'], [
   ['Botão direito', 'Usar a habilidade escolhida'],
   ['Q / R / T', 'Atalhos da barra: no começo, cura / mana / Pergaminho de Retorno'],
   ['Espaço', 'Pegar o item mais próximo, até 16 de distância'],
+  ['Dois toques no item (celular)', 'O mesmo que o botão direito: equipa, usa, vende ou guarda, conforme o painel'],
   ['H', 'Montar e desmontar do cavalo'],
   ['Z / P', 'Ligar o automático / salvar a posição dele'],
   ['C / V / X', 'Ficha / mochila / ajustes'],
@@ -124,7 +124,7 @@ ${tab(['Valor', 'Fórmula'], [
   ['Crítico', '4% + 5% por item com sorte equipado'],
   ['Golpe perfeito', '5% por relíquia equipada'],
   ['Força das habilidades', '1 + energia ÷ 350'],
-  ['Velocidade ao andar', `6,2 + 0,08 por nível de refino da bota + 1,3 com manto. Sem bota +${J.BOTA_CORRE} ou mais, metade disso; a cavalo, × ${v(CAVALO.vel)} com qualquer bota`],
+  ['Velocidade ao andar', `6,2 + 0,08 por nível de refino da bota + 1,3 com manto. Sem bota +${J.BOTA_CORRE} ou mais, ${v(J.ANDA * 100)}% disso; a cavalo, × ${v(CAVALO.vel)} com qualquer bota`],
 ])}
 
 Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (30%), multiplicados entre si.
@@ -280,11 +280,9 @@ ${emTeste ? '> **Modo de teste ligado:** no jogo, lojas, Mover e refino cobram 1
 
 ${tab(['Produto', 'Preço'], loja1.map((p) => [produto(p), n(p.c)]))}
 
-Com força 45 e agilidade 25, a arma, o escudo e as armaduras passam a ser de ${TARMA[1].n}: a arma por ${preco2('arma')} e cada peça por ${preco2('elmo')}.
+**Cavalo:** não se vende e não cai de monstro. É o prêmio de uma missão do Bento, no nível 15 (veja Missões). H monta e desmonta (no celular, no Menu). Anda ${Math.round((CAVALO.vel - 1) * 100)}% mais rápido; atacar, usar habilidade ou cair desmonta.
 
-**Cavalo:** compra única. H monta e desmonta (no celular, no Menu). Anda ${Math.round((CAVALO.vel - 1) * 100)}% mais rápido; atacar, usar habilidade ou cair desmonta.
-
-**Nina, a colecionadora** (vila, perto da saída sul): vende todos os itens, inclusive os que ainda não caem
+**Nina, a colecionadora** (vila, perto da saída sul): vende armas, armaduras e acessórios. As duas lojas só vendem até a armadura de Couro e a arma do mesmo nível, a de Madeira. Joias só vêm de monstros e missões.
 
 ${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto(p), n(p.c)])))}
 
@@ -312,6 +310,7 @@ ${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto
 ${tab(['Quero mudar', 'Arquivo'], [
   ['Itens, poções e joias', '`js/dados/itens.js`'],
   ['Monstros', '`js/dados/monstros.js`'],
+  ['Desenho dos itens', '`js/telas/icones.js` (menus) e `js/cena/itens.js` (no chão)'],
   ['Cavalo', '`js/dados/itens.js` e `js/cena/montaria.js`'],
   ['Lugar de cada monstro', '`js/dados/mapa1.js`'],
   ['Habilidades e experiência', '`js/dados/habilidades.js`'],
@@ -332,11 +331,11 @@ Os arquivos são carregados em ordem pelo \`index.html\` e compartilham as mesma
 
 ## 14. Missões
 
-O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de avisos (${xy(-6, 3)}). Uma missão por vez; dá para desistir e para repetir quantas vezes quiser. O andamento aparece no canto de cima.
+O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de avisos (${xy(-6, 3)}). Uma missão por vez; dá para desistir e para repetir quantas vezes quiser, menos a do cavalo. O andamento aparece no canto de cima.
 
-${tab(['Abater', 'Quantidade', 'Pede nível', 'Moedas', 'Joias'], J.MISSOES.map((q) => [MOB[q.m].n, q.q, J.nivelMissao(q), n(q.o), Object.keys(q.g).map((k) => `${q.g[k]}× ${GEM[k].n}`).join(', ')]))}
+${tab(['Abater', 'Quantidade', 'Pede nível', 'Moedas', 'Prêmio'], J.MISSOES.map((q) => [MOB[q.m].n, q.q, J.nivelMissao(q), q.cav ? '-' : n(q.o), q.cav ? '1 cavalo (uma vez só)' : Object.keys(q.g).map((k) => `${q.g[k]}× ${GEM[k].n}`).join(', ')]))}
 
-Toda missão dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino:
+Toda missão, menos a do cavalo, dá também um item, sempre do melhor material que o monstro libera (a do Mamute, do nível 20; a do Verme, Titânio), com esta chance de refino:
 
 ${tab(J.REFMIS.map((_, i) => '+' + i), [J.REFMIS.map(pct)])}
 

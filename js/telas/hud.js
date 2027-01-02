@@ -77,6 +77,7 @@ function ui() {
   $('bH').hidden = !S.cav;
   $('bH').classList.toggle('on', P.mont);
   $('bM').classList.toggle('on', !S.mute);
+  $('bC2').textContent = S.pts ? `Ficha +${S.pts}` : 'Ficha';
   $('bC').textContent = S.pts ? `Ficha +${S.pts}` : 'Ficha (C)';
   if ((pan == 'bau' || emLoja() || pan == 'forja' || pan == 'missao') && !inTown(S.x, S.z)) open(pan);
   $('bA').classList.toggle('on', P.auto);

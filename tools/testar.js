@@ -73,7 +73,7 @@ async function novos(p) {
     g.S.eq.botas.l = 5;
     g.upd();
     const normal = anda();
-    r.vel = lento > 1 && Math.abs(normal / lento - 2) < 0.1;
+    r.vel = lento > 1 && Math.abs(normal / lento - 1 / ANDA) < 0.1;
     r.velT = lento.toFixed(1) + ' e ' + normal.toFixed(1) + ' em 1 s';
     /* drops e prêmios */
     const ms = Array.from({ length: 4000 }, () => rndItem(20, false)),
@@ -129,7 +129,7 @@ async function novos(p) {
   ok('sem mapa, só coordenadas', r.mapa);
   ok('melhoria em 100%', r.melhora);
   ok('maçã antes da poção pequena, e save antigo mantém as poções', r.maca);
-  ok('metade da velocidade até a bota +5', r.vel, r.velT);
+  ok('anda a 62,5% da velocidade até a bota +5', r.vel, r.velT);
   ok('monstro derruba só +0 e missão dá até +6', r.drop);
   ok('missão: aceita, conta, salva e paga', r.missao);
   ok('missão estragada no save é ignorada', r.msRuim);
@@ -538,18 +538,16 @@ async function caverna(p) {
     g.S.gold = 1e6;
     g.S.inv = [];
     g.open('tudo');
-    aba2 = 7;
-    ssel = 3;
-    const n = g.S.gem.n;
+    aba2 = 2;
+    ssel = 1;
     buy(1);
-    aba2 = 0;
-    ssel = 7;
-    buy(1);
+    const vende = [SHOP(), ...ABAS.map((_, n) => LOJA2(n))].flat();
     r.loja =
-      g.S.gem.n == n + 1 &&
       g.S.inv.length == 1 &&
-      g.S.inv[0].t == 3 &&
-      g.S.gold == 1e6 - preco(12000) - preco(40000);
+      nm(g.S.inv[0]) == 'Peitoral de Couro' &&
+      g.S.gold == 1e6 - TIER[1].pc &&
+      vende.length == 34 &&
+      vende.every((x) => x.i && (isP(x.i) || (x.i.t <= 1 && reqS(x.i) <= reqS({ s: 'peito', t: 1, l: 0 }))));
     g.open('tudo');
     g.S.tq = false;
     aplicaToque();
@@ -571,13 +569,18 @@ async function caverna(p) {
     r.migra = de(velho) == '4,3,1,2' && de(limpaSave(JSON.parse(JSON.stringify(velho)))) == '4,3,1,2';
     g.S.x = 0;
     g.S.z = 8;
-    g.S.gold = 6000;
     g.S.cav = false;
-    g.open('loja');
-    ssel = SHOP().findIndex((x) => x.m);
-    buy(1);
-    buy(1);
-    g.open('loja');
+    const cv1 = MISSOES.findIndex((q) => q.cav);
+    g.S.ms = null;
+    g.S.lvl = 14;
+    aceitaMissao(cv1);
+    r.cv = !g.S.ms;
+    g.S.lvl = 15;
+    aceitaMissao(cv1);
+    for (let k = 0; k < MISSOES[cv1].q; k++) contaMissao({ t: MOB[MISSOES[cv1].m] });
+    recebeMissao();
+    aceitaMissao(cv1);
+    r.cv = r.cv && g.S.cav && !g.S.ms;
     const anda = () => {
       g.S.x = -1;
       g.S.z = 26;
@@ -591,7 +594,7 @@ async function caverna(p) {
     const ape = anda();
     montar();
     const acavalo = anda();
-    r.cavalo = g.S.cav && g.S.gold == 6000 - preco(CAVALO.c) && acavalo > ape * 1.4 && limpaSave(g.S).cav;
+    r.cavalo = r.cv && acavalo > ape * 1.4 && limpaSave(g.S).cav;
     montar();
     draw(0.01);
     r.maos = H.sw.parent == H.fr && H.sh.parent == H.fl;
@@ -605,7 +608,7 @@ async function caverna(p) {
     return r;
   });
   ok('save antigo mantém a força das armaduras', n.migra);
-  ok('cavalo: compra única, anda mais rápido e fica no save', n.cavalo);
+  ok('cavalo: missão do nível 15, uma vez só, anda mais rápido e fica no save', n.cavalo);
   ok('armas nas costas na vila e nas mãos fora dela', n.maos && n.costas);
   await p.hover('#gr .it');
   const dicaT = await p.textContent('#tip');
@@ -615,8 +618,104 @@ async function caverna(p) {
   );
   await p.evaluate(() => __g.open('mochila'));
   ok('analógico anda', t.joy);
-  ok('loja da Nina vende item e joia', t.loja);
-  if (await p.evaluate(() => TUDO_A_1)) {
+  /* painéis parados: nada muda de tamanho ou de lugar ao escolher itens e refinar */
+  const menus = await p.evaluate(() => {
+    const g = __g,
+      r = { um: true, par: [] };
+    g.S.inv = [];
+    g.S.gold = 1e6;
+    g.S.gem = { t: 99, r: 99, n: 99, s: 99 };
+    for (let n = 0; n < 64; n++) r.um = r.um && !!g.store(g.mk(n % 2 ? 'arma' : 'peito', n % 4, 0));
+    r.um = r.um && !g.store(g.mk('anel', 0)) && limpaSave(JSON.parse(JSON.stringify(g.S))).inv.length == 64;
+    Object.assign(g.S.inv[1], { l: 8, luck: true, o: 3, rel: Object.keys(RELS)[0] });
+    g.S.inv[3].l = 4;
+    for (const t of ['mochila', 'forja', 'loja', 'tudo', 'bau']) {
+      if (pan != t) g.open(t);
+      const med = () => {
+        const b = document.querySelector('.bts button')?.getBoundingClientRect(),
+          f = document.querySelector('.inf'),
+          u = f.lastElementChild;
+        if (u.offsetTop + u.offsetHeight > f.offsetTop + f.clientHeight) r.par.push(t + ' corta o texto');
+        return [
+          document.getElementById('pi').style.transform,
+          document.getElementById('pn').offsetHeight,
+          document.getElementById('pi').offsetHeight,
+          ...(b ? [b.left, b.top] : []),
+        ]
+          .map((x) => (x.toFixed ? x.toFixed(1) : x))
+          .join();
+      };
+      const base = med();
+      for (const i of g.S.inv.slice(0, 4)) {
+        t == 'forja' ? (fsel = i.id) : (sel = i.id);
+        show();
+        if (!med().startsWith(base)) r.par.push(t + ' ' + base + ' → ' + med());
+      }
+      if (t == 'forja') {
+        fsel = g.S.inv[0].id;
+        show();
+        const a = med();
+        for (let n = 0; n < 11; n++) {
+          document.querySelector('[data-a="fref"]').click();
+          if (med() != a) r.par.push('refino ' + n);
+        }
+        if (g.S.inv[0].l != 11) r.par.push('não refinou: ' + g.S.inv[0].l);
+      }
+    }
+    return r;
+  });
+  ok('todo item ocupa 1 espaço: cabem 64', menus.um);
+  ok('painéis não mudam de tamanho e os botões ficam parados', !menus.par.length, menus.par.join(' | '));
+  const dois = await p.evaluate(() => {
+    const g = __g,
+      r = {},
+      toca = (i) => {
+        for (let n = 0; n < 2; n++) {
+          const b = document.querySelector(`#pn [data-i="${i.id}"]`);
+          b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+          pdn = false;
+          dg = null;
+          b.click();
+        }
+      };
+    g.S.inv = [g.mk('elmo', 0), g.mk('arma', 0), g.mk('anel', 0)];
+    g.S.inv.forEach((i, n) => ((i.gx = n), (i.gy = 0)));
+    g.S.eq = {};
+    g.S.bau = [[], [], []];
+    bpg = 0;
+    const [e, a, n] = g.S.inv;
+    g.open('mochila');
+    toca(e);
+    r.equipa = g.S.eq.elmo == e;
+    toca(e);
+    r.tira = !g.S.eq.elmo && g.S.inv.includes(e);
+    g.open('loja');
+    const o = g.S.gold;
+    toca(a);
+    r.vende = !g.S.inv.includes(a) && g.S.gold > o;
+    g.open('bau');
+    toca(n);
+    r.guarda = g.S.bau[0][0] == n;
+    g.open('bau');
+    g.S.tq = true;
+    aplicaToque();
+    document.getElementById('bV2').click();
+    r.mochila = pan == 'mochila';
+    document.getElementById('bC2').click();
+    r.ficha = pan == 'ficha' && document.getElementById('pn').textContent.includes('Nível ' + g.S.lvl);
+    g.open('ficha');
+    g.S.tq = false;
+    aplicaToque();
+    return r;
+  });
+  ok(
+    'dois toques: equipa, tira, vende e guarda',
+    dois.equipa && dois.tira && dois.vende && dois.guarda,
+    JSON.stringify(dois),
+  );
+  ok('mochila e ficha com botão próprio no celular, ficha com nível', dois.mochila && dois.ficha);
+  ok('lojas só vendem até o Couro, sem joia nem cavalo, a preço normal', t.loja);
+  if (await p.evaluate(() => BOTOES_NIVEL)) {
     await p.evaluate(() => {
       __g.S.lvl = 29;
       __g.S.pts = 0;

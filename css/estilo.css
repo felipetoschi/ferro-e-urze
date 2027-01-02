@@ -1163,3 +1163,62 @@ button.on {
 [data-sl].sem svg {
   opacity: 0.35;
 }
+/* área do item escolhido: altura fixa por painel, para os botões não saírem do lugar */
+.inf {
+  height: 190px;
+  overflow: hidden;
+}
+.avi {
+  height: 22px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#pn .avi p {
+  margin: 0;
+}
+.bts {
+  height: 40px;
+  flex-wrap: nowrap;
+}
+.bts button {
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+#pn .inf .det {
+  margin: 4px 0 0;
+  padding: 5px 10px;
+  line-height: 1.2;
+}
+[data-p='mochila'] .inf {
+  height: 246px;
+}
+[data-p='forja'] .inf {
+  height: 318px;
+}
+.mat {
+  height: 112px;
+  overflow: hidden;
+}
+.zer {
+  height: 48px;
+}
+@media (max-width: 640px) {
+  .zer {
+    height: 66px;
+  }
+}
+#pn[data-p='tudo'] .abas {
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (max-width: 660px) and (min-width: 561px) {
+  .tq #rap {
+    gap: 3px;
+  }
+  .tq #rap button {
+    padding-inline: 5px;
+  }
+}
+#pn .inf .det p {
+  margin: 2px 0;
+}

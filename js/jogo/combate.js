@@ -41,7 +41,7 @@ function kill(m) {
 const pontosDoNivel = (l) => (l > 30 ? 6 : 5);
 /* modo de teste: sobe n níveis de uma vez, com os pontos que eles dariam */
 function sobeTeste(n) {
-  if (!TUDO_A_1) return;
+  if (!BOTOES_NIVEL) return;
   for (; n > 0 && S.lvl < RESET; n--) S.pts += pontosDoNivel(++S.lvl);
   S.xp = 0;
   calc();
@@ -231,10 +231,10 @@ function shAtk() {
   return true;
 }
 /* montaria: atacar ou cair desmonta */
-const veloc = () => D.spd * (P.mont ? CAVALO.vel : D.run ? 1 : 0.5);
+const veloc = () => D.spd * (P.mont ? CAVALO.vel : D.run ? 1 : ANDA);
 function montar() {
   if (P.dead) return;
-  if (!S.cav) return log('Você não tem cavalo. O Tonho vende, na vila.', '#ff9a8d');
+  if (!S.cav) return log('Você não tem cavalo. Ganhe um na missão do Bento, no nível 15.', '#ff9a8d');
   if (!P.mont && P.act) return;
   P.mont = !P.mont;
   eff(ringG, S.x, S.z, 1.6, 0xe0b13a, 0, 0.4, 0.2);

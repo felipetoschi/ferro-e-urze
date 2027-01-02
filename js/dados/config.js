@@ -13,8 +13,10 @@ const RESET = 50,
   TOWN = 14;
 /* aparelho de toque: modelos com menos polígonos */
 const LEVE = matchMedia('(pointer:coarse)').matches;
-/* MODO DE TESTE: true deixa tudo que se paga em moedas por 1 e mostra os botões de subir nível na Ficha. Volte para false para valer o preço normal */
-const TUDO_A_1 = true;
+/* MODO DE TESTE: true deixa tudo que se paga em moedas por 1. Volte para false para valer o preço normal */
+const TUDO_A_1 = false;
+/* MODO DE TESTE: true mostra na Ficha os botões de subir nível */
+const BOTOES_NIVEL = true;
 /* MODO DE TESTE: true faz refino, adicional e manto darem certo sempre. Volte para false para valer a chance normal */
 const MELHORA_100 = true;
 const preco = (c) => (TUDO_A_1 ? 1 : c);
