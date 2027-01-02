@@ -13,7 +13,7 @@ function buy(n) {
     n -= l;
   } else if (!store(mk(h.i.s, h.i.t))) return log('Mochila cheia.', '#ff9a8d');
   S.gold -= h.c * n;
-  snd(800, 0.08, 'triangle', 0.06, 1000);
+  toca('moeda') || snd(800, 0.08, 'triangle', 0.06, 1000);
   upd();
 }
 function sell(i) {
@@ -22,7 +22,7 @@ function sell(i) {
   del(i);
   sel = fsel = null;
   log('Vendeu ' + nm(i) + ' por ' + fmt(g) + ' moedas', '#ffd76b');
-  snd(900, 0.1, 'triangle', 0.07, 1300);
+  toca('moeda') || snd(900, 0.1, 'triangle', 0.07, 1300);
   upd();
 }
 let pan = null,
@@ -58,18 +58,21 @@ function refine(i) {
   if (R() < p) {
     i.l++;
     msg = `<p class="ok">Deu certo: ${nm(i)}</p>`;
-    chord([500, 700, 1000]);
-    if (i.l >= 9) big(nm(i) + '!');
+    toca('forja') || chord([500, 700, 1000]);
+    if (i.l >= 9) {
+      big(nm(i) + '!');
+      toca('brilha');
+    }
   } else if (i.l >= 9) {
     msg = `<p class="no">Quebrou: ${nm(i)} foi perdido.</p>`;
     del(i);
     sel = fsel = null;
     big('Quebrou…');
-    snd(200, 0.7, 'sawtooth', 0.1, 30);
+    toca('quebra') || snd(200, 0.7, 'sawtooth', 0.1, 30);
   } else {
     i.l = i.l == 6 ? 5 : 0;
     msg = `<p class="no">Falhou: caiu para +${i.l}.</p>`;
-    snd(220, 0.4, 'sawtooth', 0.08, 60);
+    toca('falha') || snd(220, 0.4, 'sawtooth', 0.08, 60);
   }
   upd();
 }
@@ -79,11 +82,11 @@ function sap(i) {
   if (R() < CHLIFE) {
     i.o = (i.o || 0) + 1;
     msg = '<p class="ok">Adicional subiu.</p>';
-    chord([500, 800]);
+    toca('brilha') || chord([500, 800]);
   } else {
     i.o = 0;
     msg = '<p class="no">Falhou: o adicional zerou.</p>';
-    snd(220, 0.4, 'sawtooth', 0.08, 60);
+    toca('falha') || snd(220, 0.4, 'sawtooth', 0.08, 60);
   }
   upd();
 }
@@ -163,7 +166,7 @@ function swapB(i) {
   const g = inB(i);
   if (!putIn(i, g ? S.inv : S.bau[bpg]))
     log(g ? 'Mochila cheia.' : 'Esta página do baú está cheia.', '#ff9a8d');
-  else snd(400, 0.06, 'triangle', 0.06, 560);
+  else somItem(i) || snd(400, 0.06, 'triangle', 0.06, 560);
   sel = null;
   upd();
 }
@@ -263,7 +266,7 @@ const VP = {
       pc = (x) => x + '%';
     return [
       'Ajustes',
-      `<p>Gráficos</p><div class="row">${['Leve', 'Médio', 'Bonito'].map((n, i) => `<button data-q="${i}" class="${Qv == i ? 'on' : ''}">${n}</button>`).join('')}<button data-sv="1">Exportar / importar save</button></div><div class="row"><span>Analógico e botões na tela</span><button data-tq="1" class="${toqueLigado() ? 'on' : ''}">${toqueLigado() ? 'Sim' : 'Não'}</button></div><h2 style="font-size:24px">Automático</h2><p>Posição</p><div class="row"><button data-f="0" class="${A.fix ? '' : 'on'}">Livre</button><button data-f="1" class="${A.fix ? 'on' : ''}">Fixa</button><button data-f="2">Salvar aqui (P)</button></div><p class="mut">${A.fix ? (S.fx ? 'Fixa em ' + onde(...S.fx) + ': você pode andar, e depois ele volta para lá.' : 'Nenhuma posição salva ainda. Vá até o ponto e clique em Salvar aqui.') : 'Livre: ande quanto quiser, ele caça onde você parar e não volta.'}</p>` +
+      `<p>Gráficos</p><div class="row">${['Leve', 'Médio', 'Bonito'].map((n, i) => `<button data-q="${i}" class="${Qv == i ? 'on' : ''}">${n}</button>`).join('')}<button data-sv="1">Exportar / importar save</button></div><div class="row"><span>Analógico e botões na tela</span><button data-tq="1" class="${toqueLigado() ? 'on' : ''}">${toqueLigado() ? 'Sim' : 'Não'}</button></div><div class="row"><span>Música</span><button data-mu="1" class="${S.mus ? 'on' : ''}">${S.mus ? 'Sim' : 'Não'}</button></div><h2 style="font-size:24px">Automático</h2><p>Posição</p><div class="row"><button data-f="0" class="${A.fix ? '' : 'on'}">Livre</button><button data-f="1" class="${A.fix ? 'on' : ''}">Fixa</button><button data-f="2">Salvar aqui (P)</button></div><p class="mut">${A.fix ? (S.fx ? 'Fixa em ' + onde(...S.fx) + ': você pode andar, e depois ele volta para lá.' : 'Nenhuma posição salva ainda. Vá até o ponto e clique em Salvar aqui.') : 'Livre: ande quanto quiser, ele caça onde você parar e não volta.'}</p>` +
         op('hp', 'Tomar poção de vida abaixo de', [30, 50, 70], pc) +
         op('mp', 'Tomar poção de mana abaixo de', [15, 25, 50], pc) +
         '<!--|-->' +
@@ -271,7 +274,7 @@ const VP = {
         ch('s1', 'Usar Meia-lua') +
         ch('s2', 'Usar Rodopio') +
         ch('s4', 'Usar Brado') +
-        ch('all', 'Pegar todos os itens') +
+        op('pg', 'Pegar o que cai', [0, 1, 2], (x) => ['Nada', 'Só o que vale', 'Tudo'][x]) +
         ch('stock', 'Comprar poção na vila e voltar') +
         ch('sell', 'Vender comuns quando for à vila') +
         ch('back', 'Voltar ao ponto depois de morrer') +
@@ -364,7 +367,9 @@ const VP = {
 };
 function open(k) {
   $('tip').style.display = 'none';
+  const antes = pan;
   pan = pan == k ? null : k;
+  toca(pan ? (k == 'bau' ? 'bau' : 'abre') : antes == 'bau' ? 'baufecha' : 'fecha');
   sel = fsel = ssel = null;
   msg = '';
   show();
@@ -483,6 +488,10 @@ $('pn').onclick = (e) => {
     S.au[d.t] = !S.au[d.t];
     return show();
   }
+  if (d.mu) {
+    S.mus = !S.mus;
+    return show();
+  }
   if (d.o) {
     S.au[d.o] = +d.v;
     return show();
@@ -553,7 +562,7 @@ $('pn').onclick = (e) => {
     S.hp = D.hp;
     S.mp = D.mp;
     big(S.res + 'º reset!');
-    chord([400, 500, 650, 800, 1000]);
+    toca('vitoria') || chord([400, 500, 650, 800, 1000]);
     return upd();
   }
   if (a == 'junk') {
@@ -590,10 +599,10 @@ $('pn').onclick = (e) => {
       if (!store(m)) drop(S.x, S.z, { it: m });
       msg = '<p class="ok">Saiu um Manto de Urze!</p>';
       big('Manto de Urze!');
-      chord([500, 700, 900, 1200]);
+      toca('vitoria') || chord([500, 700, 900, 1200]);
     } else {
       msg = '<p class="no">A fusão falhou e consumiu o item.</p>';
-      snd(200, 0.7, 'sawtooth', 0.1, 30);
+      toca('quebra') || snd(200, 0.7, 'sawtooth', 0.1, 30);
     }
     upd();
   }

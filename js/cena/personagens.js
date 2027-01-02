@@ -462,7 +462,13 @@ function dress1(H) {
   H.sh.visible = !!S.eq.escudo;
   H.cp.visible = !!S.eq.manto;
 }
-/* NPCs */
+/* NPCs: todos olham para o braseiro, no centro da praça */
+const praca = (n) => Math.atan2(-n.x, -n.z);
+/* lugar ao lado do morador, já girado com ele */
+const junto = (n, x, z) => {
+  const a = praca(n);
+  return [n.x + x * Math.cos(a) + z * Math.sin(a), n.z - x * Math.sin(a) + z * Math.cos(a)];
+};
 const NPC = [
   { n: 'Zefa, a ferreira', k: 'forja', x: -5.5, z: -4 },
   { n: 'Tonho, o mercador', k: 'loja', x: 5.5, z: -4 },
@@ -512,9 +518,13 @@ NPC.forEach((n, i) => {
     bake(m);
   }
   h.g.position.set(n.x, 0, n.z);
+  h.g.rotation.y = praca(n);
   n.h = h;
   OB.push([n.x, n.z, 0.6]);
-  const f = grp(vg, n.x + (i ? 2 : -2), 0, n.z);
+  /* a bigorna fica na frente da Zefa; a banca, ao lado do Tonho */
+  const [fx0, fz0] = i ? [n.x + 2, n.z] : junto(n, 0.15, 1.15),
+    f = grp(vg, fx0, 0, fz0);
+  if (!i) f.rotation.y = praca(n);
   if (i) {
     add(f, 'x', woodM, 0, 0.45, 0, 2.8, 0.86, 1);
     add(f, 'b', darkW, 0, 0.9, 0, 3, 0.1, 1.15);
@@ -594,7 +604,7 @@ NPC.forEach((n, i) => {
     fireAt(sc, n.x - 3.1, 1.3, n.z + 0.5, 1);
     OB.push([n.x - 3.1, n.z + 0.4, 0.9]);
   }
-  OB.push([n.x + (i ? 2 : -2), n.z, 0.8]);
+  OB.push([fx0, fz0, i ? 0.8 : 0.6]);
 });
 /* Nina, a colecionadora: banca com todos os itens */
 const NINA = { n: 'Nina, a colecionadora', k: 'tudo', x: 4.2, z: 9.4 };
@@ -620,6 +630,7 @@ const NINA = { n: 'Nina, a colecionadora', k: 'tudo', x: 4.2, z: 9.4 };
   );
   bake(c);
   h.g.position.set(NINA.x, 0, NINA.z);
+  h.g.rotation.y = praca(NINA);
   NINA.h = h;
   NPC.push(NINA);
   OB.push([NINA.x, NINA.z, 0.6]);
@@ -667,6 +678,7 @@ const BENTO = { n: 'Bento, o caçador', k: 'missao', x: -6.4, z: 3.2 };
   add(c, 's', hair, 0, -0.17, 0.12, 0.3, 0.26, 0.24);
   bake(c);
   h.g.position.set(BENTO.x, 0, BENTO.z);
+  h.g.rotation.y = praca(BENTO);
   BENTO.h = h;
   /* exclamação: aparece quando há missão para pegar ou recompensa para receber */
   const a = (BENTO.av = grp(h.g, 0, 2.75, 0)),

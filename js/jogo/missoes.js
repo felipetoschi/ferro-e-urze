@@ -16,7 +16,7 @@ function aceitaMissao(i) {
   if (!q || S.ms || S.lvl < nivelMissao(q) || (q.cav && S.cav)) return;
   S.ms = { i, n: 0 };
   log(`Missão aceita: abata ${q.q} de ${MOB[q.m].n}, ${ondeMob(q.m)}.`, '#ffd76b');
-  snd(600, 0.12, 'triangle', 0.08, 900);
+  toca('aceita') || snd(600, 0.12, 'triangle', 0.08, 900);
   upd();
 }
 function contaMissao(m) {
@@ -25,7 +25,7 @@ function contaMissao(m) {
   if (!missaoPronta()) return;
   log('Missão cumprida! Receba a recompensa com o Bento, na vila.', '#ffd76b');
   big('Missão cumprida!');
-  chord([520, 660, 880]);
+  toca('missao') || chord([520, 660, 880]);
 }
 function desisteMissao() {
   S.ms = null;
@@ -38,7 +38,7 @@ function recebeMissao() {
     S.ms = null;
     msg = '<p class="ok">O cavalo é seu. H monta e desmonta; no celular, pelo Menu.</p>';
     big('Você ganhou um cavalo!');
-    chord([500, 700, 900, 1200]);
+    toca('premio') || chord([500, 700, 900, 1200]);
     return upd();
   }
   const q = missao(),
@@ -50,6 +50,6 @@ function recebeMissao() {
   S.ms = null;
   msg = `<p class="ok">Recebeu ${nm(it)}${it.luck ? ' + sorte' : ''} e ${fmt(q.o)} moedas.</p>`;
   log('Recebeu ' + nm(it) + ', joias e ' + fmt(q.o) + ' moedas.', '#ffd76b');
-  chord([500, 700, 900, 1200]);
+  toca('premio') || chord([500, 700, 900, 1200]);
   upd();
 }

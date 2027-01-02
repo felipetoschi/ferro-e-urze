@@ -17,7 +17,7 @@ function invade() {
   const w = onde(x, z);
   if (!fast) big('Animais dourados em ' + w + '!');
   log('Invasão dourada em ' + w + '. Eles somem em 3 minutos.', '#ffd24a');
-  chord([300, 300, 450, 600]);
+  toca('invasao') || chord([300, 300, 450, 600]);
 }
 function goTo(x, z, dt) {
   rp -= dt;
@@ -90,7 +90,6 @@ function step(dt) {
         if (!m.dead && hy(m.x - S.x, m.z - S.z) < 3.4 + m.t.s) {
           hurt(m, 1);
         }
-        snd(420, 0.07, 'square', 0.03, 140);
       }
       if (P.act.t >= P.act.d) P.act = null;
     }
@@ -112,6 +111,7 @@ function step(dt) {
           if (P.at <= 0) {
             P.at = 1 / D.as;
             P.act = { k: 0, t: 0, d: Math.min(0.5, 0.8 / D.as), m };
+            toca('golpe') || snd(420, 0.07, 'square', 0.03, 140);
             P.gp = ((P.gp || 0) + 1) % 3;
           }
         } else {
@@ -272,7 +272,7 @@ function step(dt) {
     d.t += dt;
     if (d.full > 0) d.full -= dt;
     if (d.t > 60) rmDrop(d);
-    else if (d.gold && !P.dead && hy(d.x - S.x, d.z - S.z) < 1.6) take(d);
+    else if (d.gold && P.auto && S.au.pg && !P.dead && hy(d.x - S.x, d.z - S.z) < 1.6) take(d);
   }
 }
 function shot(m) {

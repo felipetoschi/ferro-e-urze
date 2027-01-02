@@ -53,7 +53,7 @@ function equip(i, to) {
     return log('Sem espaço para trocar.', '#ff9a8d');
   }
   S.eq[sl] = i;
-  snd(500, 0.12, 'triangle', 0.08, 900);
+  somItem(i) || snd(500, 0.12, 'triangle', 0.08, 900);
   upd();
 }
 function drop(x, z, d) {
@@ -97,7 +97,7 @@ function drop(x, z, d) {
   $('lb').append(d.e);
   drops.push(d);
   if (d.gem) plim();
-  else if (d.it && d.it.rel) chord([900, 1300]);
+  else if (d.it && d.it.rel) toca('raro') || chord([900, 1300]);
 }
 const rmDrop = (d) => {
   sc.remove(d.m);
@@ -118,14 +118,14 @@ function take(d) {
     d.full = 6;
     return;
   }
-  snd(700, 0.08, 'triangle', 0.06, 1100);
+  toca(d.gold ? 'moeda' : d.gem ? 'brilha' : 'pega') || snd(700, 0.08, 'triangle', 0.06, 1100);
   rmDrop(d);
   upd();
 }
-/* top: sempre o melhor material (chefe da caverna). q: recompensa de missão, sempre do melhor material e de +0 a +6. Monstro derruba só +0 */
+/* top: sempre o melhor material (chefe da caverna). q: recompensa de missão, sempre do melhor material. O refino vai de +0 a +6: no monstro pela tabela REFMOB, na missão pela REFMIS, mais generosa */
 function rndItem(l, rel, q, top) {
   let ref = 0;
-  if (q) for (let r = R(); ref < 6 && (r -= REFMIS[ref]) >= 0;) ref++;
+  for (let r = R(), L = q ? REFMIS : REFMOB; ref < 6 && (r -= L[ref]) >= 0;) ref++;
   const grau = (L) => {
     let t = 0;
     L.forEach((m, i) => l >= m.lv - 4 && (t = i));

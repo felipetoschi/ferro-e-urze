@@ -43,6 +43,7 @@ js/cena/          3D: cenário, cavaleiro, criaturas, luz
 js/jogo/          regras: fórmulas, combate, automático, controles
 js/telas/         barra, mochila, loja, forja, baú, cursores
 js/main.js        salvar e iniciar
+sons/             gravações de uso livre (CC0)
 docs/JOGO.md      tudo sobre o jogo
 CLAUDE.md         lógica e contexto para continuar o projeto
 tools/            gerador da documentação e teste automático

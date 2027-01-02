@@ -1,10 +1,12 @@
-/* automático, compra de poções, viagem e coleta */
+/* automático, compra de poções, viagem e coleta.
+   S.au.pg: 0 não pega nada, 1 só o que vale, 2 tudo */
 const want = (d) =>
+  S.au.pg > 0 &&
   !(d.full > 0) &&
-  (d.gold ||
+  (S.au.pg > 1 ||
+    d.gold ||
     d.gem ||
     isP(d.it) ||
-    S.au.all ||
     d.it.rel ||
     d.it.luck ||
     d.it.o ||
@@ -96,7 +98,7 @@ function autoStep() {
     }
   }
   if (inTown(S.x, S.z)) return;
-  if (!count('poh') && ((A.stock && S.gold >= 150) || S.hp < D.hp * 0.25)) {
+  if (!count('poh') && A.stock && S.gold >= 150) {
     clr();
     P.trip = 'go';
     log('Acabou a poção: indo à vila.', '#ffd76b');
@@ -126,7 +128,8 @@ function autoStep() {
         .filter(
           (m) =>
             !m.dead &&
-            !m.t.boss &&
+            /* chefe: revida qualquer um, mas só procura o Mamute, do nível 12 em diante; do tremor da caverna ele não sabe desviar */
+            (m.ag || !m.t.boss || (!m.t.cav && S.lvl >= m.t.l - 3)) &&
             (m.ag || m.t.l <= S.lvl + 4) &&
             !(m.nt > tm) &&
             hy(m.x - P.ax, m.z - P.az) < A.r,
@@ -135,11 +138,11 @@ function autoStep() {
   if (!P.tgt && far(P.ax, P.az) > 3 && !P.path.length) P.path = path(S.x, S.z, P.ax, P.az);
   const n = near(S.x, S.z, 3.3).length,
     ok = (i) => A['s' + i] && S.lvl >= SK[i].lv && S.mp >= SK[i].mp && S.ag >= SK[i].ag;
-  if (n) {
-    if (P.buff <= 0 && ok(4)) cast(4);
-    else if (n > 1 && ok(2)) cast(2);
-    else if (ok(1) && P.tgt && far(P.tgt.x, P.tgt.z) < 3.5) cast(1, P.tgt.x, P.tgt.z);
-  }
+  /* se uma habilidade ainda está recarregando, tenta a próxima */
+  if (n)
+    (P.buff <= 0 && ok(4) && cast(4)) ||
+      (n > 1 && ok(2) && cast(2)) ||
+      (ok(1) && P.tgt && far(P.tgt.x, P.tgt.z) < 3.5 && cast(1, P.tgt.x, P.tgt.z));
 }
 const setAuto = () => {
   P.auto = !P.auto;
@@ -212,7 +215,7 @@ function travel(t) {
     anchor();
   }
   eff(ringG, S.x, S.z, 3, 0x8ff0de, 0, 0.7, 0.2);
-  chord([400, 700, 1000]);
+  toca('portal') || chord([400, 700, 1000]);
   pan = null;
   upd();
 }

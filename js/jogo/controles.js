@@ -27,10 +27,6 @@ const pickAt = (x, y, ls, r) => {
   return b;
 };
 const cv = $('c');
-addEventListener('pointerdown', () => {
-  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-  AC.resume && AC.resume();
-});
 function order(x, y, first) {
   if (P.dead) return;
   man();

@@ -1,4 +1,4 @@
-/* cursores: manopla de ferro como ponteiro, mão aberta para pegar item, flecha-lâmina para atacar */
+/* cursores: manopla de ferro como ponteiro, mão aberta para pegar item e falar com morador, flecha-lâmina para atacar */
 const cursorSvg = (desenho, x, y, reserva) =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" stroke="#1c120e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${desenho}</svg>`)}") ${x} ${y}, ${reserva}`;
 const CUR_MAO = cursorSvg(
@@ -43,6 +43,6 @@ function atualizaCursor() {
     mobs.filter((m) => m.g.visible),
     36,
   );
-  const c = hov ? CUR_ATK : dropAt(...mouse) ? CUR_MAO : CUR_PTR;
+  const c = hov ? CUR_ATK : dropAt(...mouse) || pickAt(...mouse, NPC, 46) ? CUR_MAO : CUR_PTR;
   if (atualizaCursor.c != c) cv.style.cursor = atualizaCursor.c = c;
 }

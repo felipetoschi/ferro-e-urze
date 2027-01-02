@@ -12,7 +12,8 @@ function kill(m) {
   gain(Math.floor(mxp(l) * (b ? 25 : m.el ? 5 : 1)));
   if (D.vamp) S.hp = Math.min(D.hp, S.hp + D.hp * D.vamp);
   spark(m.x, 1, m.z, m.t.c, 10);
-  snd(160, 0.22, 'sawtooth', 0.05, 40);
+  voz(m, { r: 0.8, v: 1.1 }) || snd(160, 0.22, 'sawtooth', 0.05, 40);
+  toca('cai', { x: m.x, z: m.z });
   if (R() < 0.55 || b)
     drop(m.x, m.z, { gold: Math.floor((5 + l * 5) * (0.7 + R() * 0.6) * (b ? 20 : m.el ? 6 : 1) * D.gold) });
   if (R() < (m.el ? 0.7 : 0.12) || S.kills == 3)
@@ -24,10 +25,10 @@ function kill(m) {
       it: R() < 0.65 ? mk('poh', l < 5 ? 0 : t + 1, 0, { q: ri(1, 3) }) : mk('pom', t, 0, { q: ri(1, 3) }),
     });
   }
-  if (l > 6 && R() < (m.el ? 0.2 : 0.012 * jo)) drop(m.x, m.z, { gem: 's' });
-  if (R() < (m.el ? 0.4 : 0.035)) drop(m.x, m.z, { gem: 't' });
-  if (l > 4 && R() < (m.el ? 0.3 : 0.022 * jo)) drop(m.x, m.z, { gem: 'r' });
-  if (l > 9 && R() < (m.el ? 0.2 : 0.013)) drop(m.x, m.z, { gem: 'n' });
+  for (const k in DROPJ) {
+    const j = DROPJ[k];
+    if (l >= j.l && R() < (m.el ? j.el : j.p * (j.jo ? jo : 1))) drop(m.x, m.z, { gem: k });
+  }
   if (b) {
     /* o chefe da caverna garante o melhor material e mais 2 joias de Chaos */
     const c = m.t.cav;
@@ -35,7 +36,7 @@ function kill(m) {
     drop(m.x, m.z, { it: rndItem(l, false, false, c) });
     for (const g of c ? 'trnsnn' : 'trns') drop(m.x, m.z, { gem: g });
     big('Derrotou: ' + m.t.n + '!');
-    chord([400, 500, 600, 800]);
+    toca('vitoria') || chord([400, 500, 600, 800]);
   }
 }
 const pontosDoNivel = (l) => (l > 30 ? 6 : 5);
@@ -48,7 +49,7 @@ function sobeTeste(n) {
   S.hp = D.hp;
   S.mp = D.mp;
   big('Nível ' + S.lvl);
-  chord([520, 660, 780]);
+  toca('nivel') || chord([520, 660, 780]);
   upd();
 }
 function gain(x) {
@@ -63,7 +64,7 @@ function gain(x) {
     S.mp = D.mp;
     eff(ringG, S.x, S.z, 4, 0x8ff0de, 0, 0.8, 0.2);
     big('Nível ' + S.lvl);
-    chord([520, 660, 780]);
+    toca('nivel') || chord([520, 660, 780]);
     const k = SK.find((k) => k.lv == S.lvl);
     if (k) log('Nova habilidade: ' + k.n, '#5fd3c0');
     if (S.lvl == RESET) log('Você já pode resetar na Ficha (C)!', '#ffd76b');
@@ -89,6 +90,7 @@ function hurt(m, k) {
   m.hp -= d;
   m.hit = 0.07;
   m.rc = 0.28;
+  toca(x || c ? 'critico' : 'acerto', { x: m.x, z: m.z });
   float(m.x, 2.2 * m.t.s + 0.4, m.z, fmt(d), x ? '#7dffb0' : c ? '#ffd76b' : '#fff');
   spark(m.x, 1, m.z, 0xffe0b0, 3);
   if (m.hp <= 0) kill(m);
@@ -127,7 +129,7 @@ function cast(i, ax, az) {
   if (i == 1) {
     P.act = { k: 1, t: 0, d: 0.32 };
     eff(arcG, S.x, S.z, 3.9, 0x8ff0de, P.rot - 1.571);
-    snd(320, 0.16, 'sawtooth', 0.05, 900);
+    toca('meialua') || snd(320, 0.16, 'sawtooth', 0.05, 900);
     near(S.x, S.z, 3.9).forEach((m) => {
       let a = Math.atan2(m.x - S.x, m.z - S.z) - P.rot;
       a = Math.atan2(Math.sin(a), Math.cos(a));
@@ -137,19 +139,19 @@ function cast(i, ax, az) {
   if (i == 2) {
     P.act = { k: 2, t: 0, d: 0.45 };
     eff(ringG, S.x, S.z, 4, 0xffb0a0, 0, 0.45);
-    snd(240, 0.3, 'sawtooth', 0.05, 700);
+    toca('rodopio') || snd(240, 0.3, 'sawtooth', 0.05, 700);
     near(S.x, S.z, 4).forEach((m) => hurt(m, mu));
   }
   if (i == 3) {
     P.act = { k: 3, t: 0, d: 0.26, vx: Math.sin(P.rot), vz: Math.cos(P.rot), mu, hs: new Set() };
     P.path = [];
-    snd(180, 0.3, 'sawtooth', 0.06, 1200);
+    toca('investida') || snd(180, 0.3, 'sawtooth', 0.06, 1200);
   }
   if (i == 4) {
     P.act = { k: 4, t: 0, d: 0.5 };
     P.buff = 25;
     eff(ringG, S.x, S.z, 6, 0xffd76b, 0, 0.8, 0.3);
-    chord([200, 300, 400], 'sawtooth');
+    toca('brado') || chord([200, 300, 400], 'sawtooth');
     calc();
     log('Brado: +30% de dano e defesa por 25 s', '#ffd76b');
   }
@@ -174,7 +176,7 @@ function pot(k, t) {
   P.pc = 0.5;
   const c = pots(k)[i.t];
   P.hl[k] += h ? c.f + D.hp * c.p : c.f * 0.5 + D.mp * (c.p + 0.1);
-  snd(h ? 300 : 380, 0.18, 'sine', 0.09, 620);
+  toca(h && !i.t ? 'come' : 'bebe') || snd(h ? 300 : 380, 0.18, 'sine', 0.09, 620);
   ui();
   if (pan == 'mochila') show();
 }
@@ -193,7 +195,7 @@ function fere(d) {
   S.hp -= d;
   P.dor = 0.25;
   float(S.x, 2.8, S.z, '-' + d, '#ff8a7a');
-  snd(110, 0.08, 'square', 0.03, 60);
+  toca('apanha') || snd(110, 0.08, 'square', 0.03, 60);
   if (S.hp <= 0) {
     S.hp = 0;
     P.dead = 3;
@@ -202,10 +204,10 @@ function fere(d) {
     P.trip = null;
     P.man = false;
     clr();
-    const l = Math.floor(S.xp * 0.05);
+    const l = Math.floor(S.xp * PERDE);
     S.xp -= l;
     big('Você caiu');
-    snd(300, 0.8, 'sawtooth', 0.07, 40);
+    toca('morre') || snd(300, 0.8, 'sawtooth', 0.07, 40);
     log('Perdeu ' + fmt(l) + ' de experiência.', '#ff9a8d');
   }
   ui();
@@ -238,7 +240,8 @@ function montar() {
   if (!P.mont && P.act) return;
   P.mont = !P.mont;
   eff(ringG, S.x, S.z, 1.6, 0xe0b13a, 0, 0.4, 0.2);
-  snd(P.mont ? 260 : 200, 0.14, 'triangle', 0.07, P.mont ? 420 : 120);
+  toca('cavalo', { r: P.mont ? 1 : 0.85 }) ||
+    snd(P.mont ? 260 : 200, 0.14, 'triangle', 0.07, P.mont ? 420 : 120);
   ui();
 }
 function wasd(dt) {

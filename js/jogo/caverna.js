@@ -17,7 +17,7 @@ function portas() {
   S.z = para.s[1];
   P.act = null;
   clr();
-  snd(90, 0.7, 'sine', 0.12, 50);
+  toca('portal') || snd(90, 0.7, 'sine', 0.12, 50);
   if (c) return;
   big('Caverna');
   log('Aqui tudo ataca primeiro. A saída fica onde você entrou.', '#ffb35a');
@@ -75,7 +75,7 @@ function tremor(m, dt) {
     const a = R() * 6.28;
     for (const k of [0, 2.1]) zona(S.x + Math.cos(a + k) * 4.6, S.z + Math.sin(a + k) * 4.6, m);
   }
-  snd(70, 0.9, 'sawtooth', 0.09, 140);
+  toca('ronca') || snd(70, 0.9, 'sawtooth', 0.09, 140);
 }
 function zonas(dt) {
   for (let i = ZON.length; i--;) {
@@ -90,7 +90,7 @@ function zonas(dt) {
     q.m.sw = GOLPE;
     eff(ringG, q.x, q.z, TREMOR.r * 1.15, 0xff7a3a, 0, 0.5, 0.3);
     for (let k = 0; k < 3; k++) spark(q.x + (R() - 0.5) * 4, 0.3, q.z + (R() - 0.5) * 4, 0xa08a70, 6);
-    snd(60, 0.45, 'sawtooth', 0.12, 25);
+    toca('tremor', { x: q.x, z: q.z }) || snd(60, 0.45, 'sawtooth', 0.12, 25);
     /* poção não resolve: tira parte da vida máxima, sem esquiva nem defesa */
     if (hy(S.x - q.x, S.z - q.z) < TREMOR.r) fere(Math.floor(D.hp * TREMOR.dano));
   }

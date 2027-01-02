@@ -25,7 +25,7 @@ function tiraAtalho(n) {
   if (!S.atl[n]) return;
   S.atl[n] = false;
   log('Atalho ' + TECLAS[n] + ' vazio.');
-  snd(400, 0.06, 'triangle', 0.06, 300);
+  toca('pano') || snd(400, 0.06, 'triangle', 0.06, 300);
   upd();
 }
 /* se o item já estava em outro atalho, os dois trocam de lugar */
@@ -36,7 +36,7 @@ function poeAtalho(n, i) {
   if (de >= 0) S.atl[de] = S.atl[n] || false;
   S.atl[n] = k;
   log(nm({ ...i, l: 0 }) + ' no atalho ' + TECLAS[n] + '.', '#5fd3c0');
-  snd(500, 0.08, 'triangle', 0.06, 800);
+  toca('pano') || snd(500, 0.08, 'triangle', 0.06, 800);
   upd();
 }
 function usaAtalho(n) {

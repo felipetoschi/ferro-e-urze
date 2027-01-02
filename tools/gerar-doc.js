@@ -4,11 +4,11 @@ const path = require('path');
 const vm = require('vm');
 
 const raiz = path.join(__dirname, '..');
-const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/missoes', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
+const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/missoes', 'dados/drop', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false').replace('MELHORA_100 = true', 'MELHORA_100 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, trecho, mdn, MAMUTE, MISSOES, REFMIS, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, trecho, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const refino100 = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('MELHORA_100 = true');
@@ -16,6 +16,7 @@ const xy = (x, z) => `X ${x + J.HALF}, Y ${z + J.HALF}`;
 const emTeste = fs.readFileSync(path.join(raiz, 'js/dados/config.js'), 'utf8').includes('TUDO_A_1 = true');
 const n = (x) => Math.floor(x).toLocaleString('pt-BR');
 const v = (x) => String(x).replace('.', ',');
+const pc1 = (x) => String(Math.round(x * 1000) / 10).replace('.', ',') + '%';
 const pct = (x) => Math.round(x * 100) + '%';
 const linha = (l) => `| ${l.join(' | ')} |`;
 const tab = (cab, lin) => [linha(cab), linha(cab.map(() => '---')), ...lin.map(linha)].join('\n');
@@ -82,6 +83,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 
 - Nível máximo: **${J.RESET}**. Nele, o reset é liberado.
 - Mochila de 8 × 8 espaços e baú com 3 páginas de 8 × 8. Todo item ocupa 1 espaço.
+- O personagem começa com a Espada de Madeira equipada, 20 maçãs e nenhuma moeda.
 - O progresso fica no navegador (\`localStorage\`, chave \`ferro-e-urze\`). Em Ajustes dá para exportar e importar o personagem.
 
 ## 2. Controles
@@ -91,7 +93,7 @@ ${tab(['Tecla', 'Ação'], [
   ['Shift (segurar) ou clique no monstro', 'Atacar'],
   ['1 a 4', 'Escolher e usar habilidade'],
   ['Botão direito', 'Usar a habilidade escolhida'],
-  ['Q / R / T', 'Atalhos da barra: no começo, cura / mana / Pergaminho de Retorno'],
+  ['Q / R / T', 'Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila'],
   ['Espaço', 'Pegar o item mais próximo, até 16 de distância'],
   ['Dois toques no item (celular)', 'O mesmo que o botão direito: equipa, usa, vende ou guarda, conforme o painel'],
   ['H', 'Montar e desmontar do cavalo'],
@@ -105,7 +107,7 @@ ${tab(['Tecla', 'Ação'], [
 
 O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
 
-Na vila, o cavaleiro guarda a espada e o escudo nas costas. Quando cai uma joia, toca um "plim".
+Na vila, o cavaleiro guarda a espada e o escudo nas costas. Quando cai uma joia, toca um "plim". Há uma música na vila, três na floresta e uma mais rápida na caverna; em Ajustes dá para desligar só a música, e N desliga todo o som.
 
 ## 3. Personagem e fórmulas
 
@@ -135,7 +137,7 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 - Dano no monstro: dano × multiplicador da habilidade × 100 ÷ (100 + nível do monstro × 1,1).
 - Crítico: dano máximo × 1,35 (número amarelo). Golpe perfeito: dano máximo × 1,6 (número verde).
 - Dano recebido: dano do monstro × 100 ÷ (100 + defesa × 1,5).
-- Ao cair, você perde 5% da experiência que tinha juntado no nível e volta à vila em 3 segundos.
+- Ao cair, você perde 1/${Math.round(1 / J.PERDE)} da experiência que tinha juntado no nível, sem nunca perder nível, e volta à vila em 3 segundos.
 
 **Experiência**
 
@@ -173,15 +175,15 @@ ${tab(['Drop', 'Comum', 'Lobo Dourado', 'Mamute Ancestral e Urso Dourado', 'Verm
   ['Equipamento', '12%', '70%', '12% + 2 garantidos, 1 deles relíquia', '12% + 2 garantidos de Titânio, 1 deles relíquia'],
   ['Chance de o equipamento ser relíquia', '2,5%', '20%', '1 garantida', '1 garantida'],
   ['Poção (1 a 3)', '7%', '7%', '7%', '7%'],
-  [GEM.t.n, '3,5%', '40%', '3,5% + 1 garantida', '3,5% + 1 garantida'],
-  [`${GEM.r.n} (monstro nível 5+)`, '2,2% (Escorpião 4,4%, Aranha-Rainha 6,6%)', '30%', '2,2% + 1 garantida', '2,2% + 1 garantida'],
-  [`${GEM.s.n} (monstro nível 7+)`, '1,2% (Escorpião 2,4%, Aranha-Rainha 3,6%)', '20%', '1,2% + 1 garantida', '1,2% + 1 garantida'],
-  [`${GEM.n.n} (monstro nível 10+)`, '1,3%', 'não cai', '1,3% + 1 garantida', '1,3% + 3 garantidas'],
+  ...['t', 'r', 's', 'n'].map((k) => {
+    const j = J.DROPJ[k], c = pc1(j.p), nome = GEM[k].n + (j.l > 1 ? ` (monstro nível ${j.l}+)` : '');
+    return [nome, c + (j.jo ? ` (Escorpião ${pc1(j.p * 2)}, Aranha-Rainha ${pc1(j.p * 3)})` : ''), j.l > 8 ? 'não cai' : pc1(j.el), c + ' + 1 garantida', c + (k == 'n' ? ' + 3 garantidas' : ' + 1 garantida')];
+  }),
 ])}
 
 - O equipamento vem do melhor material liberado para o nível do monstro, com 45% de chance de vir um abaixo.
 - 12% dos equipamentos são anel ou colar. A chance de sorte é 20%.
-- Tudo que cai de monstro vem **+0**. Item já refinado, até +6, só como recompensa de [missão](#14-missões). 18% das armas e armaduras vêm com adicional.
+- O item pode vir refinado, de +0 a +6: ${J.REFMOB.map((x, i) => `+${i} ${pc1(x)}`).join(', ')}. Vale para todos os monstros. Nas [missões](#14-missões) as chances são melhores. 18% das armas e armaduras vêm com adicional.
 - A cura que cai é maçã até o monstro de nível 4, e poção de vida do 5 em diante.
 - O 3º abate do personagem sempre derruba um item.
 - **Titânio** só cai na sala 3 da caverna e no Verme de Pedra (exige monstro de nível 32 ou mais). **Aço e Ferro** caem em toda a caverna, no Mamute Ancestral e no Urso Dourado.
@@ -300,9 +302,9 @@ ${tab(['Produto', 'Preço'], ABAS.flatMap((_, a) => LOJA2(a).map((p) => [produto
 
 - **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
 - Andar ou atacar não desliga: ele espera e retoma.
-- Usa Meia-lua, Rodopio e Brado, e nunca procura os chefes nem monstros mais de 4 níveis acima do seu, a não ser que eles ataquem.
+- Usa Meia-lua, Rodopio e Brado, e não procura monstros mais de 4 níveis acima do seu. O Mamute ele caça do nível 12 em diante; o Verme de Pedra, nunca. Se um chefe atacar, ele revida.
 - **Caverna:** se o ponto de caça for lá dentro, ele entra e sai pela porta sozinho. Ele não desvia do tremor do chefe: perto do covil, morre.
-- Pega moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados.
+- **Pegar o que cai:** Nada; Só o que vale (moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados); ou Tudo. Com o automático desligado nada é pego sozinho, nem moeda: clique no item, aperte Espaço ou use o botão da mão.
 - Sem poção de vida, vai à vila, compra e volta, se a opção estiver ligada e houver moedas.
 
 ## 13. Como expandir
@@ -317,7 +319,9 @@ ${tab(['Quero mudar', 'Arquivo'], [
   ['Chances de refino', '`js/dados/refino.js`'],
   ['Preços', '`js/dados/loja.js`'],
   ['Fórmulas do personagem', '`js/jogo/personagem.js`'],
-  ['Combate e chances de drop', '`js/jogo/combate.js`'],
+  ['Combate', '`js/jogo/combate.js`'],
+  ['Chances de joia e de refino do drop', '`js/dados/drop.js`'],
+  ['Sons e músicas', '`js/dados/sons.js`, `js/dados/musicas.js` e `sons/`'],
   ['Automático', '`js/jogo/automatico.js`'],
   ['Caverna: salas, monstros, portas e chefe', '`js/dados/caverna.js`, `js/jogo/caverna.js` e `js/cena/caverna.js`'],
   ['Missões', '`js/dados/missoes.js` e `js/jogo/missoes.js`'],

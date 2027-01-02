@@ -23,6 +23,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 
 - Nível máximo: **50**. Nele, o reset é liberado.
 - Mochila de 8 × 8 espaços e baú com 3 páginas de 8 × 8. Todo item ocupa 1 espaço.
+- O personagem começa com a Espada de Madeira equipada, 20 maçãs e nenhuma moeda.
 - O progresso fica no navegador (`localStorage`, chave `ferro-e-urze`). Em Ajustes dá para exportar e importar o personagem.
 
 ## 2. Controles
@@ -33,7 +34,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | Shift (segurar) ou clique no monstro | Atacar |
 | 1 a 4 | Escolher e usar habilidade |
 | Botão direito | Usar a habilidade escolhida |
-| Q / R / T | Atalhos da barra: no começo, cura / mana / Pergaminho de Retorno |
+| Q / R / T | Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila |
 | Espaço | Pegar o item mais próximo, até 16 de distância |
 | Dois toques no item (celular) | O mesmo que o botão direito: equipa, usa, vende ou guarda, conforme o painel |
 | H | Montar e desmontar do cavalo |
@@ -46,7 +47,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 
 O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
 
-Na vila, o cavaleiro guarda a espada e o escudo nas costas. Quando cai uma joia, toca um "plim".
+Na vila, o cavaleiro guarda a espada e o escudo nas costas. Quando cai uma joia, toca um "plim". Há uma música na vila, três na floresta e uma mais rápida na caverna; em Ajustes dá para desligar só a música, e N desliga todo o som.
 
 ## 3. Personagem e fórmulas
 
@@ -76,7 +77,7 @@ Bônus de dano: colar, relíquia de dano, manto (12% + 2% por refino) e Brado (3
 - Dano no monstro: dano × multiplicador da habilidade × 100 ÷ (100 + nível do monstro × 1,1).
 - Crítico: dano máximo × 1,35 (número amarelo). Golpe perfeito: dano máximo × 1,6 (número verde).
 - Dano recebido: dano do monstro × 100 ÷ (100 + defesa × 1,5).
-- Ao cair, você perde 5% da experiência que tinha juntado no nível e volta à vila em 3 segundos.
+- Ao cair, você perde 1/3 da experiência que tinha juntado no nível, sem nunca perder nível, e volta à vila em 3 segundos.
 
 **Experiência**
 
@@ -143,14 +144,14 @@ O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são
 | Equipamento | 12% | 70% | 12% + 2 garantidos, 1 deles relíquia | 12% + 2 garantidos de Titânio, 1 deles relíquia |
 | Chance de o equipamento ser relíquia | 2,5% | 20% | 1 garantida | 1 garantida |
 | Poção (1 a 3) | 7% | 7% | 7% | 7% |
-| Bless | 3,5% | 40% | 3,5% + 1 garantida | 3,5% + 1 garantida |
-| Soul (monstro nível 5+) | 2,2% (Escorpião 4,4%, Aranha-Rainha 6,6%) | 30% | 2,2% + 1 garantida | 2,2% + 1 garantida |
-| Life (monstro nível 7+) | 1,2% (Escorpião 2,4%, Aranha-Rainha 3,6%) | 20% | 1,2% + 1 garantida | 1,2% + 1 garantida |
-| Chaos (monstro nível 10+) | 1,3% | não cai | 1,3% + 1 garantida | 1,3% + 3 garantidas |
+| Bless | 1,7% | 20% | 1,7% + 1 garantida | 1,7% + 1 garantida |
+| Soul (monstro nível 5+) | 1,1% (Escorpião 2,2%, Aranha-Rainha 3,3%) | 15% | 1,1% + 1 garantida | 1,1% + 1 garantida |
+| Life (monstro nível 7+) | 0,6% (Escorpião 1,2%, Aranha-Rainha 1,8%) | 10% | 0,6% + 1 garantida | 0,6% + 1 garantida |
+| Chaos (monstro nível 10+) | 0,6% | não cai | 0,6% + 1 garantida | 0,6% + 3 garantidas |
 
 - O equipamento vem do melhor material liberado para o nível do monstro, com 45% de chance de vir um abaixo.
 - 12% dos equipamentos são anel ou colar. A chance de sorte é 20%.
-- Tudo que cai de monstro vem **+0**. Item já refinado, até +6, só como recompensa de [missão](#14-missões). 18% das armas e armaduras vêm com adicional.
+- O item pode vir refinado, de +0 a +6: +0 60%, +1 18%, +2 10%, +3 6%, +4 3,5%, +5 1,7%, +6 0,8%. Vale para todos os monstros. Nas [missões](#14-missões) as chances são melhores. 18% das armas e armaduras vêm com adicional.
 - A cura que cai é maçã até o monstro de nível 4, e poção de vida do 5 em diante.
 - O 3º abate do personagem sempre derruba um item.
 - **Titânio** só cai na sala 3 da caverna e no Verme de Pedra (exige monstro de nível 32 ou mais). **Aço e Ferro** caem em toda a caverna, no Mamute Ancestral e no Urso Dourado.
@@ -421,9 +422,9 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 
 - **Livre:** caça onde você parar. **Fixa:** volta para a posição salva.
 - Andar ou atacar não desliga: ele espera e retoma.
-- Usa Meia-lua, Rodopio e Brado, e nunca procura os chefes nem monstros mais de 4 níveis acima do seu, a não ser que eles ataquem.
+- Usa Meia-lua, Rodopio e Brado, e não procura monstros mais de 4 níveis acima do seu. O Mamute ele caça do nível 12 em diante; o Verme de Pedra, nunca. Se um chefe atacar, ele revida.
 - **Caverna:** se o ponto de caça for lá dentro, ele entra e sai pela porta sozinho. Ele não desvia do tremor do chefe: perto do covil, morre.
-- Pega moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados.
+- **Pegar o que cai:** Nada; Só o que vale (moedas, joias, poções, anéis, colares, itens com bônus e os melhores que os equipados); ou Tudo. Com o automático desligado nada é pego sozinho, nem moeda: clique no item, aperte Espaço ou use o botão da mão.
 - Sem poção de vida, vai à vila, compra e volta, se a opção estiver ligada e houver moedas.
 
 ## 13. Como expandir
@@ -439,7 +440,9 @@ Do mais fraco ao mais forte, sem contar sorte, adicional e relíquia.
 | Chances de refino | `js/dados/refino.js` |
 | Preços | `js/dados/loja.js` |
 | Fórmulas do personagem | `js/jogo/personagem.js` |
-| Combate e chances de drop | `js/jogo/combate.js` |
+| Combate | `js/jogo/combate.js` |
+| Chances de joia e de refino do drop | `js/dados/drop.js` |
+| Sons e músicas | `js/dados/sons.js`, `js/dados/musicas.js` e `sons/` |
 | Automático | `js/jogo/automatico.js` |
 | Caverna: salas, monstros, portas e chefe | `js/dados/caverna.js`, `js/jogo/caverna.js` e `js/cena/caverna.js` |
 | Missões | `js/dados/missoes.js` e `js/jogo/missoes.js` |

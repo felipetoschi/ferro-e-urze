@@ -72,7 +72,8 @@ const endDrag = (e) => {
           c = q.width / 8,
           x = cl(Math.round((e.clientX - g.ox - q.left) / c), 0, 7),
           y = cl(Math.round((e.clientY - g.oy - q.top) / c), 0, 7);
-        if (putIn(i, b.id == 'gb' ? S.bau[bpg] : S.inv, x, y)) snd(400, 0.05, 'triangle', 0.05, 500);
+        if (putIn(i, b.id == 'gb' ? S.bau[bpg] : S.inv, x, y))
+          somItem(i) || snd(400, 0.05, 'triangle', 0.05, 500);
       }
     } else if (k && k.dataset.e && !w) {
       if (!isP(i) && fits(k.dataset.e, i)) equip(i, k.dataset.e);
@@ -94,7 +95,7 @@ const endDrag = (e) => {
           delete S.eq[w];
           S.inv.push(i);
         }
-        snd(400, 0.05, 'triangle', 0.05, 500);
+        somItem(i) || snd(400, 0.05, 'triangle', 0.05, 500);
       }
     } else if (
       pan == 'mochila' &&

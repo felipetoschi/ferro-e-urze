@@ -20,6 +20,8 @@ function migraSave(o) {
   return o;
 }
 
+/* opção de pegar itens: até a v1.9 era só all, sim ou não */
+const pegaSave = (A) => ([0, 1, 2].includes(A?.pg) ? A.pg : A?.all === true ? 2 : 1);
 /* refaz o save só com campos conhecidos: o texto pode vir de outra pessoa */
 function limpaSave(o) {
   if (!o || typeof o != 'object' || !o.v) return null;
@@ -57,7 +59,16 @@ function limpaSave(o) {
     }
     return r;
   };
-  const n = { v: 3, tl: 1, cav: o.cav === true, x: 0, z: 6, mute: o.mute === true, an: null };
+  const n = {
+    v: 3,
+    tl: 1,
+    cav: o.cav === true,
+    x: 0,
+    z: 6,
+    mute: o.mute === true,
+    mus: o.mus !== false,
+    an: null,
+  };
   n.lvl = int(o.lvl, 1, RESET, 1);
   n.xp = int(o.xp, 0, need(n.lvl), 0);
   for (const [k, padrao] of [
@@ -88,7 +99,8 @@ function limpaSave(o) {
   const A = o.au || {};
   n.au = { hp: int(A.hp, 1, 99, 50), mp: int(A.mp, 1, 99, 25), r: int(A.r, 5, 40, 15) };
   for (const k of ['s1', 's2', 's4', 'stock', 'back']) n.au[k] = A[k] !== false;
-  for (const k of ['all', 'sell', 'fix']) n.au[k] = A[k] === true;
+  n.au.pg = pegaSave(A);
+  for (const k of ['sell', 'fix']) n.au[k] = A[k] === true;
   if (
     Array.isArray(o.fx) &&
     o.fx.length == 2 &&
@@ -147,7 +159,7 @@ function aplicaSave(novo) {
 
 /* apaga o personagem e a cópia anterior e começa de novo. Ficam só gráficos, toque e som, que são do aparelho */
 function zeraJogo() {
-  const { q, tq, mute } = S;
+  const { q, tq, mute, mus } = S;
   for (const d of [...drops]) rmDrop(d);
   for (const m of mobs) {
     m.ag = false;
@@ -157,7 +169,7 @@ function zeraJogo() {
   P.an = false;
   pan = null;
   msg = '';
-  S = { ...JSON.parse(INICIAL), mute };
+  S = { ...JSON.parse(INICIAL), mute, mus };
   if (q !== undefined) S.q = q;
   if (tq !== undefined) S.tq = tq;
   kitInicial();

@@ -79,7 +79,7 @@ async function novos(p) {
     const ms = Array.from({ length: 4000 }, () => rndItem(20, false)),
       qs = Array.from({ length: 4000 }, () => rndItem(20, false, true));
     r.drop =
-      ms.every((i) => i.l === 0) &&
+      ms.every((i) => i.l <= 6) &&
       [0, 1, 2, 3, 4, 5, 6].every((l) => qs.some((i) => i.l == l)) &&
       qs.every((i) => i.l <= 6);
     /* missão do começo ao fim, abatendo de verdade */
@@ -130,7 +130,7 @@ async function novos(p) {
   ok('melhoria em 100%', r.melhora);
   ok('maçã antes da poção pequena, e save antigo mantém as poções', r.maca);
   ok('anda a 62,5% da velocidade até a bota +5', r.vel, r.velT);
-  ok('monstro derruba só +0 e missão dá até +6', r.drop);
+  ok('monstro e missão dão até +6', r.drop);
   ok('missão: aceita, conta, salva e paga', r.missao);
   ok('missão estragada no save é ignorada', r.msRuim);
   ok('agressivos e invasão só do meio do mapa para a borda', r.agr);
@@ -219,7 +219,8 @@ async function novos(p) {
         return (
           s.lvl == 1 &&
           s.res == 0 &&
-          s.gold == 300 &&
+          s.gold == 0 &&
+          s.inv.length == 1 &&
           !s.bau.flat().length &&
           !s.ms &&
           s.str == 28 &&
@@ -309,7 +310,6 @@ async function caverna(p) {
     r.drop =
       it.filter((i) => i.rel).length >= 1 &&
       it.filter((i) => mats(i.s)[i.t].n == 'Titânio').length >= 2 &&
-      it.every((i) => !i.l) &&
       drops.filter((d) => d.gem == 'n').length >= 3;
     const falta = esperaVerme();
     g.step(0.05);
@@ -358,7 +358,7 @@ async function caverna(p) {
   ok('caverna: luz, nome da sala e só os bichos do lado certo', r.luz && r.cena);
   ok('caverna: o caminho para a vila sai pela porta', r.sai);
   ok('caverna: automático fixo volta para dentro, menos abaixo do nível', r.fx && r.volta && r.reset);
-  ok('chefe da caverna: Titânio, relíquia e Chaos, tudo +0', r.drop);
+  ok('chefe da caverna: Titânio, relíquia e Chaos', r.drop);
   ok('chefe da caverna: volta em 10 minutos no relógio', r.hora && r.cbRuim);
   ok('tremor: tira 80% de quem fica e nada de quem sai', r.fuga && r.parado && r.zonas);
   ok('missão da caverna conta todos os níveis', r.missao);
@@ -393,6 +393,300 @@ async function caverna(p) {
     c2 && (await p.evaluate(() => __g.cx(__g.S.x) == 98 && !naCav(__g.S.x))),
   );
 }
+/* v2.0, em uma quarta página: começo, bot, morte, drop, moradores, sons e música */
+async function bot(p) {
+  const r = await p.evaluate(() => {
+    const g = __g,
+      r = {};
+    const s0 = g.S;
+    r.inicio =
+      s0.inv.length == 1 &&
+      nm(s0.inv[0]) == 'Maçã' &&
+      s0.inv[0].q == 20 &&
+      Object.keys(s0.eq).join() == 'arma' &&
+      nm(s0.eq.arma) == 'Espada de Madeira' &&
+      s0.gold == 0 &&
+      Object.values(s0.gem).every((n) => !n) &&
+      !s0.bau.flat().length;
+    g.fast = true;
+    for (const m of g.mobs) m.dead = 1e9;
+    const anda = (s) => {
+      for (let i = 0; i < s * 20; i++) {
+        g.tm += 0.05;
+        evT = 999;
+        g.step(0.05);
+      }
+    };
+    const limpa = () => {
+      for (const d of [...drops]) rmDrop(d);
+      if (g.P.auto) g.setAuto();
+      g.P.dead = 0;
+      g.S.inv = [];
+      g.S.x = 0;
+      g.S.z = 30;
+      clr();
+      calc();
+      g.S.hp = g.D.hp;
+      g.S.mp = g.D.mp;
+      g.S.ag = g.D.ag;
+      g.P.hl = { poh: 0, pom: 0 };
+      g.P.cd = [0, 0, 0, 0, 0];
+      g.P.buff = g.P.pc = 0;
+      g.P.act = null;
+    };
+    /* o que é pego em cada opção */
+    g.S.eq.peito = g.mk('peito', 1);
+    const pega = (auto, pg) => {
+      limpa();
+      g.S.gold = g.S.gem.t = 0;
+      g.S.au.pg = pg;
+      drop(0, 30, { gold: 7 });
+      drop(0, 30, { gem: 't' });
+      drop(0, 30, { it: g.mk('peito', 0) });
+      if (auto) {
+        g.addPot('poh', 0, 5);
+        g.setAuto();
+      }
+      anda(6);
+      return [g.S.gold, g.S.gem.t, g.S.inv.filter((i) => !isP(i)).length].join();
+    };
+    r.pega = [pega(false, 2), pega(true, 0), pega(true, 1), pega(true, 2)].join(' | ');
+    limpa();
+    drop(0, 30, { gold: 7 });
+    g.S.gold = 0;
+    grab();
+    r.manual = g.S.gold == 7;
+    r.antigo = [{ all: true }, { all: false }, {}, { pg: 0 }, { pg: 9 }]
+      .map((au) => limpaSave({ v: 3, au }).au.pg)
+      .join();
+    /* morte */
+    limpa();
+    g.S.lvl = 10;
+    g.S.xp = 900;
+    fere(1e9);
+    r.morte = g.S.xp == 600 && g.S.lvl == 10 && g.P.dead > 0;
+    /* chefes */
+    const mam = g.mobs.find((m) => m.t.boss && !m.t.cav),
+      alvo = (m, l, ag) => {
+        limpa();
+        g.S.lvl = l;
+        m.dead = 0;
+        revive(m);
+        m.ag = ag;
+        m.x = m.hx;
+        m.z = m.hz;
+        g.addPot('poh', 3, 9);
+        g.S.x = m.x + 8;
+        g.S.z = m.z;
+        g.P.ax = g.S.x;
+        g.P.az = g.S.z;
+        g.P.auto = true;
+        autoStep();
+        const t = g.P.tgt == m;
+        m.dead = 1e9;
+        return t;
+      };
+    r.chefe = [
+      alvo(mam, 15),
+      alvo(mam, 12),
+      alvo(mam, 11),
+      alvo(mam, 5, true),
+      alvo(verme(), 40),
+      alvo(verme(), 40, true),
+    ]
+      .map(Number)
+      .join('');
+    /* comprar poção */
+    const compra = (stock) => {
+      limpa();
+      g.S.gold = 1000;
+      g.S.au.stock = stock;
+      g.S.hp = g.D.hp * 0.1;
+      g.setAuto();
+      g.P.man = false;
+      autoStep();
+      return g.P.trip;
+    };
+    r.compra = compra(true) === 'go' && compra(false) === null;
+    g.S.au.stock = true;
+    const vende = (sell) => {
+      limpa();
+      g.S.au.sell = sell;
+      g.store(g.mk('elmo', 0));
+      restock();
+      return g.S.inv.some((i) => i.s == 'elmo');
+    };
+    r.vende = vende(false) && !vende(true);
+    g.S.au.sell = false;
+    /* poção por porcentagem */
+    const bebe = (k, campo, lim, tem) => {
+      limpa();
+      g.addPot(k, 1, 5);
+      g.S.au[campo] = lim;
+      if (k == 'poh') g.S.hp = (g.D.hp * tem) / 100;
+      else g.S.mp = (g.D.mp * tem) / 100;
+      g.P.auto = true;
+      autoStep();
+      return g.count(k) == 4;
+    };
+    r.pocao =
+      bebe('poh', 'hp', 70, 60) &&
+      !bebe('poh', 'hp', 50, 60) &&
+      bebe('pom', 'mp', 50, 40) &&
+      !bebe('pom', 'mp', 15, 40);
+    /* distância e habilidades */
+    const bicho = (x, z) => {
+      const m = spawn(0, x, z);
+      m.hp = m.max = 1e9;
+      m.x = m.hx = x;
+      m.z = m.hz = z;
+      return m;
+    };
+    const longe = bicho(0, 42);
+    const dist = (d) => {
+      limpa();
+      g.addPot('poh', 1, 5);
+      longe.ag = false;
+      longe.x = 0;
+      longe.z = 42;
+      g.S.au.r = d;
+      g.P.auto = true;
+      autoStep();
+      return g.P.tgt == longe;
+    };
+    r.dist = !dist(8) && dist(15);
+    longe.gone = 1;
+    g.S.lvl = 40;
+    g.S.ene = 300;
+    const perto = [bicho(1, 31), bicho(-1, 31)];
+    const usa = (...L) => {
+      limpa();
+      g.addPot('poh', 1, 5);
+      for (const k of ['s1', 's2', 's4']) g.S.au[k] = L.includes(k);
+      g.P.auto = true;
+      const v = new Set();
+      for (let i = 0; i < 80; i++) {
+        g.S.hp = g.D.hp;
+        g.S.mp = g.D.mp;
+        g.S.ag = g.D.ag;
+        anda(0.05);
+        [1, 2, 4].forEach((k) => g.P.cd[k] > 0 && v.add(k));
+      }
+      return [...v].sort().join('');
+    };
+    r.hab = [usa(), usa('s1'), usa('s2'), usa('s4'), usa('s1', 's2', 's4')].join('|');
+    perto.forEach((m) => (m.gone = 1));
+    /* voltar depois de morrer */
+    const volta = (back) => {
+      limpa();
+      g.addPot('poh', 1, 20);
+      g.S.au.back = back;
+      g.setAuto();
+      anda(0.1);
+      fere(1e9);
+      anda(3.1);
+      return g.P.trip;
+    };
+    r.volta = volta(true) == 'back' && volta(false) === null;
+    limpa();
+    /* refino e joias */
+    const L = Array.from({ length: 20000 }, () => rndItem(20, false).l),
+      q = (l) => L.filter((x) => x == l).length / L.length;
+    r.ref =
+      Math.abs(REFMOB.reduce((a, b) => a + b) - 1) < 1e-9 &&
+      REFMOB.every((x, l) => Math.abs(q(l) - x) < 0.02);
+    const mob = { t: MOB[6], x: 0, z: 30, el: false },
+      N = 6000,
+      gem = { t: 0, r: 0, s: 0, n: 0 },
+      d0 = drop;
+    drop = (x, z, d) => d.gem && gem[d.gem]++;
+    for (let i = 0; i < N; i++) kill({ ...mob });
+    drop = d0;
+    r.joias = Object.keys(gem).every((k) => Math.abs(gem[k] / N - DROPJ[k].p) < 0.007);
+    r.gem = JSON.stringify(gem);
+    /* moradores */
+    r.olham = NPC.filter((n) => n.h).every((n) => {
+      const a = n.h.g.rotation.y,
+        d = Math.hypot(n.x, n.z);
+      return (Math.sin(a) * -n.x + Math.cos(a) * -n.z) / d > 0.99;
+    });
+    g.fast = false;
+    return r;
+  });
+  ok('começo: só espada, 20 maçãs e nenhuma moeda', r.inicio);
+  ok(
+    'sem o bot nada é pego; com ele, nada, só o que vale ou tudo',
+    r.pega == '0,0,0 | 0,0,0 | 7,1,0 | 7,1,1',
+    r.pega,
+  );
+  ok('pegar por ordem do jogador continua', r.manual);
+  ok('save antigo: opção de pegar itens convertida', r.antigo == '2,1,1,0,1', r.antigo);
+  ok('morrer tira 1/3 da barra e nunca o nível', r.morte);
+  ok('bot: caça o Mamute e revida chefes', r.chefe == '110101', r.chefe);
+  ok('bot: comprar poção e vender comuns obedecem', r.compra && r.vende);
+  ok('bot: poções por porcentagem e distância da caça', r.pocao && r.dist);
+  ok('bot: cada habilidade obedece à sua opção', r.hab == '|1|2|4|124', r.hab);
+  ok('bot: voltar depois de morrer obedece', r.volta);
+  ok('monstro derruba de +0 a +6 nas chances da tabela', r.ref);
+  ok('joias caem nas chances da tabela', r.joias, r.gem);
+  ok('moradores olham para a praça', r.olham);
+  const cur = await p.evaluate(async () => {
+    const g = __g;
+    g.S.x = 0;
+    g.S.z = 3;
+    for (let i = 0; i < 60; i++) draw(0.05);
+    return NPC.map((n) => {
+      const [x, y] = scr(n.x, 1.1, n.z);
+      mouse = [x, y];
+      ptr = 'mouse';
+      atualizaCursor();
+      return atualizaCursor.c == CUR_MAO;
+    }).every(Boolean);
+  });
+  ok('mouse em morador ou baú mostra a mão', cur);
+  await p.mouse.click(5, 300);
+  await p.waitForFunction(() => AC && AC.state == 'running' && Object.keys(BUF).length > 110, null, {
+    timeout: 40000,
+  });
+  const s = await p.evaluate(() => {
+    const g = __g,
+      r = {};
+    const falta = Object.entries(SOM).filter(([, L]) => [].concat(L).some((s) => !s.f.every((f) => BUF[f])));
+    r.sons = falta.map((x) => x[0]).concat(MOB.filter((m) => !SOM['b' + m.k]).map((m) => m.n));
+    /* todo toca('nome') do código existe */
+    r.toca = toca('golpe') && vozes > 0;
+    r.mel = Object.values(MUSICAS).every((M) =>
+      M.partes.every(
+        (q) => q.mel.split(' ').reduce((a, x) => a + +x.split(':')[1], 0) == q.ac.split(' ').length * M.c,
+      ),
+    );
+    const em = (x, z) => {
+      g.S.x = x;
+      g.S.z = z;
+      paraMusica();
+      pausaM = 0;
+      musica(0.01);
+      return MU?.nome;
+    };
+    const fl = Array.from({ length: 8 }, () => em(0, 40));
+    r.lugar = em(0, 3) == 'praca' && em(CAVX, 70) == 'fundo' && new Set(fl).size > 1;
+    r.repete = fl.some((n, i) => i && n == fl[i - 1]);
+    r.rapida = Object.entries(MUSICAS).every(
+      ([n, M]) => n == 'fundo' || M.base == 'seis' || M.bpm < MUSICAS.fundo.bpm,
+    );
+    g.S.mus = false;
+    musica(0.01);
+    r.desliga = MU === null && limpaSave(g.S).mus === false && limpaSave({ v: 3 }).mus === true;
+    g.S.mus = true;
+    return r;
+  });
+  ok('sons: todas as gravações existem e tocam', !s.sons.length && s.toca, s.sons.join());
+  ok(
+    'música: uma por lugar, sem repetir, e desliga',
+    s.mel && s.lugar && !s.repete && s.rapida && s.desliga,
+    JSON.stringify(s),
+  );
+}
 (async () => {
   const nav = await chromium.launch({
     executablePath: process.env.CHROME,
@@ -401,6 +695,7 @@ async function caverna(p) {
       '--use-angle=swiftshader',
       '--enable-unsafe-swiftshader',
       '--ignore-gpu-blocklist',
+      '--autoplay-policy=no-user-gesture-required',
     ],
   });
   const erros = [];
@@ -426,8 +721,8 @@ async function caverna(p) {
     });
     return p;
   };
-  const [p, p2, p3] = await Promise.all([abre(), abre(), abre()]);
-  const outra = Promise.all([novos(p2), caverna(p3)]);
+  const [p, p2, p3, p4] = await Promise.all([abre(), abre(), abre(), abre()]);
+  const outra = Promise.all([novos(p2), caverna(p3), bot(p4)]);
   const r = await p.evaluate(() => {
     const g = __g,
       r = {};
@@ -584,6 +879,7 @@ async function caverna(p) {
     const anda = () => {
       g.S.x = -1;
       g.S.z = 26;
+      g.P.rt = 0;
       JOY.y = 1;
       for (let i = 0; i < 20; i++) g.step(0.05);
       soltaJoy();
@@ -594,6 +890,7 @@ async function caverna(p) {
     const ape = anda();
     montar();
     const acavalo = anda();
+    r.cvT = [r.cv, ape, acavalo, g.P.dead, g.P.mont].join();
     r.cavalo = r.cv && acavalo > ape * 1.4 && limpaSave(g.S).cav;
     montar();
     draw(0.01);
@@ -608,7 +905,7 @@ async function caverna(p) {
     return r;
   });
   ok('save antigo mantém a força das armaduras', n.migra);
-  ok('cavalo: missão do nível 15, uma vez só, anda mais rápido e fica no save', n.cavalo);
+  ok('cavalo: missão do nível 15, uma vez só, anda mais rápido e fica no save', n.cavalo, n.cvT);
   ok('armas nas costas na vila e nas mãos fora dela', n.maos && n.costas);
   await p.hover('#gr .it');
   const dicaT = await p.textContent('#tip');

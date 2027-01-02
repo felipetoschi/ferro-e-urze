@@ -13,11 +13,9 @@ addEventListener('resize', rs);
 /* o que um personagem novo recebe */
 function kitInicial() {
   addPot('poh', 0, 20);
-  addPot('pom', 0, 10);
   S.eq.arma = mk('arma', 0);
-  store(mk('escudo', 0));
+  /* tl: já recebeu os pergaminhos dados a saves muito antigos */
   S.tl = 1;
-  addPot('tel', 0, 3);
 }
 function start(d) {
   let o = d && d.v ? d : null;
@@ -29,7 +27,7 @@ function start(d) {
   const nw = !(o && o.v);
   if (!nw) {
     const b = S;
-    S = { ...b, ...o, gem: { ...b.gem, ...o.gem }, au: { ...b.au, ...o.au } };
+    S = { ...b, ...o, gem: { ...b.gem, ...o.gem }, au: { ...b.au, ...o.au, pg: pegaSave(o.au) } };
     if (S.pot) {
       const q = S.pot;
       delete S.pot;
@@ -67,7 +65,7 @@ function start(d) {
     log(
       'As aranhas ficam em volta da vila. Quanto mais longe, mais fortes os animais. Lobos, onças, leões e ursos atacam primeiro.',
     );
-    log('Abra a mochila (V) e arraste o escudo para o personagem.');
+    log('Junte as primeiras moedas caçando e compre o resto na vila.');
   }
   let l = performance.now(),
     u = 0;
@@ -81,6 +79,8 @@ function start(d) {
     }
     step(dt);
     draw(dt);
+    sonsMundo(dt);
+    musica(dt);
     if ((u += dt) > 0.1) {
       u = 0;
       atualizaCursor();
