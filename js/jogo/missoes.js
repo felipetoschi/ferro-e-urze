@@ -8,12 +8,16 @@ const trechoMob = (m) => {
 };
 const ondeMob = (m) => {
   if (MOB[m].cav) return 'na caverna, ' + TRECHO[trechoMob(m)][0].toLowerCase();
+  if (MOB[m].ser)
+    return (
+      'na serra, ' + ALTURA[trechoSer((SPOTS.find((s) => s[0] == m) || [0, 0, ALCE.z])[2])][0].toLowerCase()
+    );
   const [, x, z] = SPOT.find((s) => s[0] == m) || [0, ...MAMUTE];
   return 'em ' + onde(x, z);
 };
 /* abas do painel do Bento */
-const MSABAS = ['Floresta', 'Floresta 11+', 'Caverna', 'Especiais'],
-  abaMissao = (q) => (q.tipo ? 3 : MOB[q.m].cav ? 2 : nivelMissao(q) > 7 ? 1 : 0);
+const MSABAS = ['Floresta', '11+', 'Caverna', 'Serra', 'Especiais'],
+  abaMissao = (q) => (q.tipo ? 4 : MOB[q.m].ser ? 3 : MOB[q.m].cav ? 2 : nivelMissao(q) > 7 ? 1 : 0);
 /* S.mf: posições das missões que já pagaram o prêmio da primeira vez */
 const joiasDe = (q) => (S.mf.includes(MISSOES.indexOf(q)) ? REPETE[q.q == 1 ? 1 : 0] : q.g);
 const joiasMissao = (q) =>

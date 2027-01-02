@@ -316,7 +316,8 @@ const barkM = patch(
   0,
   0,
 );
-const mossM = () => {
+/* cor: o que cobre o lado de cima da pedra, musgo ou neve */
+const mossM = (cor = 'vec3(.10,.19,.035)*(.6+diffuseColor.g*1.6)') => {
   const m = new T.MeshStandardMaterial({
     map: rockT,
     bumpMap: rockT,
@@ -335,9 +336,12 @@ const mossM = () => {
       'varying vec3 vN2;varying vec2 vW;\n' +
       s.fragmentShader.replace(
         '#include <map_fragment>',
-        '#include <map_fragment>\nfloat mo=smoothstep(.45,.85,vN2.y+sin(vW.x*11.)*sin(vW.y*13.)*.25);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.19,.035)*(.6+diffuseColor.g*1.6),mo*.85);',
+        '#include <map_fragment>\nfloat mo=smoothstep(.45,.85,vN2.y+sin(vW.x*11.)*sin(vW.y*13.)*.25);diffuseColor.rgb=mix(diffuseColor.rgb,' +
+          cor +
+          ',mo*.85);',
       );
   };
+  m.customProgramCacheKey = () => 'pedra' + cor;
   return m;
 };
 {

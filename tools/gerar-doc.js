@@ -4,11 +4,11 @@ const path = require('path');
 const vm = require('vm');
 
 const raiz = path.join(__dirname, '..');
-const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/missoes', 'dados/drop', 'dados/musicas', 'dados/golpes', 'dados/livro', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
+const arquivos = ['dados/config', 'dados/itens', 'dados/monstros', 'dados/mapa1', 'dados/caverna', 'dados/serra', 'dados/missoes', 'dados/drop', 'dados/musicas', 'dados/golpes', 'dados/livro', 'dados/habilidades', 'dados/refino', 'dados/loja', 'jogo/personagem'];
 const codigo = arquivos.map((a) => fs.readFileSync(path.join(raiz, 'js', a + '.js'), 'utf8')).join('\n').replace('TUDO_A_1 = true', 'TUDO_A_1 = false'); // a doc mostra os preços normais
 const J = vm.runInNewContext(
   `var window = { THREE: true }; var matchMedia = () => ({ matches: false }); var P = { buff: 0 };\n${codigo}\n` +
-    '({ HALF, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, queda, MAO, ALFA, LIVROQ, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
+    '({ HALF, SPOTS, ALCE, PASSO, ALTURA, trechoSer, CAVX, CAVN, CAVF, BOCA, SPOTC, TRECHO, VERME, TREMOR, ESTILO, UNICO, pedacos, JUNTA, BAUMAIS, trocaC, ESP, VENENO, LENTO, FRACO, MATILHA, ROLA, REPETE, trecho, queda, MAO, ALFA, LIVROQ, BONUS, MUNDO, HORDA, tituloMissao, ESPECIAL, VEIO, MINA, mdn, MAMUTE, MISSOES, REFMIS, REFMOB, DROPJ, PERDE, nivelMissao, POTV, BOTA_CORRE, ANDA, RESET, TIER, TARMA, PECAS, CAVALO, mats, SW, SLOT, POT, RELS, GEM, MOB, SPOT, SK, need, mxp, mhp, mk, nm, val, reqS, reqA, chance, cost, mch, SHOP, ABAS, LOJA2, S, setS: (o) => { S = { ...S, ...o }; } })',
 );
 
 const xy = (x, z) => `X ${x + J.HALF}, Y ${z + J.HALF}`;
@@ -34,14 +34,15 @@ const dano = (m) => {
   return `${n(b * 0.8)} a ${n(b * 1.2)}`;
 };
 const salaDe = (i) => { const s = J.SPOTC.find((s) => s[0] == i); return J.TRECHO[s ? J.trecho(s[2], s[1]) : 3][0]; };
-const nivCav = (i) => { const l = J.SPOTC.filter((s) => s[0] == i).map((s) => s[3]); return `${Math.min(...l)} a ${Math.max(...l)}`; };
+const altDe = (i) => J.ALTURA[J.trechoSer((J.SPOTS.find((s) => s[0] == i) || [0, 0, J.ALCE.z])[2])][0];
+const nivCav = (i) => { const l = [...J.SPOTC, ...J.SPOTS].filter((s) => s[0] == i).map((s) => s[3]); return `${Math.min(...l)} a ${Math.max(...l)}`; };
 const mobs = MOB.map((m, i) => [
-  m.n, m.cav && !m.boss ? nivCav(i) : m.l, n(J.mhp(m) * (m.gd == 1 ? 4 : 1)), dano(m),
+  m.n, (m.cav || m.ser) && !m.boss ? nivCav(i) : m.l, n(J.mhp(m) * (m.gd == 1 ? 4 : 1)), dano(m),
   n(J.mxp(m.l) * (chefe(m) ? 25 : m.gd == 1 ? 5 : 1)),
-  n((5 + m.l * 5) * (chefe(m) ? 20 : m.gd == 1 ? 6 : 1)),
+  n((5 + m.l * 5) * (m.mo || 1) * (chefe(m) ? 20 : m.gd == 1 ? 6 : 1)),
   m.ag ? 'Ataca primeiro' : 'Passivo',
   m.rg ? `À distância (${v(m.rg)})` : 'Perto',
-  m.gd ? 'Invasão' : m.cav ? 'Caverna, ' + salaDe(i).toLowerCase() : m.boss ? xy(...J.MAMUTE) : SPOT.filter((s) => s[0] == i).map((s) => xy(s[1], s[2])).join('<br>'),
+  m.gd ? 'Invasão' : m.cav ? 'Caverna, ' + salaDe(i).toLowerCase() : m.ser ? 'Serra, ' + altDe(i).toLowerCase() : m.boss ? xy(...J.MAMUTE) : SPOT.filter((s) => s[0] == i).map((s) => xy(s[1], s[2])).join('<br>'),
 ]);
 
 /* rankings: do mais fraco ao mais forte */
@@ -179,7 +180,7 @@ Cada bicho luta do seu jeito. O golpe especial sempre avisa antes: o chão fica 
 
 ${tab(['Monstro', 'Golpe', 'O que faz', 'Aviso', 'Dano'], MOB.flatMap((m) => [].concat(m.es || []).filter((k) => J.ESP[k]).map((k) => { const e = J.ESP[k]; return [m.n, e.n, e.d, v(e.av) + ' s', e.m ? '× ' + v(e.m) : 'nenhum']; })))}
 
-- **Cobra Verde:** o cuspe envenena por 3 segundos. **Morcego Gigante:** recupera ${pct(MOB[11].su)} da vida quando morde. **Lobo Cinzento:** quando entra em luta, uiva e chama os lobos a até ${J.MATILHA} de distância.
+- **Cobra Verde:** o cuspe envenena por 3 segundos. **Morcego Gigante:** recupera ${pct(MOB[11].su)} da vida quando morde. **Lobo Cinzento e Lobo Branco:** quando um entra em luta, uiva e chama os outros a até ${J.MATILHA} de distância.
 - **Veneno:** tira ${pc1(J.VENENO)} da vida máxima por segundo, mas nunca mata. **Teia:** metade da velocidade; esquivar solta. **Enfraquecido:** −${pct(1 - J.FRACO)} de dano. **Derrubado:** não anda nem ataca. O efeito ativo aparece no canto de cima.
 
 **Animal Alfa:** cada vez que um bicho comum renasce, há ${pct(J.ALFA.p)} de chance de vir Alfa: maior, com anel dourado no chão, ${J.ALFA.vida} vezes a vida e ${v(J.ALFA.dano)} vez o dano. O lugar dele aparece nas mensagens. Dá ${J.ALFA.exp} vezes a experiência, ${J.ALFA.ouro} vezes as moedas, 1 item com refino de missão (${pct(J.ALFA.rel)} de chance de relíquia) e 1 joia. O automático só procura um Alfa de nível menor que o seu.
@@ -387,7 +388,7 @@ Toda missão, menos a do cavalo, dá também um item, sempre do melhor material 
 
 ${tab(J.REFMIS.map((_, i) => '+' + i), [J.REFMIS.map(pct)])}
 
-O painel do Bento tem quatro abas: Floresta, Floresta 11+, Caverna e Especiais.
+O painel do Bento tem cinco abas: Floresta, 11+ (floresta do nível 11 em diante), Caverna, Serra e Especiais.
 
 ## 15. Caverna
 
@@ -404,6 +405,19 @@ ${tab(['Trecho', 'Monstro', 'Nível', 'Quantos', 'O que cai'], [
 - **Sala 4:** fica a leste da sala 3, sem passar pelo chefe.
 - **Veios de minério:** são ${J.VEIO.length}, rente às paredes, com pepitas douradas. Fique parado ao lado por ${v(J.MINA.seg)} segundos, sem monstro bravo por perto, para quebrar. Cada um dá cerca de ${[0, 1, 2].map((k) => J.MINA.ped[k]).join(', ')} ou ${J.MINA.ped[4]} pedaços (salas 1, 2, 3 e 4), com ${pct(J.MINA.joia)} de chance de uma joia, e volta em ${J.MINA.min} minutos. O automático não quebra veio.
 - Morrer na caverna leva de volta à vila.
+
+## 16. Serra Nevada
+
+Outro caminho do nível ${J.CAVN} ao 50, ao ar livre. A entrada fica no fim da estrada do oeste, em ${xy(...J.PASSO.p).replace(/-?\d+\.\d+/g, (x) => Math.round(x))}, e pede nível ${J.CAVN}. O **Mover (M)** leva até a porta.
+
+${tab(['Trecho', 'Monstro', 'Nível', 'Quantos', 'Ataca primeiro'], [
+  ...[19, 20, 21, 22, 23].map((i) => [altDe(i), MOB[i].n, nivCav(i), J.SPOTS.filter((s) => s[0] == i).length, MOB[i].ag ? 'Sim' : 'Não']),
+  ['Topo', MOB[J.ALCE.m].n, MOB[J.ALCE.m].l, 1, 'Sim'],
+])}
+
+- **Caverna ou serra:** vida e dano seguem a mesma conta da caverna. A serra dá ${v(MOB[19].mo)} vez as moedas e ${v(MOB[19].it)} vez a chance de item; a caverna dá até 4 vezes a chance de Soul e Life e tem os veios.
+- **Lagos gelados:** dá para andar por cima.
+- **Alce Ancestral:** marca o chão onde você está e gela, deixando lento por 3 segundos; de longe, corre em linha reta. Solta Titânio e relíquia garantidos, 3 Chaos e, às vezes, o Elmo da Galhada. Volta ${J.ALCE.min} minutos depois. O automático procura por ele do nível ${MOB[J.ALCE.m].l - 3} em diante.
 `;
 fs.mkdirSync(path.join(raiz, 'docs'), { recursive: true });
 fs.writeFileSync(path.join(raiz, 'docs', 'JOGO.md'), md);

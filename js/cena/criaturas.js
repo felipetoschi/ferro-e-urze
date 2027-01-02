@@ -31,7 +31,8 @@ function model(t) {
   const g = new T.Group(),
     dk = (k) => '#' + new T.Color(t.c).multiplyScalar(k).getHexString(),
     m = M(t.c),
-    d = M(dk(0.55)),
+    /* pelo claro pede sombra clara */
+    d = M(dk(t.ser && t.c > 0xc00000 ? 0.82 : 0.55)),
     lt = M('#' + new T.Color(t.c).lerp(new T.Color(0xffffff), 0.3).getHexString());
   let nL = 0;
   const part = (p, x, y, z, ex = {}) => {
@@ -641,8 +642,7 @@ function model(t) {
     add(hd, 's', car, 0, 0.42, 0, 1, 0.5, 1);
     add(hd, 's', br, 0, 0.6, 0, 0.42, 0.24, 0.42);
   }
-  if (['wolf', 'boar', 'cat', 'bear', 'mammoth', 'horse', 'buffalo', 'gator', 'mole'].includes(t.k))
-    quadrupede(g, t, { m, d, lt, part, S2 });
+  if (QUAD[t.k]) quadrupede(g, t, { m, d, lt, part, S2 });
   return bake(g);
 }
 
@@ -657,6 +657,8 @@ const QUAD = {
   buffalo: { h: 1.2, c: 1.8, w: 0.98, b: 1.08, p: 0.15, cy: 1.3, cz: 1.3, hr: 0.56, f: [0.34, 0.3, 0.34] },
   gator: { h: 0.5, c: 2, w: 0.86, b: 0.5, p: 0.12, cy: 0.52, cz: 1.25, hr: 0.46, f: [0.38, 0.17, 0.95] },
   mole: { h: 0.66, c: 1.3, w: 1, b: 0.96, p: 0.13, cy: 0.62, cz: 0.9, hr: 0.66, f: [0.22, 0.2, 0.4] },
+  ram: { h: 0.98, c: 1.35, w: 0.74, b: 0.8, p: 0.1, cy: 1.42, cz: 0.98, hr: 0.4, f: [0.22, 0.22, 0.32] },
+  elk: { h: 1.55, c: 1.75, w: 0.78, b: 0.92, p: 0.11, cy: 2.3, cz: 1.35, hr: 0.4, f: [0.24, 0.24, 0.52] },
   horse: { h: 1.45, c: 1.75, w: 0.62, b: 0.7, p: 0.1, cy: 2.3, cz: 1.35, hr: 0.38, f: [0.22, 0.23, 0.5] },
 };
 function quadrupede(g, t, { m, d, lt, part, S2 }) {
@@ -666,6 +668,8 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
     pt = M(0x1c1512, { roughness: 0.35 }),
     mf = M(0xf2e6c8, { roughness: 0.4 }),
     lion = k == 'cat' && !t.v,
+    /* chifrudos: carneiro e alce */
+    ch = k == 'ram' || k == 'elk',
     /* tronco: peito, barriga e anca */
     tr = [
       [0, h + b * 0.04, c * 0.27, w, b, c * 0.56],
@@ -689,7 +693,7 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
     10,
   );
   /* cabeça */
-  const hd = part(g, 0, cy, cz, { cab: k == 'horse' ? 0.6 : k == 'boar' || k == 'buffalo' ? 0.25 : 0 });
+  const hd = part(g, 0, cy, cz, { cab: k == 'horse' ? 0.6 : k == 'boar' || k == 'buffalo' || ch ? 0.25 : 0 });
   hd.rotation.x = hd.userData.cab;
   add(hd, 's', m, 0, 0, 0, hr, hr * 0.92, hr);
   add(
@@ -747,7 +751,7 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
         0,
         -s * 0.2,
       );
-    else if (k == 'buffalo')
+    else if (k == 'buffalo' || ch)
       add(hd, 's', m, s * hr * 0.62, hr * 0.16, -hr * 0.12, hr * 0.5, hr * 0.18, hr * 0.24, 0, 0, -s * 0.3);
     else if (k != 'mammoth' && k != 'gator' && k != 'mole') {
       add(hd, 's', m, s * hr * 0.37, hr * 0.42, -hr * 0.05, hr * 0.32, hr * 0.32, hr * 0.14);
@@ -767,7 +771,7 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
         7,
         6,
       );
-    else if (k != 'horse' && k != 'mammoth' && k != 'buffalo' && k != 'gator')
+    else if (!ch && k != 'horse' && k != 'mammoth' && k != 'buffalo' && k != 'gator')
       add(hd, 'k', mf, s * f[0] * 0.34, -hr * 0.14 - f[1] * 0.55, nz - 0.07, 0.045, 0.13, 0.045, 3.14);
   }
   /* pernas: 2 de trás e 2 da frente, para o golpe levantar as da frente */
@@ -811,7 +815,7 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
       5,
       8,
     );
-    if (k == 'mammoth' || cs || k == 'boar' || k == 'buffalo')
+    if (k == 'mammoth' || cs || k == 'boar' || k == 'buffalo' || ch)
       add(j, 't', pt, 0, jy - y + 0.07, 0.01 - jz, p * 2.3, 0.15, p * 2.4);
     else {
       add(j, 's', m, 0, jy - y + 0.07, p * 0.6 - jz, p * 2.1, 0.17, p * 3);
@@ -919,12 +923,12 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
     pelo(d, 80, tr[0], 0.18, 0.1, (x, y) => y > -0.1);
     fur(g, d, 60, [0, (h + cy) / 2 + 0.1, c * 0.46], [0.3, 0.36, 0.22], 0.24, 0.1, () => 1, 0.9);
     fur(hd, d, 34, [0, hr * 0.42, 0.02], [0.2, 0.12, 0.2], 0.2, 0.09, (x, y) => y > 0, 0.8);
-    const ch = M(0x2b2420, { roughness: 0.35 });
-    add(hd, 's', ch, 0, hr * 0.46, 0.06, hr * 1.05, hr * 0.3, hr * 0.4);
+    const cb = M(0x2b2420, { roughness: 0.35 });
+    add(hd, 's', cb, 0, hr * 0.46, 0.06, hr * 1.05, hr * 0.3, hr * 0.4);
     for (const s of S2)
       tube(
         hd,
-        ch,
+        cb,
         [
           [s * 0.2, hr * 0.46, 0.06],
           [s * 0.56, hr * 0.28, 0.04],
@@ -936,6 +940,52 @@ function quadrupede(g, t, { m, d, lt, part, S2 }) {
         14,
         8,
       );
+  }
+  if (k == 'ram') {
+    /* lã e chifres enrolados */
+    for (const a of tr) pelo(lt, 90, a, 0.13, 0.13, (x, y) => y > -0.5);
+    fur(g, lt, 50, [0, (h + cy) / 2, c * 0.46], [0.2, 0.26, 0.2], 0.14, 0.12, () => 1, 0.8);
+    const cm = M(0x8a7350, { roughness: 0.5 });
+    for (const s of S2)
+      tube(
+        hd,
+        cm,
+        [0, 1, 2, 3, 4, 5, 6].map((i) => {
+          const a = 1.9 + i * 0.95,
+            r = 0.34 - i * 0.022;
+          return [s * (0.14 + i * 0.055), 0.1 + Math.sin(a) * r, -0.08 - Math.cos(a) * r * -1];
+        }),
+        0.115,
+        0.03,
+        18,
+        8,
+      );
+  }
+  if (k == 'elk') {
+    /* corcova, barba e galhada; no chefe ela é de gelo */
+    add(g, 's', m, 0, h + b * 0.3, c * 0.24, w * 0.8, b * 0.6, c * 0.42);
+    pelo(d, 70, tr[0], 0.2, 0.09, (x, y) => y > 0);
+    fur(g, d, 70, [0, (h + cy) / 2, c * 0.5], [0.2, 0.42, 0.24], 0.26, 0.1, () => 1, 1.1);
+    for (let i = 0; i < 5; i++)
+      add(hd, 'k', d, 0, -hr * 0.75 - (i % 2) * 0.05, 0.02 + i * 0.05, 0.1, 0.34, 0.1, 3.14);
+    const gm = t.boss ? eb(0x8fdcff, 1.5) : M(0xcbb592, { roughness: 0.5 }),
+      haste = (...p) => tube(hd, gm, p, 0.065, 0.02, 8, 6);
+    for (const s of S2) {
+      haste(
+        [s * 0.12, hr * 0.5, -0.05],
+        [s * 0.5, 0.45, -0.12],
+        [s * 0.95, 0.62, -0.02],
+        [s * 1.25, 1.1, 0.1],
+      );
+      for (const [x, y, z, a] of [
+        [0.42, 0.4, -0.1, 0.35],
+        [0.66, 0.52, -0.08, 0.5],
+        [0.9, 0.62, -0.03, 0.55],
+        [1.1, 0.82, 0.05, 0.4],
+      ])
+        haste([s * x, y, z], [s * (x + 0.05), y + a * 0.6, z + 0.1], [s * (x + 0.02), y + a, z + 0.22]);
+      haste([s * 0.2, 0.3, -0.05], [s * 0.26, 0.38, 0.25], [s * 0.22, 0.55, 0.42]);
+    }
   }
   if (k == 'gator') {
     /* placas nas costas, mandíbula e dentes */

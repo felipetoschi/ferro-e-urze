@@ -196,7 +196,11 @@ function step(dt) {
         revive(m);
         if (m.t.boss)
           log(
-            m.t.cav ? 'O Verme de Pedra voltou ao covil.' : 'O Mamute Ancestral voltou ao norte.',
+            m.t.cav
+              ? 'O Verme de Pedra voltou ao covil.'
+              : m.t.ser
+                ? 'O Alce Ancestral voltou ao topo da serra.'
+                : 'O Mamute Ancestral voltou ao norte.',
             '#ffb35a',
           );
       }
@@ -228,7 +232,8 @@ function step(dt) {
     if (m.t.ag && !m.ag && !safe && d < (m.t.gd ? 11 : 6.5)) m.ag = true;
     if (m.ag && !m.agA) chama(m);
     m.agA = m.ag;
-    if (m.ag && (safe || hd > (m.ch ? 32 : m.t.boss && m.t.cav ? 24 : 17))) {
+    /* longe de casa ele desiste e recupera a vida; chefe vai mais longe, porque a investida dele o empurra */
+    if (m.ag && (safe || hd > (m.ch ? 32 : m.t.boss ? (m.t.ser ? 36 : 24) : 17))) {
       m.ag = false;
       m.tx = m.hx;
       m.tz = m.hz;

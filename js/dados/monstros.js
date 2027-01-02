@@ -1,5 +1,5 @@
 /* n nome, l nível, s tamanho, k modelo, c cor, v variação, ag ataca primeiro, rg alcance, sc cor do tiro, boss chefe, gd animal dourado da invasão (1 pequeno, 2 grande),
-   cav vive na caverna, jo vezes a chance de Soul e Life, es golpe especial (ESP em golpes.js; 'veneno' é no próprio tiro),
+   cav vive na caverna, ser na serra, mo e it vezes as moedas e a chance de item, jo vezes a chance de Soul e Life, es golpe especial (ESP em golpes.js; 'veneno' é no próprio tiro),
    mat chama a matilha, su parte da própria vida que recupera quando morde */
 const MOB = [
   { n: 'Aranha Pequena', l: 1, s: 0.55, k: 'spider', c: 0x5a4632 },
@@ -43,14 +43,44 @@ const MOB = [
   { n: 'Jacaré-Açu', l: 19, s: 1.2, k: 'gator', c: 0x4f5f35, ag: 1, es: 'rabada' },
   { n: 'Centopeia de Brasa', l: 43, s: 1.25, k: 'centipede', c: 0x7a2a1c, ag: 1, cav: 1, jo: 4, es: 'brasa' },
   { n: 'Toupeira Cega', l: 47, s: 1.35, k: 'mole', c: 0x5a4a52, ag: 1, cav: 1, jo: 4, es: 'toca' },
+  { n: 'Carneiro da Serra', l: 22, s: 1, k: 'ram', c: 0xcfc4b4, ser: 1, mo: 1.8, it: 1.6, es: 'avanco' },
+  { n: 'Lobo Branco', l: 28, s: 1.05, k: 'wolf', c: 0xdfe6ec, ag: 1, mat: 1, ser: 1, mo: 1.8, it: 1.6 },
+  { n: 'Alce', l: 34, s: 1.1, k: 'elk', c: 0x6e5240, ser: 1, mo: 1.8, it: 1.6, es: 'estouro' },
+  {
+    n: 'Leopardo-das-Neves',
+    l: 40,
+    s: 1.15,
+    k: 'cat',
+    c: 0xc6ccd2,
+    v: 1,
+    ag: 1,
+    ser: 1,
+    mo: 1.8,
+    it: 1.6,
+    es: 'bote',
+  },
+  { n: 'Urso Branco', l: 47, s: 1.5, k: 'bear', c: 0xe6e8e4, ag: 1, ser: 1, mo: 1.8, it: 1.6, es: 'geada' },
+  {
+    n: 'Alce Ancestral',
+    l: 48,
+    s: 1.9,
+    k: 'elk',
+    c: 0x8fa3b4,
+    boss: 1,
+    ag: 1,
+    ser: 1,
+    es: ['nevasca', 'investida'],
+  },
 ];
 /* animal Alfa: qualquer bicho comum pode renascer assim, com chance p. vida, dano, tam, exp e ouro multiplicam os dele;
    rel é a chance de o item dele ser relíquia */
 const ALFA = { p: 0.02, vida: 8, dano: 1.6, tam: 1.35, exp: 10, ouro: 8, rel: 0.35 };
-/* na caverna os bichos comuns têm mais vida e batem mais forte: o dano começa menor na entrada e sobe a cada nível, até max */
+/* na caverna e na serra os bichos comuns têm mais vida e batem mais forte: o dano começa menor na entrada e sobe a cada nível, até max */
 const CAVF = { vida: 1.6, dano: 1, sobe: 0.07, max: 2.1 };
 const mhp = (t) =>
-  Math.floor((22 + t.l * 9 + t.l * t.l * 0.5) * (t.boss ? 22 : t.gd == 2 ? 16 : t.cav ? CAVF.vida : 1));
+  Math.floor(
+    (22 + t.l * 9 + t.l * t.l * 0.5) * (t.boss ? 22 : t.gd == 2 ? 16 : t.cav || t.ser ? CAVF.vida : 1),
+  );
 /* quanto o dano do monstro é multiplicado (ouro pequeno é tratado à parte) */
 const mdn = (t) =>
-  t.boss || t.gd == 2 ? 2.2 : t.cav ? Math.min(CAVF.max, CAVF.dano + (t.l - CAVN) * CAVF.sobe) : 1;
+  t.boss || t.gd == 2 ? 2.2 : t.cav || t.ser ? Math.min(CAVF.max, CAVF.dano + (t.l - CAVN) * CAVF.sobe) : 1;

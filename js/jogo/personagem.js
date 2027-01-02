@@ -131,7 +131,7 @@ function calc() {
     run: !!S.eq.botas && S.eq.botas.l >= BOTA_CORRE,
     spd: 6.2 + (S.eq.botas ? S.eq.botas.l * 0.08 : 0) + (man ? 1.3 : 0),
     vamp: 0.03 * rel('vamp'),
-    gold: (1 + 0.3 * rel('ouro')) * livro('ouro') * mundo('premio'),
+    gold: (1 + 0.3 * rel('ouro')) * livro('ouro') * mundo('premio') * (uni('galhada') ? 1.2 : 1),
     exp: (1 + 0.08 * rel('exp')) * (uni('urso') ? 1.15 : 1) * livro('exp'),
     eco: cl(1 - 0.25 * rel('eco'), 0.25, 1),
     alc: ar.alc,

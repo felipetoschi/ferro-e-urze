@@ -46,7 +46,7 @@ function caixas(q) {
   if (falta && (S.ms.p || []).length != falta) S.ms.p = sorteiaCaixas(falta);
   CAIXAS.forEach((g, i) => {
     const c = falta ? S.ms.p[i] : null;
-    g.visible = !!c && !naCav(S.x);
+    g.visible = !!c && !desl(S.x);
     if (c) g.position.set(c[0], brY(c[0], c[1]), c[1]);
   });
   if (!falta || P.dead) return;
@@ -66,7 +66,7 @@ function soltaOnda() {
     n = HORDA.ondas[o.w],
     nv = cl(S.lvl - 1, 5, 45),
     tipos = MOB.map((m, i) => [m, i])
-      .filter(([m]) => !m.boss && !m.gd && !m.cav && m.l <= Math.max(5, S.lvl))
+      .filter(([m]) => !m.boss && !m.gd && !m.cav && !m.ser && m.l <= Math.max(5, S.lvl))
       .slice(-4);
   o.L = [];
   for (let k = 0; k < n; k++) {

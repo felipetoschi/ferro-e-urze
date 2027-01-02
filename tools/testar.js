@@ -294,13 +294,13 @@ async function caverna(p) {
     draw(0.01);
     ui();
     r.luz = emCav && cvg.visible && document.getElementById('zone').textContent == 'Caverna: Sala 1';
-    r.cena = g.mobs.every((m) => !!m.g.parent == naCav(m.hx));
+    r.cena = g.mobs.every((m) => !!m.g.parent == (lado(m.hx) == 1));
     /* caminho até a vila sai pela porta */
     for (const m of g.mobs) m.dead = 1e9;
     g.P.path = g.path(g.S.x, g.S.z, 0, 6);
     anda(8, () => !naCav(g.S.x));
     draw(0.01);
-    r.sai = !naCav(g.S.x) && !emCav && sc.fog.far == 82 && g.mobs.every((m) => !!m.g.parent != naCav(m.hx));
+    r.sai = !naCav(g.S.x) && !emCav && sc.fog.far == 82 && g.mobs.every((m) => !!m.g.parent == !lado(m.hx));
     /* automático fixo lá dentro: volta sozinho; depois do reset não tenta */
     const dentro = [CAVX - 2, -43];
     g.S.fx = [...dentro];
@@ -315,6 +315,74 @@ async function caverna(p) {
     g.setAuto();
     g.S.au.fix = false;
     g.S.lvl = 40;
+    /* serra: todo monstro alcançável, porta com nível, luz própria e volta pela porta */
+    {
+      const todos = [...SPOTS.map((s) => [s[1], s[2]]), [ALCE.x, ALCE.z]];
+      r.serra = {
+        preso: todos
+          .filter(([x, z]) => blk(x + SERX, z) || !g.path(DESCE.s[0] + SERX, DESCE.s[1], x + SERX, z).length)
+          .map(String),
+        fora: [
+          [SERX + 70, 0],
+          [SERX - 70, 0],
+          [SERX, -78],
+          [SERX - 40, 22],
+        ].every(([x, z]) => blk(x, z)),
+        ordem: SPOTS.every(
+          ([t, , z, l]) =>
+            MOB[t].ser && l >= [45, 38, 28, 20][trechoSer(z)] && l <= [50, 44, 37, 27][trechoSer(z)],
+        ),
+        chega: g.path(0, 6, ...PASSO.p).length > 0 && !blk(...PASSO.s),
+      };
+      const s = r.serra;
+      for (const m of g.mobs) m.dead = 1e9;
+      g.S.lvl = 19;
+      const vai = (a, b, seg, f) => {
+        g.P.path = g.path(g.S.x, g.S.z, a, b);
+        anda(seg, f);
+      };
+      g.P.dead = 0;
+      g.S.hp = g.D.hp;
+      [g.S.x, g.S.z] = PASSO.s;
+      vai(...PASSO.p, 4);
+      s.nivel = !naSer(g.S.x);
+      g.S.lvl = 20;
+      [g.S.x, g.S.z] = PASSO.s;
+      vai(SERX, 50, 6, () => naSer(g.S.x));
+      draw(0.01);
+      ui();
+      s.entra =
+        naSer(g.S.x) &&
+        seg_() &&
+        document.getElementById('zone').textContent == 'Serra: Sopé' &&
+        g.cx(g.S.x) == 80;
+      function seg_() {
+        return seg.visible && neve.visible && !cvg.visible && onde3 == 2;
+      }
+      s.cena = g.mobs.every((m) => !!m.g.parent == naSer(m.hx));
+      vai(0, 6, 8, () => !naSer(g.S.x));
+      draw(0.01);
+      s.sai = !naSer(g.S.x) && !seg.visible && !neve.visible && sc.fog.far == 82;
+      /* posição salva na serra continua valendo */
+      const fx = g.S.fx;
+      g.S.fx = [SERX + 5, 40];
+      s.fx = limpaSave(JSON.parse(JSON.stringify(g.S))).fx?.[0] == SERX + 5;
+      g.S.fx = fx;
+      /* o chefe volta em minutos e garante o bom */
+      const a = g.mobs.find((m) => m.t.ser && m.t.boss);
+      a.dead = 0;
+      revive(a);
+      drops.slice().forEach(rmDrop);
+      kill(a);
+      s.chefe =
+        a.dead == ALCE.min * 60 &&
+        drops.some((d) => d.it?.rel) &&
+        drops.filter((d) => d.gem == 'n').length >= 3;
+      drops.slice().forEach(rmDrop);
+      g.S.lvl = 40;
+      calc();
+      g.S.hp = g.D.hp;
+    }
     /* chefe: some por 10 minutos no relógio, mesmo recarregando */
     const v = verme();
     v.dead = 0;
@@ -587,6 +655,12 @@ async function caverna(p) {
       g.S.ve = [];
       g.S.ms = { i: MISSOES.findIndex((q) => q.tipo == 'veio'), n: 0 };
       [g.S.x, g.S.z] = VEIOS[9].t;
+      /* o teste do chefe pode ter derrubado o jogador */
+      g.P.dead = 0;
+      g.S.hp = g.D.hp;
+      for (const m of g.mobs) m.dead = 1e9;
+      while (ZON.length) tiraZona(0);
+      limpaEfeitos();
       clr();
       g.P.act = null;
       anda(MINA.seg - 0.5);
@@ -594,6 +668,17 @@ async function caverna(p) {
       anda(1);
       const n = g.S.ped;
       anda(4);
+      r.veioN = [
+        g.S.ms.n,
+        cedo,
+        n,
+        g.S.ped,
+        VEIOS[9].p.visible,
+        VEIOS[8].p.visible,
+        g.P.dead,
+        S.x,
+        S.z,
+      ].join();
       r.veio =
         !r.veioT &&
         VEIOS.length == VEIO.length &&
@@ -836,6 +921,15 @@ async function caverna(p) {
     g.S.gold = 1e6;
     return r;
   });
+  {
+    const { preso, ...e } = r.serra,
+      mau = Object.keys(e).filter((k) => !e[k]);
+    ok(
+      'serra: tudo alcançável, porta no nível 20, luz, saída e chefe',
+      !preso.length && !mau.length,
+      [...preso, ...mau].join(' | '),
+    );
+  }
   ok('caverna: salas, chefe e portas alcançáveis', r.porta && r.fora && !r.preso.length, r.preso.join(' | '));
   ok('caverna: tudo ataca primeiro e o nível sobe por sala', r.dados);
   ok('caverna: pede nível 20 e a porta leva para dentro', r.nivel && r.entra);
@@ -851,7 +945,7 @@ async function caverna(p) {
   ok('itens únicos: efeito, drop e save', r.unico);
   ok('desmanchar, juntar joia, trocar bônus e página do baú', r.pedaco);
   ok('animal Alfa: força, chance e prêmio', r.alfa);
-  ok('veios de minério: alcançáveis, dão pedaços e voltam', r.veio, r.veioT);
+  ok('veios de minério: alcançáveis, dão pedaços e voltam', r.veio, r.veioT + ' ' + r.veioN);
   ok('livro de caça dá bônus e fica salvo', r.livro);
   ok('reset deixa monstros e prêmios maiores', r.mundo);
   ok('na mão rende mais que no automático', r.mao);
@@ -1226,20 +1320,19 @@ async function bot(p) {
   const ms = await p.evaluate(async () => {
     const r = [];
     await Promise.all(
-      Object.values(TRILHA)
-        .flat()
-        .map(
-          (n) =>
-            new Promise((f) =>
-              baixaMusica(n, (b) => {
-                const x = b && b.getChannelData(0);
-                let m = 0;
-                if (x) for (let i = 0; i < x.length; i += 7) m = Math.max(m, Math.abs(x[i]));
-                if (!b || b.duration < 50 || m < 0.1) r.push(n);
-                f();
-              }),
-            ),
-        ),
+      /* a mesma música pode tocar em mais de um lugar */
+      [...new Set(Object.values(TRILHA).flat())].map(
+        (n) =>
+          new Promise((f) =>
+            baixaMusica(n, (b) => {
+              const x = b && b.getChannelData(0);
+              let m = 0;
+              if (x) for (let i = 0; i < x.length; i += 7) m = Math.max(m, Math.abs(x[i]));
+              if (!b || b.duration < 50 || m < 0.1) r.push(n);
+              f();
+            }),
+          ),
+      ),
     );
     return r;
   });

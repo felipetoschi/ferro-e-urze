@@ -84,8 +84,8 @@ function voaCortes(dt) {
         c.hs.add(m);
         hurt(m, c.mu);
       }
-    /* na caverna a parede segura o corte; na floresta ele passa entre as árvores */
-    if (c.l > 0 && !(naCav(c.x) && blk(c.x, c.z))) continue;
+    /* parede da caverna e crista da serra seguram o corte; entre as árvores ele passa */
+    if (c.l > 0 && !(naCav(c.x) && blk(c.x, c.z)) && !(naSer(c.x) && serD(c.x - SERX, c.z) > -0.5)) continue;
     if (c.m) {
       sc.remove(c.m);
       c.m.material.dispose();

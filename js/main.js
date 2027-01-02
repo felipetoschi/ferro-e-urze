@@ -58,6 +58,8 @@ function start(d) {
   for (const [t, x, z] of SPOT) spawn(t, x, z);
   spawn(8, ...MAMUTE);
   for (const [t, x, z, l] of SPOTC) spawn(t, x + CAVX, z, l);
+  for (const [t, x, z, l] of SPOTS) spawn(t, x + SERX, z, l);
+  spawn(ALCE.m, ALCE.x + SERX, ALCE.z);
   spawn(VERME.m, VERME.x + CAVX, VERME.z);
   arrumaVerme();
   arrumaVeios();

@@ -320,10 +320,16 @@ const cvg = new T.Group(),
 }
 
 /* troca de mundo: luz, neblina e quais bichos entram na cena */
-let emCav = false;
+let emCav = false,
+  onde3 = 0;
 const CEU = {
   f: C(0x9db98a),
   c: C(0x07060a),
+  /* serra */
+  n: C(0x8fa6b8),
+  sn: C(0xffe2c0),
+  gn: C(0x5f7890),
+  gf: hemi.groundColor.clone(),
   hf: hemi.color.clone(),
   hc: C(0xb8b4e0),
   sf: sun.color.clone(),
@@ -331,19 +337,23 @@ const CEU = {
 };
 const LUZ0 = [pl1, pl2].map((l) => ({ p: l.position.clone(), c: l.color.clone(), d: l.distance }));
 function trocaMundo() {
-  const v = (emCav = naCav(S.x));
-  sc.background.copy(v ? CEU.c : CEU.f);
-  sc.fog.color.copy(v ? CEU.c : CEU.f);
+  const l = (onde3 = lado(S.x)),
+    v = (emCav = l == 1),
+    s = l == 2;
+  sc.background.copy(v ? CEU.c : s ? CEU.n : CEU.f);
+  sc.fog.color.copy(v ? CEU.c : s ? CEU.n : CEU.f);
   hemi.color.copy(v ? CEU.hc : CEU.hf);
-  hemi.intensity = v ? 1.05 : 0.85;
-  sun.color.copy(v ? CEU.sc : CEU.sf);
-  sun.intensity = v ? 0.8 : 3;
+  hemi.groundColor.copy(s ? CEU.gn : CEU.gf);
+  hemi.intensity = v ? 1.05 : s ? 0.42 : 0.85;
+  sun.color.copy(v ? CEU.sc : s ? CEU.sn : CEU.sf);
+  sun.intensity = v ? 0.8 : s ? 1.35 : 3;
   sc.environment = v ? envC : envF;
   cvg.visible = v;
-  pol.visible = Qv > 0 && !v;
+  seg.visible = neve.visible = s;
+  pol.visible = Qv > 0 && !l;
   if (!v) {
-    sc.fog.near = 40;
-    sc.fog.far = 82;
+    sc.fog.near = s ? 34 : 40;
+    sc.fog.far = s ? 76 : 82;
     [pl1, pl2].forEach((l, i) => {
       l.position.copy(LUZ0[i].p);
       l.color.copy(LUZ0[i].c);
@@ -351,7 +361,7 @@ function trocaMundo() {
     });
   }
   /* bicho do outro lado sai da cena, para não pesar */
-  for (const m of mobs) naCav(m.hx) == v ? sc.add(m.g) : sc.remove(m.g);
+  for (const m of mobs) lado(m.hx) == l ? sc.add(m.g) : sc.remove(m.g);
 }
 /* quanto mais fundo, mais perto fica o escuro. No Bonito, uma luz segue o jogador e outra a tocha mais próxima */
 function luzCaverna() {

@@ -1,5 +1,6 @@
 /* música de fundo: gravações baixadas uma por vez, só quando vão tocar */
-const lugarMus = () => (naCav(S.x) ? 'caverna' : inTown(S.x, S.z) ? 'vila' : 'floresta');
+const lugarMus = () =>
+  naCav(S.x) ? 'caverna' : naSer(S.x) ? 'serra' : inTown(S.x, S.z) ? 'vila' : 'floresta';
 /* MU: música atual {nome, onde, g volume, o gravação tocando, fim já acabou}. Enquanto baixa, o é null */
 let MU = null,
   volM = null,

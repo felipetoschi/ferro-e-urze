@@ -87,7 +87,7 @@ function autoStep() {
     return;
   }
   if (P.trip == 'back') {
-    if (naCav(P.ax) && !naCav(S.x) && S.lvl < CAVN) {
+    if (desl(P.ax) && !desl(S.x) && S.lvl < CAVN) {
       P.trip = null;
       P.an = false;
       return;
@@ -149,7 +149,14 @@ function autoStep() {
         const e = far(m.x, m.z);
         return !m.dead && e < SK[6].rg && Math.cos(Math.atan2(m.x - S.x, m.z - S.z) - a) > 0.96;
       }).length;
-    if (d > 2.5 && d < SK[5].rg && near(P.tgt.x, P.tgt.z, SK[5].r).length > 1 && ok(5) && cast(5, P.tgt.x, P.tgt.z)) return;
+    if (
+      d > 2.5 &&
+      d < SK[5].rg &&
+      near(P.tgt.x, P.tgt.z, SK[5].r).length > 1 &&
+      ok(5) &&
+      cast(5, P.tgt.x, P.tgt.z)
+    )
+      return;
     if (d < SK[6].rg - 1 && ok(6) && (fila > 1 || P.tgt.t.boss) && cast(6, P.tgt.x, P.tgt.z)) return;
   }
   /* se uma habilidade ainda está recarregando, tenta a próxima */
@@ -200,19 +207,19 @@ function grab() {
     take(d);
   }
 }
-/* t: posição em MOB, -1 vila, -2 porta da caverna */
+/* t: posição em MOB, -1 vila, -2 porta da caverna, -3 da serra */
 function travel(t) {
   const sp = SPOT.find((s) => s[0] == t),
-    l = t == -2 ? CAVN : t < 0 ? 0 : MOB[t].l,
+    l = t < -1 ? CAVN : t < 0 ? 0 : MOB[t].l,
     c = l && preco(l * 15);
-  if (P.dead || S.gold < c || S.lvl < (t == -2 ? l : l - 3)) return;
+  if (P.dead || S.gold < c || S.lvl < (t < -1 ? l : l - 3)) return;
   S.gold -= c;
   clr();
   P.trip = null;
   P.man = false;
   P.act = null;
-  if (t == -2) {
-    [S.x, S.z] = BOCA.s;
+  if (t < -1) {
+    [S.x, S.z] = (t == -2 ? BOCA : PASSO).s;
     P.man = P.auto;
   } else if (t < 0) {
     S.x = 0;

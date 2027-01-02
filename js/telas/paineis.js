@@ -338,23 +338,31 @@ const VP = {
     return [
       'Livro de caça',
       `<p class="lvt">Abates dão estrelas, e cada estrela um bônus para sempre, que o reset não apaga.${tq ? ` <b>Total: ${tot}.</b>` : ''}</p>` +
-        L.slice(0, 9).join('') +
+        L.slice(0, Math.floor(L.length / 2)).join('') +
         '<!--|-->' +
         (tq ? '' : `<p class="lvt">Total: ${tot}.</p>`) +
-        L.slice(9).join(''),
+        L.slice(Math.floor(L.length / 2)).join(''),
     ];
   },
   viajar: () => [
     'Mover',
     `<p><b>${fmt(S.gold)}</b> moedas</p><div class="row"><span>Vila</span><button data-w="-1">Ir de graça</button></div>` +
       MOB.map((m, t) => [m, t])
-        .filter(([m]) => !m.boss && !m.gd && !m.cav)
+        .filter(([m]) => !m.boss && !m.gd && !m.cav && !m.ser)
         .map(
           ([m, t], n) =>
             `<div class="row"><span>${m.n}<br><small class="mut">nível ${m.l}, ${m.ag ? 'ataca primeiro' : 'passivo'}, pede nível ${Math.max(1, m.l - 3)}<br>X ${cx(SPOT.find((s) => s[0] == t)[1])}, Y ${cx(SPOT.find((s) => s[0] == t)[2])}</small></span><button data-w="${t}" ${S.gold < preco(m.l * 15) || S.lvl < m.l - 3 ? 'disabled' : ''}>${preco(m.l * 15)}</button></div>${n == 4 ? '<!--|-->' : ''}`,
         )
         .join('') +
-      `<div class="row"><span>Caverna<br><small class="mut">nível ${CAVN} a ${Math.max(...SPOTC.map((s) => s[3]))}, ataca primeiro, pede nível ${CAVN}<br>X ${cx(BOCA.p[0])}, Y ${cx(BOCA.p[1])}</small></span><button data-w="-2" ${S.gold < preco(CAVN * 15) || S.lvl < CAVN ? 'disabled' : ''}>${preco(CAVN * 15)}</button></div>`,
+      [
+        ['Caverna', SPOTC, BOCA, 'mais joias', -2],
+        ['Serra Nevada', SPOTS, PASSO, 'mais moedas e itens', -3],
+      ]
+        .map(
+          ([n, L, b, d, w]) =>
+            `<div class="row"><span>${n}<br><small class="mut">nível ${CAVN} a ${Math.max(...L.map((s) => s[3]))}, ${d}, pede nível ${CAVN}<br>X ${cx(b.p[0])}, Y ${cx(b.p[1])}</small></span><button data-w="${w}" ${S.gold < preco(CAVN * 15) || S.lvl < CAVN ? 'disabled' : ''}>${preco(CAVN * 15)}</button></div>`,
+        )
+        .join(''),
   ],
   missao: () => {
     const a = missao(),

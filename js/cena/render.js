@@ -52,7 +52,7 @@ function setQ(n) {
   pl1.visible = pl2.visible = beamM.visible = n == 2;
   for (const m of mobs) for (const o of m.g.userData.ms) o.castShadow = n == 2;
   manchas.visible = n < 2;
-  pol.visible = n > 0 && !emCav;
+  pol.visible = n > 0 && !onde3;
   comp = null;
   const pp = n == 2 && T.EffectComposer && T.UnrealBloomPass && ren.capabilities.isWebGL2;
   if (pp) {
@@ -246,7 +246,7 @@ function poeAlfa(m) {
   m.halo.position.y = 0.12;
   m.halo.scale.setScalar(1.7);
   m.g.add(m.halo);
-  if (tm > 2 && naCav(m.hx) == naCav(S.x))
+  if (tm > 2 && lado(m.hx) == lado(S.x))
     log(
       `${nomeMob(m)} apareceu${m.t.cav ? ' na caverna' : ' em ' + onde(m.hx, m.hz)}: mais forte, com prêmio melhor.`,
       UNIC,

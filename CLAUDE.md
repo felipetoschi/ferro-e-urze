@@ -42,6 +42,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/dados/monstros.js` | `MOB`, `ALFA` animal raro, `mhp()`, `mdn()` dano e `CAVF` dureza da caverna |
 | `js/dados/mapa1.js` | `SPOT` um ponto por monstro, do mais fraco (perto) ao mais forte (longe), `MAMUTE` lugar do chefe |
 | `js/dados/caverna.js` | `CAVX` deslocamento, `CAVN` nível, portas `BOCA` e `SAIDA`, salas, `SPOTC` monstros com nível, `VERME` chefe, `TREMOR`, `VEIO` e `MINA` minério, `naCav(x)`, `trecho(z, x)` |
+| `js/dados/serra.js` | `SERX` deslocamento, portas `PASSO` e `DESCE`, `VALE`, `CRISTA`, `GELO`, `SPOTS` monstros com nível, `ALCE` chefe, `naSer(x)`, `lado(x)` (0 floresta, 1 caverna, 2 serra), `PORTAS` |
 | `js/dados/missoes.js` | `MISSOES`, `REFMIS` chance do refino do prêmio, `nivelMissao()`; `cav: 1` é a que dá o cavalo; `tipo` é especial (`ESPECIAL`), sem `m`; `HORDA` |
 | `js/dados/drop.js` | `REFMOB` refino do item que cai, `DROPJ` chance das joias, `PERDE` experiência perdida ao morrer |
 | `js/dados/golpes.js` | `ESP` golpes especiais (campo `es` em `MOB`), veneno, lentidão, fraqueza, `MATILHA`, `ROLA` esquiva |
@@ -57,6 +58,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/cena/motor.js` | renderizador, luz, texturas, materiais, geometria, `bake()` |
 | `js/cena/mapa1.js` | chão, rio, floresta, lagos, vila, pontes |
 | `js/cena/caverna.js` | `cavD()` distância até a parede, relevo com luz pintada, boca na floresta, `trocaMundo()`, `luzCaverna()` |
+| `js/cena/serra.js` | `serD()` distância até a pedra, `serY()` altura, relevo, pinheiros, gelo, `neve` caindo, `OBS` obstáculos, passagem na floresta |
 | `js/cena/personagens.js` | `human()`, cavaleiro `H`, prévia da mochila, `dress()`, `guarda()` armas nas costas, `NPC`, baú |
 | `js/cena/criaturas.js` | `model()` de cada tipo, `QUAD` medidas e `quadrupede()`, `beast()` |
 | `js/cena/itens.js` | `modeloChao()` modelo do item caído no chão |
@@ -70,7 +72,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 | `js/jogo/missoes.js` | `aceitaMissao()`, `contaMissao()` (chamada por `kill()`), `recebeMissao()` |
 | `js/jogo/passo.js` | `step(dt)`, inteligência dos monstros, `invade()` |
 | `js/jogo/automatico.js` | `autoStep()`, compra de poção, `travel()`, `recall()`, `grab()` |
-| `js/jogo/caverna.js` | `portas()`, volta do chefe (`verme()`, `esperaVerme()`, `arrumaVerme()`), nome do trecho |
+| `js/jogo/caverna.js` | `portas()` da caverna e da serra, volta do chefe (`verme()`, `esperaVerme()`, `arrumaVerme()`), nome do trecho |
 | `js/jogo/golpes.js` | `zona({x, z, r, av, m, f})` aviso no chão, `tremor()`, `especial()` golpe do bicho, `aplica()` efeitos ruins, `rolar()` esquiva, `autoEsquiva()` |
 | `js/jogo/saltos.js` | Salto (`passoSalto()`) e Onda de Corte (`P.cortes`, `voaCortes()`) |
 | `js/jogo/veios.js` | `minera(dt)` quebra o veio de quem fica parado ao lado, `arrumaVeios()` |
@@ -106,7 +108,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 
 **Peças que se movem nos modelos** (`userData` de `part()`): `pe` pata 0 a 3 (2 e 3 na frente), `jo` joelho da pata, `cab` cabeça com a inclinação de repouso, `tl` rabo, `sn` gomo de cobra, `y` pata de aranha e escorpião, `as` asa, `pz` pinça, `cd` gomo da cauda, `vm` gomo do verme.
 
-**`MOB`:** `n` nome, `l` nível, `s` tamanho, `k` modelo, `c` cor, `v` variação, `ag` ataca primeiro, `rg` alcance, `sc` cor do tiro, `boss`, `gd` dourado da invasão (1 pequeno, 2 grande), `cav` da caverna, `jo` vezes a chance de Soul e Life, `es` golpe especial (ou lista), `mat` chama a matilha, `su` cura ao morder.
+**`MOB`:** `n` nome, `l` nível, `s` tamanho, `k` modelo, `c` cor, `v` variação, `ag` ataca primeiro, `rg` alcance, `sc` cor do tiro, `boss`, `gd` dourado da invasão (1 pequeno, 2 grande), `cav` da caverna, `ser` da serra, `mo` e `it` vezes as moedas e a chance de item, `jo` vezes a chance de Soul e Life, `es` golpe especial (ou lista), `mat` chama a matilha, `su` cura ao morder.
 
 ## Como o jogo roda
 
@@ -117,7 +119,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - Quem ataca primeiro, e a invasão dourada, só nasce a 50 ou mais do centro. Perto da vila só ficam passivos; o teste confere.
 - `ZOOM` limita a câmera: sempre perto, 3 voltas da roda.
 - `D.run`: sem bota +5 (`BOTA_CORRE`), `veloc()` dá 62,5% (`ANDA`). O cavalo não depende da bota.
-- **Caverna:** mesmo mundo, deslocada 300 no X, com grade própria (`GRC`). `desl(x)` diz o deslocamento; use `onde(x, z)` para escrever um lugar. `path()` para o outro lado leva até a porta. `trocaMundo()` muda luz e neblina e tira da cena os bichos do outro lado.
+- **Caverna:** mesmo mundo, deslocada 300 no X, com grade própria (`GRC`). **Serra:** igual, deslocada −300 (`GRS`), ao ar livre. `desl(x)` diz o deslocamento; use `onde(x, z)` para escrever um lugar. `path()` para o outro lado leva até a porta. `trocaMundo()` muda luz e neblina e tira da cena os bichos do outro lado.
 - Item de monstro vem de +0 a +6 (`REFMOB`). `rndItem(l, rel, true)` é o prêmio de missão, com chances melhores (`REFMIS`).
 - Árvore esconde o jogador, a pedido do dono. Só as paredes da caverna abrem um buraco em volta dele (`fade` em `patch()`).
 - Sem o automático, nada é pego sozinho, nem moeda.
@@ -136,7 +138,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - **Habilidade:** fim de `SK`, efeito em `cast()`, poses em `HABIL`, ícone em `SI` e lugar em `ORDSK` (`hud.js`), botão `#ta .hN` no CSS, chave em `S.au` para o automático.
 - **Painel no celular:** no toque ele cobre a tela toda, e `fitP()` procura a maior letra em que tudo cabe. Deitado (`.bx`), vira três colunas e `inf()` ganha a do meio. Grade de itens tem largura fixa, senão cresce junto.
 - **Painel:** função em `VP` que devolve `[título, html]`. `<!--|-->` separa as duas colunas. Os botões usam `data-*`, tratados no `onclick` de `#pn`.
-- **Mapa 2:** siga o modelo da caverna: outro deslocamento em X, grade própria em `desl()` e `blk()`, portas e `trocaMundo()`.
+- **Outro mapa:** siga o modelo da serra: deslocamento em X, valor novo em `lado()`, grade em `grade()`, entrada em `PORTAS` e luz em `trocaMundo()`. Textura nova em `js/cena` gasta sorteio de `sr()`: guarde e devolva `sd`, senão a floresta muda de lugar.
 
 ## Cuidados
 
@@ -154,9 +156,9 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro. Em celular, o padrão é Médio.
 - Medida em celular, Médio, com monstros na tela: cerca de 540 chamadas e 750 mil triângulos no quadro com sombra. Evite passar disso.
 
-## Situação atual (v2.7)
+## Situação atual (v2.8)
 
-Pronto: 1 classe, 1 mapa (níveis 1 a 19), 10 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, caverna com 4 salas (níveis 20 a 48) e o chefe Verme de Pedra (40), zerar o jogo, atalhos Q/R/T configuráveis, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina, lojas só até o Couro, cavalo por missão, dois toques no celular, sons gravados, 7 músicas gravadas, efeitos e música com controle separado, automático que caça o Mamute e com três opções de pegar itens, golpes especiais com aviso no chão, esquiva (E), 4 estilos de arma, itens únicos, desmanche em joia, troca de bônus de relíquia, baú maior, animais Alfa, veios de minério, Livro de caça, missões especiais, mundo mais forte a cada reset, 6 habilidades, painéis grandes no celular.
+Pronto: 1 classe, 1 mapa (níveis 1 a 19), 10 animais espalhados, chefe Mamute, invasão dourada, cavalo, refino até +11, manto, relíquias, baú, automático livre ou fixo, coordenadas na tela, missões de caça, caverna com 4 salas (níveis 20 a 48) e o chefe Verme de Pedra (40), zerar o jogo, atalhos Q/R/T configuráveis, gráficos em 3 níveis, tela cheia, exportar e importar, controles de toque, loja da Nina, lojas só até o Couro, cavalo por missão, dois toques no celular, sons gravados, 7 músicas gravadas, efeitos e música com controle separado, automático que caça o Mamute e com três opções de pegar itens, golpes especiais com aviso no chão, esquiva (E), 4 estilos de arma, itens únicos, desmanche em joia, troca de bônus de relíquia, baú maior, animais Alfa, veios de minério, Livro de caça, missões especiais, mundo mais forte a cada reset, 6 habilidades, painéis grandes no celular, Serra Nevada (níveis 20 a 48) com o chefe Alce Ancestral.
 
 Pontos em aberto:
 
@@ -169,4 +171,7 @@ Pontos em aberto:
 - Os sons e as músicas não foram ouvidos por quem programou: volume e escolha dependem do dono. As músicas da v2.0, feitas em código, ele achou chatas.
 - Para baixar do OpenGameArt, a sessão precisa usar o ambiente "ferro-e-urze", que libera o site.
 
-Ordem sugerida: equilíbrio, mapa 2, cooperativo para 2 e segunda classe.
+- Caverna ou serra: o ritmo de nível é parecido (2 a 6 min por nível no automático). A caverna paga mais joias, a serra mais moedas e itens.
+- A serra usa as músicas da floresta; falta uma própria.
+
+Ordem sugerida: teste do dono, cooperativo para 2 e segunda classe.

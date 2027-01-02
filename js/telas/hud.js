@@ -55,7 +55,13 @@ function ui() {
   $('xt').textContent = S.lvl >= RESET ? 'Nível máximo: pode resetar' : `Exp ${fmt(S.xp)} / ${fmt(n)}`;
   $('who').textContent = `Cavaleiro, nível ${S.lvl}${S.res ? `, ${S.res} reset${S.res > 1 ? 's' : ''}` : ''}`;
   $('gold').textContent = fmt(S.gold) + ' moedas';
-  $('zone').textContent = inTown(S.x, S.z) ? 'Vila (área segura)' : naCav(S.x) ? textoCaverna() : '';
+  $('zone').textContent = inTown(S.x, S.z)
+    ? 'Vila (área segura)'
+    : naCav(S.x)
+      ? textoCaverna()
+      : naSer(S.x)
+        ? textoSerra()
+        : '';
   $('est').textContent = textoEfeitos();
   const q = missao();
   $('qst').textContent = !q

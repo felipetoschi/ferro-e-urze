@@ -1,23 +1,29 @@
 /* colisão + caminho */
 const N = HALF * 2 + 1,
   GRD = new Uint8Array(N * N),
-  /* a caverna tem a própria grade; desl() é o quanto ela está deslocada no mundo */
+  /* a caverna e a serra têm grade própria; desl() é o quanto estão deslocadas no mundo */
   GRC = new Uint8Array(N * N),
-  desl = (x) => (naCav(x) ? CAVX : 0);
+  GRS = new Uint8Array(N * N),
+  desl = (x) => [0, CAVX, SERX][lado(x)],
+  grade = (x) => [GRD, GRC, GRS][lado(x)];
 const blk = (x, z) => {
   const o = desl(x),
     i = Math.round(x - o) + HALF,
     j = Math.round(z) + HALF;
-  return i < 1 || j < 1 || i > N - 2 || j > N - 2 || (o ? GRC : GRD)[j * N + i];
+  return i < 1 || j < 1 || i > N - 2 || j > N - 2 || grade(x)[j * N + i];
 };
-for (const [x, z, r] of OB)
-  for (let i = -6; i < 7; i++)
-    for (let j = -6; j < 7; j++) {
-      const a = Math.round(x) + i,
-        b = Math.round(z) + j;
-      if (Math.abs(a) <= HALF && Math.abs(b) <= HALF && hy(a - x, b - z) < r + 0.45)
-        GRD[(b + HALF) * N + a + HALF] = 1;
-    }
+for (const [L, G] of [
+  [OB, GRD],
+  [OBS, GRS],
+])
+  for (const [x, z, r] of L)
+    for (let i = -6; i < 7; i++)
+      for (let j = -6; j < 7; j++) {
+        const a = Math.round(x) + i,
+          b = Math.round(z) + j;
+        if (Math.abs(a) <= HALF && Math.abs(b) <= HALF && hy(a - x, b - z) < r + 0.45)
+          G[(b + HALF) * N + a + HALF] = 1;
+      }
 for (let x = -HALF; x <= HALF; x++)
   for (let z = -HALF; z <= HALF; z++) {
     const d = rvD(x, z);
@@ -25,6 +31,8 @@ for (let x = -HALF; x <= HALF; x++)
   }
 for (let x = -HALF; x <= HALF; x++)
   for (let z = -HALF; z <= HALF; z++) if (cavD(x, z) > -0.5) GRC[(z + HALF) * N + x + HALF] = 1;
+for (let x = -HALF; x <= HALF; x++)
+  for (let z = -HALF; z <= HALF; z++) if (serD(x, z) > -0.5) GRS[(z + HALF) * N + x + HALF] = 1;
 const los = (x, z, a, b) => {
   const d = hy(a - x, b - z),
     n = Math.ceil(d * 2);
@@ -36,9 +44,12 @@ const pv = new Int32Array(N * N),
   D8 = [1, -1, N, -N, N + 1, N - 1, -N + 1, -N - 1];
 function path(x, z, a, b) {
   const o = desl(x),
-    gr = o ? GRC : GRD;
-  /* destino do outro lado: vai até a porta */
-  if (desl(a) != o) [a, b] = o ? [SAIDA.p[0] + CAVX, SAIDA.p[1]] : BOCA.p;
+    gr = grade(x);
+  /* destino em outro lugar: vai até a porta; da caverna para a serra, sai primeiro */
+  if (desl(a) != o) {
+    const p = o ? PORTAS[lado(x)].la.p : PORTAS[lado(a)].ca.p;
+    [a, b] = [p[0] + o, p[1]];
+  }
   if (blk(a, b)) {
     let f = null;
     for (let r = 1; r < 7 && !f; r++)

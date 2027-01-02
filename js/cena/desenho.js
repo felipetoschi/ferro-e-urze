@@ -1,7 +1,7 @@
 /* desenho */
 function draw(dt) {
   tm += dt;
-  if (emCav != naCav(S.x)) trocaMundo();
+  if (onde3 != lado(S.x)) trocaMundo();
   animaJogador(dt);
   for (const k in H.mt) {
     const m = H.mt[k],

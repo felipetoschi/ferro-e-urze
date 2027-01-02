@@ -109,6 +109,8 @@ const SOM = {
   bmammoth: { f: ['roar-2', 'roar-3'], v: 0.75, r: 0.75 },
   bbuffalo: { f: ['roar-2', 'roar-3'], v: 0.55, r: 1.05 },
   bgator: { f: ['roar-1', ...nums('hiss-', [1, 2])], v: 0.5, r: 0.7 },
+  bram: { f: nums('pig-', [2, 3, 4]), v: 0.35, r: 1.35 },
+  belk: { f: ['roar-2', 'roar-3'], v: 0.5, r: 1.3 },
   bcentipede: { f: nums('hiss-', [1, 2, 4]), v: 0.5, r: 1.5 },
   bmole: { f: nums('pig-', [2, 3, 4]), v: 0.5, r: 0.6 },
   mina: [

@@ -141,6 +141,12 @@ O dano é o valor antes da sua defesa. Na caverna, vida, dano, exp e moedas são
 | Jacaré-Açu | 19 | 373 | 54 a 82 | 443 | 100 | Ataca primeiro | Perto | X 25, Y 108<br>X 19, Y 100<br>X 11, Y 107<br>X 131, Y 33<br>X 138, Y 39<br>X 145, Y 32<br>X 18, Y 115<br>X 26, Y 102<br>X 130, Y 27<br>X 138, Y 24 |
 | Centopeia de Brasa | 41 a 45 | 2.133 | 248 a 372 | 2.228 | 220 | Ataca primeiro | Perto | Caverna, sala 4 |
 | Toupeira Cega | 45 a 48 | 2.479 | 270 a 405 | 2.660 | 240 | Ataca primeiro | Perto | Caverna, sala 4 |
+| Carneiro da Serra | 20 a 25 | 739 | 71 a 107 | 590 | 207 | Passivo | Perto | Serra, sopé |
+| Lobo Branco | 26 a 31 | 1.065 | 122 a 184 | 950 | 261 | Ataca primeiro | Perto | Serra, sopé |
+| Alce | 32 a 36 | 1.449 | 187 a 280 | 1.397 | 315 | Passivo | Perto | Serra, campo gelado |
+| Leopardo-das-Neves | 38 a 43 | 1.891 | 231 a 347 | 1.930 | 369 | Ataca primeiro | Perto | Serra, garganta |
+| Urso Branco | 45 a 48 | 2.479 | 270 a 405 | 2.660 | 432 | Ataca primeiro | Perto | Serra, topo |
+| Alce Ancestral | 48 | 35.332 | 289 a 434 | 69.370 | 4.900 | Ataca primeiro | Perto | Serra, topo |
 
 - **Lugares:** são 113 monstros espalhados, um em cada ponto. Cada um renasce perto do seu ponto em 9 a 14 segundos. Quanto mais longe da vila, mais fortes. O Mamute Ancestral volta em 90.
 - **Área segura em volta da vila:** quem ataca primeiro, e a invasão dourada, só nasce do meio do mapa para a borda, a 50 ou mais do centro. Perto da vila só há animais passivos.
@@ -167,8 +173,14 @@ Cada bicho luta do seu jeito. O golpe especial sempre avisa antes: o chão fica 
 | Jacaré-Açu | rabada | gira o rabo e derruba quem está em volta | 0,85 s | × 1,5 |
 | Centopeia de Brasa | rastro de brasa | corre em linha reta e queima por 4 s, como veneno | 0,8 s | × 1,4 |
 | Toupeira Cega | toca | entra na terra e sai embaixo de você | 1,1 s | × 1,7 |
+| Carneiro da Serra | avanço | corre em linha reta | 0,85 s | × 1,7 |
+| Alce | estouro | corre de longe em linha reta e derruba | 0,9 s | × 1,7 |
+| Leopardo-das-Neves | bote | salta de longe | 0,75 s | × 1,6 |
+| Urso Branco | pisão gelado | gela o chão em volta e deixa lento por 3 s | 1 s | × 1,5 |
+| Alce Ancestral | nevasca | gela o lugar onde você está e deixa lento por 3 s | 1,2 s | × 1,5 |
+| Alce Ancestral | investida | corre em linha reta e derruba | 1,1 s | × 1,5 |
 
-- **Cobra Verde:** o cuspe envenena por 3 segundos. **Morcego Gigante:** recupera 6% da vida quando morde. **Lobo Cinzento:** quando entra em luta, uiva e chama os lobos a até 24 de distância.
+- **Cobra Verde:** o cuspe envenena por 3 segundos. **Morcego Gigante:** recupera 6% da vida quando morde. **Lobo Cinzento e Lobo Branco:** quando um entra em luta, uiva e chama os outros a até 24 de distância.
 - **Veneno:** tira 2,5% da vida máxima por segundo, mas nunca mata. **Teia:** metade da velocidade; esquivar solta. **Enfraquecido:** −25% de dano. **Derrubado:** não anda nem ataca. O efeito ativo aparece no canto de cima.
 
 **Animal Alfa:** cada vez que um bicho comum renasce, há 2% de chance de vir Alfa: maior, com anel dourado no chão, 8 vezes a vida e 1,6 vez o dano. O lugar dele aparece nas mensagens. Dá 10 vezes a experiência, 8 vezes as moedas, 1 item com refino de missão (35% de chance de relíquia) e 1 joia. O automático só procura um Alfa de nível menor que o seu.
@@ -234,6 +246,7 @@ O machado tira metade do dano de quem está colado ao alvo; a lança, 60% de que
 | Presa do Ancestral | Lança de Ferro | Mamute Ancestral | 10% | 10% de chance de atordoar o monstro por 1,5 s (menos chefes) |
 | Couraça do Verme | Peitoral | Verme de Pedra | 15% | Golpes com aviso no chão tiram 30% menos |
 | Anel do Urso Dourado | Anel | Urso Dourado | 12% | +15% de experiência |
+| Elmo da Galhada | Elmo | Alce Ancestral | 15% | +20% de moedas |
 
 **Valores sem refino**
 
@@ -556,6 +569,12 @@ O **Bento, o caçador**, fica na vila, a oeste do braseiro, ao lado do quadro de
 | Jacaré-Açu | 20 | 16 | 4.800 | 4× Soul, 2× Life, 1× Chaos |
 | Centopeia de Brasa | 20 | 40 | 15.000 | 5× Soul, 4× Life, 2× Chaos |
 | Toupeira Cega | 20 | 44 | 20.000 | 6× Soul, 4× Life, 3× Chaos |
+| Carneiro da Serra | 20 | 20 | 9.000 | 3× Bless, 3× Soul, 1× Life |
+| Lobo Branco | 20 | 25 | 12.000 | 3× Bless, 4× Soul, 1× Life, 1× Chaos |
+| Alce | 20 | 31 | 16.000 | 4× Soul, 2× Life, 2× Chaos |
+| Leopardo-das-Neves | 20 | 37 | 22.000 | 5× Soul, 3× Life, 2× Chaos |
+| Urso Branco | 20 | 44 | 30.000 | 6× Soul, 3× Life, 3× Chaos |
+| Alce Ancestral | 1 | 45 | 30.000 | 5× Soul, 4× Life, 4× Chaos |
 
 **Especiais:**
 
@@ -576,7 +595,7 @@ Toda missão, menos a do cavalo, dá também um item, sempre do melhor material 
 | --- | --- | --- | --- | --- | --- | --- |
 | 25% | 20% | 17% | 14% | 11% | 8% | 5% |
 
-O painel do Bento tem quatro abas: Floresta, Floresta 11+, Caverna e Especiais.
+O painel do Bento tem cinco abas: Floresta, 11+ (floresta do nível 11 em diante), Caverna, Serra e Especiais.
 
 ## 15. Caverna
 
@@ -597,3 +616,20 @@ A entrada fica na borda norte, em X 98, Y 6, e pede nível 20. Pise na boca para
 - **Sala 4:** fica a leste da sala 3, sem passar pelo chefe.
 - **Veios de minério:** são 10, rente às paredes, com pepitas douradas. Fique parado ao lado por 2,4 segundos, sem monstro bravo por perto, para quebrar. Cada um dá cerca de 3, 5, 7 ou 11 pedaços (salas 1, 2, 3 e 4), com 12% de chance de uma joia, e volta em 5 minutos. O automático não quebra veio.
 - Morrer na caverna leva de volta à vila.
+
+## 16. Serra Nevada
+
+Outro caminho do nível 20 ao 50, ao ar livre. A entrada fica no fim da estrada do oeste, em X 5, Y 81, e pede nível 20. O **Mover (M)** leva até a porta.
+
+| Trecho | Monstro | Nível | Quantos | Ataca primeiro |
+| --- | --- | --- | --- | --- |
+| Sopé | Carneiro da Serra | 20 a 25 | 12 | Não |
+| Sopé | Lobo Branco | 26 a 31 | 9 | Sim |
+| Campo Gelado | Alce | 32 a 36 | 7 | Não |
+| Garganta | Leopardo-das-Neves | 38 a 43 | 11 | Sim |
+| Topo | Urso Branco | 45 a 48 | 7 | Sim |
+| Topo | Alce Ancestral | 48 | 1 | Sim |
+
+- **Caverna ou serra:** vida e dano seguem a mesma conta da caverna. A serra dá 1,8 vez as moedas e 1,6 vez a chance de item; a caverna dá até 4 vezes a chance de Soul e Life e tem os veios.
+- **Lagos gelados:** dá para andar por cima.
+- **Alce Ancestral:** marca o chão onde você está e gela, deixando lento por 3 segundos; de longe, corre em linha reta. Solta Titânio e relíquia garantidos, 3 Chaos e, às vezes, o Elmo da Galhada. Volta 5 minutos depois. O automático procura por ele do nível 45 em diante.

@@ -21,6 +21,13 @@ const MISSOES = [
   { m: 16, q: 20, o: 4800, g: { r: 4, s: 2, n: 1 } },
   { m: 17, q: 20, o: 15000, g: { r: 5, s: 4, n: 2 } },
   { m: 18, q: 20, o: 20000, g: { r: 6, s: 4, n: 3 } },
+  /* serra */
+  { m: 19, q: 20, o: 9000, g: { t: 3, r: 3, s: 1 } },
+  { m: 20, q: 20, o: 12000, g: { t: 3, r: 4, s: 1, n: 1 } },
+  { m: 21, q: 20, o: 16000, g: { r: 4, s: 2, n: 2 } },
+  { m: 22, q: 20, o: 22000, g: { r: 5, s: 3, n: 2 } },
+  { m: 23, q: 20, o: 30000, g: { r: 6, s: 3, n: 3 } },
+  { m: 24, q: 1, o: 30000, g: { r: 5, s: 4, n: 4 } },
   /* especiais: tipo diz o que fazer, sem bicho certo; o item do prêmio segue o nível do jogador */
   { tipo: 'caixa', q: 3, o: 900, g: { t: 2, r: 1 }, l: 3 },
   { tipo: 'alfa', q: 1, o: 2500, g: { t: 2, r: 2, s: 1 }, l: 5 },
@@ -41,4 +48,4 @@ const tituloMissao = (q) => (q.tipo ? ESPECIAL[q.tipo][0] : `${MOB[q.m].n}: abat
 const REPETE = [{ t: 1 }, { t: 1, r: 1, n: 1 }];
 /* chance de cada refino do item da missão, do +0 ao +6 (soma 1) */
 const REFMIS = [0.25, 0.2, 0.17, 0.14, 0.11, 0.08, 0.05];
-const nivelMissao = (q) => q.l || Math.max(MOB[q.m].cav ? CAVN : 1, MOB[q.m].l - 3);
+const nivelMissao = (q) => q.l || Math.max(MOB[q.m].cav || MOB[q.m].ser ? CAVN : 1, MOB[q.m].l - 3);

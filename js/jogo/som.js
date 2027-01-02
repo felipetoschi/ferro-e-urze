@@ -147,7 +147,7 @@ function sonsMundo(dt) {
   if ((tAmb -= dt) < 0) {
     tAmb = cav ? 4 + R() * 6 : 7 + R() * 10;
     const a = R() * 6.28;
-    toca(cav ? 'gota' : 'passaro', { x: S.x + Math.cos(a) * 8, z: S.z + Math.sin(a) * 8 });
+    if (!naSer(S.x)) toca(cav ? 'gota' : 'passaro', { x: S.x + Math.cos(a) * 8, z: S.z + Math.sin(a) * 8 });
   }
   if (!cav && !vila && (tUivo -= dt) < 0) {
     tUivo = 50 + R() * 70;

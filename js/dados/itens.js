@@ -60,6 +60,7 @@ const UNICO = {
     d: 'Golpes com aviso no chão tiram 30% menos',
   },
   urso: { n: 'Anel do Urso Dourado', s: 'anel', t: 3, m: 10, p: 0.12, d: '+15% de experiência' },
+  galhada: { n: 'Elmo da Galhada', s: 'elmo', t: 4, m: 24, p: 0.15, d: '+20% de moedas' },
 };
 const UNIC = '#ffb35a';
 const PECAS = ['elmo', 'peito', 'calca', 'luvas', 'botas'];

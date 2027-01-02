@@ -1422,3 +1422,7 @@ button.on {
     bottom: 194px;
   }
 }
+/* Livro no celular em pé: 25 bichos em uma coluna */
+.tq:not(.bx) .lvr {
+  height: 33px;
+}

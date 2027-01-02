@@ -2,7 +2,7 @@
 function kill(m) {
   if (m.t.boss && m.t.cav) S.cb = Date.now() + VERME.min * 6e4;
   /* os do começo voltam mais depressa */
-  m.dead = m.t.boss ? 90 : (m.t.l < 6 ? 5 : 9) + R() * 5;
+  m.dead = m.t.boss ? (m.t.ser ? ALCE.min * 60 : 90) : (m.t.l < 6 ? 5 : 9) + R() * 5;
   m.dt = 0;
   S.kills++;
   contaMissao(m);
@@ -20,11 +20,15 @@ function kill(m) {
   if (R() < 0.55 || b || m.alfa)
     drop(m.x, m.z, {
       gold: Math.floor(
-        (5 + l * 5) * (0.7 + R() * 0.6) * (b ? 20 : m.el ? 6 : m.alfa ? ALFA.ouro : 1) * D.gold,
+        (5 + l * 5) *
+          (0.7 + R() * 0.6) *
+          (b ? 20 : m.el ? 6 : m.alfa ? ALFA.ouro : 1) *
+          (m.t.mo || 1) *
+          D.gold,
       ),
     });
   const pr = mundo('premio');
-  if (R() < (m.el ? 0.7 : 0.12 * pr) || S.kills == 3)
+  if (R() < (m.el ? 0.7 : 0.12 * pr * (m.t.it || 1)) || S.kills == 3)
     drop(m.x, m.z, { it: rndItem(l, R() < (m.el ? 0.2 : 0.025) * pr) });
   if (R() < 0.07) {
     const t = l < 7 ? 0 : l < 14 ? 1 : 2;
@@ -40,8 +44,8 @@ function kill(m) {
   if (m.alfa) {
     drop(m.x, m.z, { it: rndItem(l, R() < ALFA.rel, true) });
     drop(m.x, m.z, {
-      gem: (m.t.cav ? 'trsn' : l < 5 ? 't' : l < 10 ? 'tr' : 'trs')[
-        ri(0, m.t.cav ? 3 : l < 5 ? 0 : l < 10 ? 1 : 2)
+      gem: (l >= CAVN ? 'trsn' : l < 5 ? 't' : l < 10 ? 'tr' : 'trs')[
+        ri(0, l >= CAVN ? 3 : l < 5 ? 0 : l < 10 ? 1 : 2)
       ],
     });
     big('Derrotou: ' + nomeMob(m) + '!');
@@ -54,8 +58,8 @@ function kill(m) {
       log('Caiu um item único: ' + nm(it) + '!', UNIC);
     }
   if (b) {
-    /* o chefe da caverna garante o melhor material e mais 2 joias de Chaos */
-    const c = m.t.cav;
+    /* os chefes da caverna e da serra garantem o melhor material e mais 2 joias de Chaos */
+    const c = m.t.cav || m.t.ser;
     drop(m.x, m.z, { it: rndItem(c ? l : 20, true, false, c) });
     drop(m.x, m.z, { it: rndItem(l, false, false, c) });
     for (const g of c ? 'trnsnn' : 'trns') drop(m.x, m.z, { gem: g });
@@ -247,7 +251,7 @@ function fere(d) {
 }
 /* coordenada que aparece na tela, e o texto de um lugar */
 const cx = (v) => Math.round(v - desl(v) + HALF),
-  onde = (x, z) => 'X ' + cx(x) + ', Y ' + cx(z) + (naCav(x) ? ' da caverna' : ''),
+  onde = (x, z) => 'X ' + cx(x) + ', Y ' + cx(z) + ['', ' da caverna', ' da serra'][lado(x)],
   KD = {},
   JOY = { x: 0, y: 0 },
   wk = () => KD.w || KD.a || KD.s || KD.d || JOY.x || JOY.y;
@@ -318,8 +322,8 @@ function wasd(dt) {
   return true;
 }
 const anchor = () => {
-  /* depois de um reset, a posição dentro da caverna espera o nível voltar */
-  if (!S.au.fix || !S.fx || (naCav(S.fx[0]) && S.lvl < CAVN)) return false;
+  /* depois de um reset, a posição na caverna ou na serra espera o nível voltar */
+  if (!S.au.fix || !S.fx || (desl(S.fx[0]) && S.lvl < CAVN)) return false;
   [P.ax, P.az] = S.fx;
   P.an = true;
   return true;
