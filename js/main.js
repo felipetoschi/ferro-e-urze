@@ -70,7 +70,9 @@ function start(d) {
   upd();
   $('load').remove();
   if (nw) {
-    log('Ande com WASD ou clicando no chão. Segure Shift ou clique no monstro para atacar.');
+    log(
+      'Botão esquerdo: andar, selecionar e pegar. Botão direito: atacar. Também dá para andar com WASD e usar as habilidades com 1 a 6.',
+    );
     log(
       'As aranhas ficam em volta da vila. Quanto mais longe, mais fortes os animais. Lobos, onças, leões e ursos atacam primeiro.',
     );
@@ -81,7 +83,8 @@ function start(d) {
   const loop = (n) => {
     const dt = cl((n - l) / 1000, 0, 0.05);
     l = n;
-    if (rh && !P.tgt) cast(S.sk, ...ground(...mouse));
+    /* botão direito preso: acabou um, ataca o próximo */
+    if (rh && !P.tgt) ataca();
     if (hold >= 0 && (hold += dt) > 0.22) {
       hold = 0.08;
       order(...mouse, false);

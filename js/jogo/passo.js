@@ -117,10 +117,7 @@ function step(dt) {
         const m = P.tgt,
           d = hy(m.x - S.x, m.z - S.z);
         if (m.dead) P.tgt = null;
-        else if (P.useSk && d < SK[P.useSk].rg && cast(P.useSk, m.x, m.z)) {
-          go = false;
-          if (!rh) P.useSk = 0;
-        } else if (d < 1.7 + D.alc + m.t.s * 0.6) {
+        else if (d < 1.7 + D.alc + m.t.s * 0.6) {
           go = false;
           P.path = [];
           P.rot = turn(P.rot, Math.atan2(m.x - S.x, m.z - S.z), 0.5);
@@ -305,6 +302,7 @@ function step(dt) {
       sc.remove(m.g);
       mobs.splice(i, 1);
       if (P.tgt == m) P.tgt = null;
+      if (P.sel == m) P.sel = null;
       if (hov == m) hov = null;
     }
   }

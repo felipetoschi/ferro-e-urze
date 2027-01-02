@@ -8,6 +8,7 @@ function kill(m) {
   contaMissao(m);
   contaLivro(m);
   if (P.tgt == m) P.tgt = null;
+  if (P.sel == m) P.sel = null;
   const l = m.t.l,
     jo = m.t.jo || 1,
     b = m.t.boss || m.t.gd == 2,
@@ -151,7 +152,9 @@ function cast(i, ax, az) {
   P.cd[i] = recarga(i);
   if (ax == null) {
     const t =
-      P.tgt || near(S.x, S.z, 7).sort((a, b) => hy(a.x - S.x, a.z - S.z) - hy(b.x - S.x, b.z - S.z))[0];
+      P.tgt ||
+      (P.sel && hy(P.sel.x - S.x, P.sel.z - S.z) < 12 ? P.sel : null) ||
+      near(S.x, S.z, 7).sort((a, b) => hy(a.x - S.x, a.z - S.z) - hy(b.x - S.x, b.z - S.z))[0];
     if (t) {
       ax = t.x;
       az = t.z;
@@ -346,7 +349,6 @@ const man = () => {
   }
 };
 const clr = () => {
-  P.useSk = 0;
   P.path = [];
   P.tgt = P.npc = P.pick = null;
 };

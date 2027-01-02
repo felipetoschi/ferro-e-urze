@@ -48,7 +48,7 @@ SB.forEach(
       b.dataset.rl
         ? rolar()
         : b.dataset.k
-          ? S.lvl >= SK[b.dataset.k].lv && ((S.sk = +b.dataset.k), cast(S.sk))
+          ? S.lvl >= SK[b.dataset.k].lv && cast(+b.dataset.k)
           : usaAtalho(+b.dataset.sl)),
 );
 function ui() {
@@ -82,7 +82,6 @@ function ui() {
       /* sem disabled: botão desligado não recebe o mouse, e a dica não abriria */
       b.classList.toggle('off', S.lvl < k.lv);
       b.setAttribute('aria-disabled', S.lvl < k.lv);
-      b.classList.toggle('pick', S.sk == n);
       b.lastChild.style.height = (P.cd[n] / k.cd) * 100 + '%';
     } else if (b.dataset.sl) pintaAtalho(b, +b.dataset.sl);
     else b.lastChild.style.height = (P.rol / ROLA.cd) * 100 + '%';
@@ -109,7 +108,7 @@ function ui() {
   if ((pan == 'bau' || emLoja() || pan == 'forja' || pan == 'missao') && !inTown(S.x, S.z)) open(pan);
   $('bA').classList.toggle('on', P.auto);
   uiToque();
-  const m = P.tgt || hov;
+  const m = P.tgt || P.sel || hov;
   $('tg').hidden = !m || m.dead;
   if (m) {
     $('tn').textContent = nomeMob(m) + ', nível ' + m.t.l;

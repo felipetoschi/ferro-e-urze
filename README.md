@@ -8,9 +8,9 @@ Abra o `index.html` no navegador. Precisa de internet, porque o Three.js e as fo
 
 | Tecla | Ação |
 | --- | --- |
-| WASD ou clique | Andar |
-| Shift (segurar) ou clique no monstro | Atacar |
-| 1 a 6, botão direito | Habilidades |
+| WASD ou botão esquerdo | Andar; o esquerdo também seleciona monstro, pega item e fala com morador |
+| Botão direito ou Shift (segurar) | Atacar com o golpe comum |
+| 1 a 6 | Habilidades |
 | Q, R, T | Atalhos da barra (cura, mana e pergaminho, ou o que você puser) |
 | Espaço | Pegar item |
 | E | Esquivar (rolamento) |

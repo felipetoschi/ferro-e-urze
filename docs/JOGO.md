@@ -30,10 +30,11 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 
 | Tecla | Ação |
 | --- | --- |
-| WASD ou clique | Andar |
-| Shift (segurar) ou clique no monstro | Atacar |
-| 1 a 6 | Escolher e usar habilidade |
-| Botão direito | Usar a habilidade escolhida |
+| WASD | Andar |
+| Botão esquerdo | Andar, selecionar monstro (sem atacar), pegar item e falar com morador |
+| Botão direito | Golpe comum no monstro sob o mouse; sem ele, no selecionado; sem nenhum, no mais perto. Segurando, passa para o próximo |
+| Shift (segurar) | Atacar o mais perto |
+| 1 a 6 | Usar habilidade, na direção do monstro selecionado ou do mouse |
 | Q / R / T | Atalhos da barra: cura / mana / Pergaminho de Retorno, conforme entram na mochila |
 | Espaço | Pegar o item mais próximo, até 16 de distância |
 | Dois toques no item (celular) | O mesmo que o botão direito: equipa, usa, vende ou guarda, conforme o painel |
@@ -44,7 +45,7 @@ RPG de ação 3D para um jogador, com câmera de cima, no navegador. Um cavaleir
 | M / N / B / F | Mover para uma área / efeitos sonoros / música / tela cheia |
 | Roda do mouse | Zoom, sempre perto: 3 voltas do mais perto ao limite |
 
-**No celular:** analógico à esquerda e botões à direita (atacar, 6 habilidades, esquivar, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
+**No celular:** tocar no monstro ataca, e segurar o dedo em uma habilidade mostra o que ela faz. Analógico à esquerda e botões à direita (atacar, 6 habilidades, esquivar, poções, pegar e voltar à vila). O menu fica no botão Menu. Liga sozinho em tela de toque e pode ser trocado em Ajustes. Girar e Tela cheia ficam no topo.
 
 O ponteiro é uma manopla de ferro. Ele vira uma mão sobre um item caído e uma flecha-lâmina sobre um monstro. Passar o mouse em item, joia, produto da loja, poção da barra ou item caído mostra as informações, com o preço ou o valor de venda.
 

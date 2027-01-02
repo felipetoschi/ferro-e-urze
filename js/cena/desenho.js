@@ -1,4 +1,10 @@
 /* desenho */
+const anelSel = new T.Mesh(
+  new T.RingGeometry(0.86, 1, 40).rotateX(-1.571),
+  new T.MeshBasicMaterial({ color: C(0xff5a3a), transparent: true, opacity: 0.9, depthWrite: false }),
+);
+anelSel.visible = false;
+sc.add(anelSel);
 function draw(dt) {
   tm += dt;
   if (onde3 != lado(S.x)) trocaMundo();
@@ -16,6 +22,14 @@ function draw(dt) {
     spark(x, y, z, GLOW(S.eq.arma.l)[0], 1);
   }
   for (const m of mobs) animaMonstro(m, dt);
+  /* anel no bicho selecionado; longe demais, solta */
+  const e = P.sel;
+  if (e && (e.dead || hy(e.x - S.x, e.z - S.z) > 30)) P.sel = null;
+  anelSel.visible = !!P.sel;
+  if (P.sel) {
+    anelSel.position.set(e.x, 0.09, e.z);
+    anelSel.scale.setScalar(0.7 + tamanho(e) * 0.85 + Math.sin(tm * 5) * 0.05);
+  }
   lid.rotation.x += ((pan == 'bau' ? -1.25 : 0) - lid.rotation.x) * Math.min(1, dt * 7);
   for (const n of NPC) {
     if (!n.h) continue;

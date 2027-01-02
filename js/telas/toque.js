@@ -31,19 +31,20 @@ const soltaAtk = () => {
 };
 TB.forEach((el, n) => {
   const b = BT_TOQUE[n];
-  let rep = 0;
+  let rep = 0,
+    seg = 0;
   const faz = () => {
     if (b.c == 'atk') KD.shift = true;
     else if (b.c == 'rol') rolar();
-    else if (b.k) {
-      S.sk = b.k;
-      cast(b.k);
-    } else if (b.c == 'peg') grab();
+    else if (b.k) cast(b.k);
+    else if (b.c == 'peg') grab();
     else usaAtalho(b.sl);
   };
   const solta = () => {
     clearInterval(rep);
+    clearTimeout(seg);
     rep = 0;
+    tip.style.display = 'none';
     el.classList.remove('ap');
     if (b.c == 'atk') soltaAtk();
   };
@@ -53,6 +54,14 @@ TB.forEach((el, n) => {
     el.classList.add('ap');
     faz();
     clearInterval(rep);
+    /* dedo parado no botão: mostra a ficha da habilidade, no alto, longe do dedo */
+    if (b.k || b.c == 'rol')
+      seg = setTimeout(() => {
+        tip.innerHTML = (b.k ? detSK(b.k) : detRL()) + '</div>';
+        tip.style.display = 'block';
+        tip.style.left = (innerWidth - tip.offsetWidth) / 2 + 'px';
+        tip.style.top = '8px';
+      }, 500);
     if (b.c != 'atk' && !(b.sl >= 0 && atalho(b.sl)?.s != 'poh' && atalho(b.sl)?.s != 'pom'))
       rep = setInterval(faz, 180);
   };

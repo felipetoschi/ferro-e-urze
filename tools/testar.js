@@ -1248,6 +1248,62 @@ async function bot(p) {
     }).every(Boolean);
   });
   ok('mouse em morador ou baú mostra a mão', cur);
+  /* mouse de verdade: esquerdo só seleciona, direito dá o golpe comum e nunca habilidade */
+  {
+    const r = {},
+      lugar = await p.evaluate(() => {
+        const g = __g,
+          [a, b] = g.mobs.filter((m) => m.t.n == 'Javali');
+        if (g.P.auto) g.setAuto();
+        for (const m of g.mobs) m.dead = 1e9;
+        [g.S.x, g.S.z] = [30, 34];
+        g.P.dead = 0;
+        g.S.lvl = 45;
+        calc();
+        g.S.hp = g.D.hp;
+        g.S.mp = g.D.mp;
+        clr();
+        P.act = null;
+        drops.slice().forEach(rmDrop);
+        [a, b].forEach((m, i) => {
+          revive(m, false);
+          Object.assign(m, { x: 32 + i * 2, z: 35 - i * 3, hx: 32, hz: 35, to: 1e9, hp: 1e6, max: 1e6 });
+        });
+        window.alv = [a, b];
+        for (let i = 0; i < 60; i++) draw(0.05);
+        return [a, b].map((m) => scr(m.x, m.t.s * 1.1, m.z).slice(0, 2));
+      });
+    const ve = () =>
+      p.evaluate(() =>
+        [
+          alv.indexOf(P.sel),
+          alv.indexOf(P.tgt),
+          P.act ? P.act.k : -1,
+          P.path.length,
+          S.mp >= D.mp - 1,
+        ].join(),
+      );
+    await p.mouse.click(...lugar[0]);
+    await p.waitForTimeout(400);
+    r.seleciona = (await ve()) == '0,-1,-1,0,true' && (await p.evaluate(() => alv[0].hp == 1e6));
+    await p.mouse.move(640, 200);
+    await p.mouse.down({ button: 'right' });
+    r.selecionado = (await ve()).startsWith('0,0');
+    await p.waitForFunction(() => alv[0].hp < 1e6, null, { timeout: 15000 }).catch(() => (r.bate = false));
+    await p.evaluate(() => kill(alv[0]));
+    await p.waitForFunction(() => P.tgt == alv[1], null, { timeout: 5000 }).catch(() => (r.proximo = false));
+    await p.mouse.up({ button: 'right' });
+    r.semMana = await p.evaluate(() => S.mp >= D.mp - 1);
+    const mau = Object.keys(r).filter((k) => !r[k]);
+    ok('mouse: esquerdo seleciona sem atacar, direito dá o golpe comum', !mau.length, mau.join());
+    await p.evaluate(() => {
+      clr();
+      P.sel = null;
+      for (const m of mobs) m.dead = 1e9;
+      drops.slice().forEach(rmDrop);
+      big('');
+    });
+  }
   await p.mouse.click(5, 300);
   await p.waitForFunction(
     () =>

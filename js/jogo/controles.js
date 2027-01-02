@@ -27,21 +27,59 @@ const pickAt = (x, y, ls, r) => {
   return b;
 };
 const cv = $('c');
+const bichoEm = (x, y, r = 36) =>
+  pickAt(
+    x,
+    y,
+    mobs.filter((m) => m.g.visible),
+    r,
+  );
+/* botão direito, golpe comum: no bicho sob o mouse, senão no selecionado, senão no mais perto */
+function ataca() {
+  if (P.dead) return;
+  const d = (m) => hy(m.x - S.x, m.z - S.z),
+    m =
+      bichoEm(...mouse) ||
+      P.sel ||
+      near(S.x, S.z, 9)
+        .filter((m) => !(m.nt > tm))
+        .sort((a, b) => d(a) - d(b))[0];
+  if (!m) return;
+  man();
+  clr();
+  P.tgt = P.sel = m;
+}
+/* mouse: esquerdo anda, seleciona e pega; direito ataca. Um funciona com o outro apertado */
+let bot = 0;
+function botoes(e) {
+  const novo = e.buttons & ~bot,
+    solto = bot & ~e.buttons;
+  bot = e.buttons;
+  if (solto & 1) hold = -1;
+  if (solto & 2) rh = false;
+  if (novo & 2) {
+    rh = true;
+    ataca();
+  }
+  if (novo & 1) {
+    hold = 0;
+    order(...mouse, true);
+  }
+}
+/* primeiro toque ou clique: no celular, tocar no bicho ataca */
 function order(x, y, first) {
   if (P.dead) return;
   man();
   if (first) {
     clr();
     const r = ptr == 'touch' ? 46 : 36;
-    if (
-      (P.tgt = pickAt(
-        x,
-        y,
-        mobs.filter((m) => m.g.visible),
-        r,
-      ))
-    )
+    const m = bichoEm(x, y, r);
+    if (m) {
+      P.sel = m;
+      if (ptr == 'touch') P.tgt = m;
+      else hold = -1;
       return;
+    }
     if ((P.pick = dropAt(x, y))) return;
     if ((P.npc = pickAt(x, y, NPC, 46))) return;
   }
@@ -62,26 +100,13 @@ cv.onpointerdown = (e) => {
     pin = 0;
     return;
   }
-  if (e.button == 2) {
-    rh = true;
-    const m = pickAt(
-      ...mouse,
-      mobs.filter((m) => m.g.visible),
-      36,
-    );
-    if (m) {
-      man();
-      clr();
-      P.tgt = m;
-      P.useSk = S.sk;
-    } else cast(S.sk, ...ground(...mouse));
-    return;
-  }
+  if (ptr == 'mouse') return botoes(e);
   hold = 0;
   order(...mouse, true);
 };
 cv.onpointermove = (e) => {
   mouse = [e.clientX, e.clientY];
+  if (e.pointerType == 'mouse') botoes(e);
   if (pts.has(e.pointerId)) pts.set(e.pointerId, mouse);
   if (pts.size == 2) {
     const [a, b] = [...pts.values()],
@@ -95,6 +120,7 @@ cv.onpointerup = cv.onpointercancel = (e) => {
   pts.delete(e.pointerId);
   hold = -1;
   rh = false;
+  bot = 0;
 };
 cv.addEventListener(
   'wheel',
@@ -110,7 +136,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const k = /^Digit[1-4]$/.test(e.code) ? e.code[5] : e.key.toLowerCase();
+  const k = /^Digit[1-6]$/.test(e.code) ? e.code[5] : e.key.toLowerCase();
   if (k == 'shift') {
     KD.shift = true;
     return;
@@ -126,9 +152,8 @@ addEventListener('keydown', (e) => {
   if (k == 'q' || k == 'r') return usaAtalho(k == 'q' ? 0 : 1);
   if (e.repeat) return;
   if (k >= '1' && k <= '6') {
-    S.sk = +k;
-    ui();
-    cast(+k, ...(P.tgt ? [P.tgt.x, P.tgt.z] : ground(...mouse)));
+    const m = P.tgt || P.sel;
+    cast(+k, ...(m && hy(m.x - S.x, m.z - S.z) < 12 ? [m.x, m.z] : ground(...mouse)));
   } else if (k == 't') usaAtalho(2);
   else if (k == 'e') rolar();
   else if (k == 'h') montar();
@@ -145,6 +170,7 @@ addEventListener('keydown', (e) => {
   else if (k == 'escape') {
     if (!$('sv').hidden) $('sv').hidden = true;
     else if (pan) open(pan);
+    else P.sel = null;
   }
 });
 addEventListener('keyup', (e) => {
@@ -158,6 +184,9 @@ addEventListener('keyup', (e) => {
 });
 addEventListener('blur', () => {
   for (const k in KD) KD[k] = false;
+  rh = false;
+  bot = 0;
+  hold = -1;
 });
 $('bC').onclick = () => open('ficha');
 $('bV').onclick = () => open('mochila');

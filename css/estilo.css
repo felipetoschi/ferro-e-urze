@@ -381,10 +381,6 @@ h2 {
 #xp {
   background: repeating-linear-gradient(90deg, #1c101d 0 9.7%, #6b4a68 9.7% 10%);
 }
-#sk button.pick {
-  border-color: var(--ac);
-  box-shadow: inset 0 0 0 1px var(--ac);
-}
 #eq {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -617,12 +613,6 @@ button.on {
   left: 4px;
   top: 1px;
   font-size: 13px;
-}
-#sk button.pick {
-  border-color: #ffd98a;
-  box-shadow:
-    0 0 10px #ffb54a88,
-    inset 0 0 0 1px #ffd98a;
 }
 .det {
   background: #45342a;
