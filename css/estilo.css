@@ -660,22 +660,8 @@ button.on {
   height: 66px;
   overflow: hidden;
 }
-#xy {
-  position: fixed;
-  right: 12px;
-  top: 12px;
-  width: 124px;
-  text-align: center;
-  font-weight: 800;
-  font-size: 15px;
-  text-shadow:
-    0 1px 3px #000,
-    0 0 4px #000;
-  white-space: pre;
-  pointer-events: none;
-}
 #menu {
-  top: 40px;
+  top: 12px;
   right: 12px;
   width: 104px;
   margin-right: 10px;
@@ -779,7 +765,7 @@ button.on {
 /* menu lateral: quebra em colunas quando a tela é baixa, sem entrar na barra */
 #menu {
   width: auto;
-  height: calc(100% - 40px - 66px);
+  height: calc(100% - 12px - 66px);
   grid-auto-flow: column;
   grid-template-rows: repeat(auto-fill, minmax(28px, max-content));
   grid-auto-columns: 104px;
@@ -968,8 +954,9 @@ button.on {
 .fl.forte {
   font-size: 30px;
 }
+/* objetivo, logo abaixo de onde você está: as duas coordenadas juntas, para comparar */
 #top #obj {
-  display: inline-block;
+  width: fit-content;
   margin: 4px 0;
   padding: 3px 10px;
   font-size: 18px;

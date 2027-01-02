@@ -123,7 +123,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - A cada quadro: `step(dt)` (regras) → `draw(dt)` (imagem) → `ui()` a cada 0,1 s.
 - Aba em segundo plano: o jogo para.
 - Salva em `localStorage` (`ferro-e-urze`) a cada 5 s e ao sair. O personagem anterior a uma importação fica em `ferro-e-urze-antes`.
-- Posição interna: x e z de -`HALF` a `HALF` (128), com a vila em 0,0. Na tela, soma `HALF`: `cx(v)`. Não há mapa nem minimapa, só coordenadas, a pedido do dono.
+- Posição interna: x e z de -`HALF` a `HALF` (128), com a vila em 0,0. Na tela, soma `HALF`: `cx(v)`. Não há mapa nem minimapa, só coordenadas, a pedido do dono. A do jogador fica à esquerda, embaixo da região e do nível e em cima do objetivo, também a pedido dele.
 - **Territórios:** as Teias são o anel em volta da vila (até `ANEL`), e os outros cinco são fatias medidas em graus a partir do norte (`SETOR`). `terr()` ondula as divisas. O chão e as folhas são tingidos pelas cores de `TERR`.
 - **Campanha:** os bichos dela nascem por `poeCamp()`, só quando a etapa pede, e não estão em `SPOT`.
 - Quem ataca primeiro, e a invasão dourada, só nasce a 50 ou mais do centro. Perto da vila só ficam passivos; o teste confere.
@@ -167,7 +167,7 @@ Não são módulos: todos dividem as mesmas variáveis globais, então a ordem i
 - Bonito (2): brilho, relevo, luzes e sombra em tudo. Médio (1) e Leve (0): desenho direto, sombra atualizada a cada 2 ou 3 quadros e manchas no lugar da sombra dos monstros.
 - `escala` baixa a resolução sozinha se passar de 23 ms por quadro.
 
-## Situação atual (v3.3)
+## Situação atual (v3.4)
 
 Pronto: 1 classe; floresta de 256 × 256 com 6 territórios (níveis 1 a 19), caverna e Serra Nevada (20 a 48); campanha completa das Teias (Aranha-Mãe) e do Brejo (Jacaré Ancião), com ninhos, guarda, chefe e fragmento; painel e linha de objetivo; chefes Mamute, Verme de Pedra e Alce Ancestral, ainda fora da campanha; invasão dourada, animais Alfa, cavalo, refino até +11, manto, relíquias, itens únicos, desmanche, baú, missões do Bento, Livro de caça, 4 estilos de arma, 6 habilidades, esquiva, veios de minério, reset, sons e músicas gravados, gráficos em 3 níveis, exportar e importar.
 

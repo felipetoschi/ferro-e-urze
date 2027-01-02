@@ -29,7 +29,7 @@ async function novos(p) {
     r.zoom = perto == 0.55 && Math.abs(tres - zoom) < 1e-9 && zoom < 0.74;
     r.mapa =
       !document.querySelector('#mm, #bm, #bN') &&
-      /^X \d+ +Y \d+$/.test(document.getElementById('xy').textContent);
+      /^X \d+, Y \d+$/.test(document.getElementById('xy').textContent);
     /* sempre o pior sorteio: nada falha com a melhora em 100%; sem ela, cai ou quebra como prometido */
     const rnd = Math.random,
       it = g.mk('arma', 0);

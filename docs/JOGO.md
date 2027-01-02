@@ -534,7 +534,7 @@ Na Ficha, o botão de teste "Refino 100%" faz tudo dar certo até recarregar a p
 
 ## 11. Mapa
 
-- As coordenadas X e Y vão de 0 a 256, e a vila fica no centro (128, 128). Não há mapa na tela: só as coordenadas, no canto de cima.
+- As coordenadas X e Y vão de 0 a 256, e a vila fica no centro (128, 128). Não há mapa na tela: só as coordenadas, à esquerda: a sua, embaixo do nome da região, e a do objetivo logo depois.
 - A vila é área segura e recupera vida e mana. O rio só se atravessa pelas 4 pontes.
 - **Mover (M):** ir para a vila é grátis. Ir à entrada de um território custa 15 moedas × o nível mais baixo de lá, e pede até 2 níveis abaixo dele.
 - Nada é pego sozinho, nem moeda: clique no item, ou aperte Espaço.

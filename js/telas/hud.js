@@ -121,7 +121,7 @@ function ui() {
   });
   $('ag').firstChild.style.width = (S.ag / D.ag) * 100 + '%';
   $('agt').textContent = 'Vigor ' + fmt(S.ag) + ' / ' + fmt(D.ag);
-  $('xy').textContent = 'X ' + cx(S.x) + '  Y ' + cx(S.z);
+  $('xy').textContent = 'X ' + cx(S.x) + ', Y ' + cx(S.z);
   $('bH').hidden = !S.cav;
   $('bH').classList.toggle('on', P.mont);
   $('bM').classList.toggle('on', !S.mute);
