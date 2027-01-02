@@ -164,4 +164,7 @@ Pontos em aberto:
 6. **Cavalo só por missão.** Missão específica do Bento, no nível 15, que dá o cavalo. Não fica à venda e não cai de monstro. Quem já tem o cavalo continua com ele.
 7. **Andar 25% mais rápido.** A velocidade de andar está muito lenta (hoje, sem bota +5, é metade da normal: `veloc()` em `js/jogo/combate.js`).
 
+8. **Mochila e Ficha direto na tela do celular.** Botões próprios, sem precisar abrir o botão Menu (`#rap`, no `index.html`).
+9. **Nível na Ficha.** Mostrar o nível do personagem no painel onde se distribuem os pontos (`VP.ficha`, em `js/telas/paineis.js`).
+
 Ordem sugerida: equilíbrio, mapa 2, cooperativo para 2 e segunda classe.
